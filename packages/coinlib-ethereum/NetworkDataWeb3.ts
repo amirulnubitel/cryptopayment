@@ -91,6 +91,70 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 		return this._retryDced(() => this.eth.getTransactionReceipt(txId));
 	}
 
+	/**
+	 * Efficiently fetch multiple transaction receipts in batches
+	 * This reduces the number of concurrent RPC calls and improves performance
+	 *
+	 * Performance optimizations:
+	 * - Small batches (≤5 tx): Use Promise.all for speed
+	 * - Large batches: Chunk into groups of 10 to avoid overwhelming RPC endpoints
+	 * - Graceful fallback to sequential processing if parallel processing fails
+	 * - Detailed logging for monitoring and debugging
+	 */
+	async batchGetTransactionReceipts(txHashes: string[]): Promise<(TransactionReceipt | null)[]> {
+		if (txHashes.length === 0) {
+			return [];
+		}
+
+		const startTime = Date.now();
+		this.logger.debug(`Starting batch fetch for ${txHashes.length} transaction receipts`);
+
+		// For small numbers of transactions, use Promise.all directly
+		if (txHashes.length <= 5) {
+			const results = await Promise.all(txHashes.map((hash) => this.getTransactionReceipt(hash)));
+			this.logger.debug(`Completed small batch in ${Date.now() - startTime}ms`);
+			return results;
+		}
+
+		// For larger batches, chunk the requests to avoid overwhelming the RPC endpoint
+		const BATCH_SIZE = 10;
+		const results: (TransactionReceipt | null)[] = [];
+
+		try {
+			// Process transactions in chunks
+			for (let i = 0; i < txHashes.length; i += BATCH_SIZE) {
+				const chunk = txHashes.slice(i, i + BATCH_SIZE);
+				const batchNum = Math.floor(i / BATCH_SIZE) + 1;
+				const totalBatches = Math.ceil(txHashes.length / BATCH_SIZE);
+
+				this.logger.debug(`Fetching transaction receipts batch ${batchNum}/${totalBatches} (${chunk.length} transactions)`);
+
+				const chunkResults = await Promise.all(chunk.map((hash) => this.getTransactionReceipt(hash)));
+				results.push(...chunkResults);
+			}
+
+			this.logger.debug(`Completed chunked batch processing in ${Date.now() - startTime}ms`);
+			return results;
+		} catch (error) {
+			this.logger.warn("Batch transaction receipt fetching failed, falling back to sequential processing:", error);
+
+			// Fallback: process sequentially to avoid overwhelming the endpoint
+			const results: (TransactionReceipt | null)[] = [];
+			for (const hash of txHashes) {
+				try {
+					const receipt = await this.getTransactionReceipt(hash);
+					results.push(receipt);
+				} catch (err) {
+					this.logger.warn(`Failed to get receipt for transaction ${hash}:`, err);
+					results.push(null);
+				}
+			}
+
+			this.logger.debug(`Completed sequential fallback processing in ${Date.now() - startTime}ms`);
+			return results;
+		}
+	}
+
 	async getTokenInfo(tokenAddress: string): Promise<{ tokenSymbol: string; tokenDecimals: string; tokenName: string }> {
 		const tokenContract = this.newContract(FULL_ERC20_TOKEN_METHODS_ABI, tokenAddress);
 
@@ -215,13 +279,18 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 			transactionHashes = block.transactions;
 		} else {
 			const currentBlockNumber = await this.getCurrentBlockNumber();
-			const standardizedTransactionsPromise = block.transactions.map(async (tx: any) => {
-				const txHash = tx.hash;
-				transactionHashes.push(txHash);
 
-				// TODO: Use this.eth.BatchRequest here
-				const txReceipt = await this.getTransactionReceipt(txHash);
+			// Extract transaction hashes first
+			block.transactions.forEach((tx: any) => {
+				transactionHashes.push(tx.hash);
+			});
 
+			// Use batch request to fetch all transaction receipts efficiently
+			const txReceipts = await this.batchGetTransactionReceipts(transactionHashes);
+
+			// Process transactions with their corresponding receipts
+			const standardizedTransactionsPromise = block.transactions.map((tx: any, index: number) => {
+				const txReceipt = txReceipts[index];
 				return this.standardizeTransaction(tx, txReceipt, {
 					blockTime,
 					currentBlockNumber,

@@ -1,5 +1,5 @@
 import * as EthereumTx from "@ethereumjs/tx";
-import { Common as EjsCommon, Chain } from "@ethereumjs/common";
+import { Common as EjsCommon, Chain, Mainnet, Sepolia, createCustomCommon } from "@ethereumjs/common";
 // TransactionConfig has been moved in web3 v4, use a local interface instead
 interface TransactionConfig {
 	from?: string;
@@ -49,9 +49,20 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 		this.config = config;
 		this.depositKeyIndex = typeof config.depositKeyIndex === "undefined" ? DEPOSIT_KEY_INDEX : config.depositKeyIndex;
 		const { chainId } = this.networkConstants;
-		// TODO: Fix @ethereumjs/common API compatibility
-		// Temporarily use any to bypass type checking until API is updated
-		this.ejsCommon = new (EjsCommon as any)({ chain: chainId });
+		// Use the proper @ethereumjs/common v10+ API with predefined chains or custom chains
+		this.ejsCommon = this.createCommonFromChainId(chainId);
+	}
+
+	private createCommonFromChainId(chainId: number): EjsCommon {
+		switch (chainId) {
+			case 1:
+				return new EjsCommon({ chain: Mainnet });
+			case 11155111:
+				return new EjsCommon({ chain: Sepolia });
+			default:
+				// For unsupported chainIds, create a custom chain based on Mainnet
+				return createCustomCommon({ chainId }, Mainnet);
+		}
 	}
 
 	getFullConfig(): Config {

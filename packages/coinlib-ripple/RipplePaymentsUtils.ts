@@ -2,7 +2,7 @@ import { PaymentsUtils, Payport, AutoFeeLevels, FeeLevel, FeeRate, FeeRateType, 
 import { isNil, assertType, Numeric, isMatchingError, isUndefined, isString } from "../ts-common/index.js";
 
 import { toMainDenominationString, toBaseDenominationString, isValidXprv, isValidXpub, isValidAddress, isValidExtraId, determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
-import { RippleTransactionInfo } from "./types.js";
+import { RippleTransactionInfo, AddressType } from "./types.js";
 import { RippleConnected } from "./RippleConnected.js";
 import { DECIMAL_PLACES, COIN_NAME, COIN_SYMBOL, FEE_LEVEL_CUSHIONS, NOT_FOUND_ERRORS, MIN_BALANCE } from "./constants.js";
 import { FormattedPaymentTransaction } from "ripple-lib";
@@ -213,12 +213,13 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 		return isSupportedAddressType(addressType);
 	}
 
-	getSupportedAddressTypes(): string[] {
+	getSupportedAddressTypes(): AddressType[] {
 		return getSupportedAddressTypes();
 	}
 
-	determinePathForIndex(accountIndex: number, addressType?: any): string {
+	determinePathForIndex(accountIndex: number, options?: { addressType?: string }): string {
 		const networkType: NetworkType = this.networkType;
+		const addressType = options?.addressType as AddressType | undefined;
 		const derivationPath: string = determinePathForIndex(accountIndex, addressType, networkType);
 		return derivationPath;
 	}

@@ -607,8 +607,8 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 		}
 
 		const unfilteredUtxoTotal = sumUtxoValue(params.unusedUtxos, params.useUnconfirmedUtxos);
-		// TODO: createSweepTransaction could just pass this in directly
-		tbc.isSweep = tbc.useAllUtxos && tbc.desiredOutputTotal >= this.toBaseDenominationNumber(unfilteredUtxoTotal);
+		// Use the passed isSweep value if provided, otherwise calculate it
+		tbc.isSweep = params.isSweep ?? (tbc.useAllUtxos && tbc.desiredOutputTotal >= this.toBaseDenominationNumber(unfilteredUtxoTotal));
 
 		this.selectInputUtxos(tbc);
 		tbc.inputUtxos = tbc.inputUtxos.sort((a, b) => (`${a.txid}${a.vout}` > `${b.txid}${b.vout}` && 1) || -1);
@@ -791,6 +791,8 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 			useUnconfirmedUtxos: options.useUnconfirmedUtxos ?? false,
 			recipientPaysFee: options.recipientPaysFee ?? false,
 			maxFeePercent,
+			// Pass isSweep when useAllUtxos is true to optimize sweep transaction detection
+			isSweep: options.useAllUtxos ?? false,
 		});
 
 		const unsignedTxHex = await this.callSerializePaymentTx(paymentTx, {
@@ -908,6 +910,8 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 			useUnconfirmedUtxos: options.useUnconfirmedUtxos ?? false,
 			recipientPaysFee: options.recipientPaysFee ?? false,
 			maxFeePercent,
+			// Pass isSweep when useAllUtxos is true to optimize sweep transaction detection
+			isSweep: options.useAllUtxos ?? false,
 		});
 
 		const unsignedTxHex = await this.callSerializePaymentTx(paymentTx, {

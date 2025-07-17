@@ -1,5 +1,5 @@
 import { NetworkType, FeeLevel, AutoFeeLevels } from "../coinlib-common/index.js";
-import { RippleCreateTransactionOptions } from "./types.js";
+import { RippleCreateTransactionOptions, AddressType } from "./types.js";
 
 export const PACKAGE_NAME = "ripple-payments";
 
@@ -48,5 +48,20 @@ export const RIPPLE_COINTYPES = {
 	[NetworkType.Testnet]: "144",
 };
 
-// TODO: design address type for Ripple
-export const RIPPLE_SUPPORTED_ADDRESS_TYPES: string[] = [];
+/**
+ * Supported Ripple address types
+ *
+ * Classic addresses are the traditional r-prefixed format that has been used since XRP's inception.
+ * X-addresses are a newer format that combines destination address and destination tag into a single string,
+ * making it easier to handle payments without separate tag management.
+ */
+export const RIPPLE_SUPPORTED_ADDRESS_TYPES = [
+	AddressType.Classic, // Traditional r-prefixed addresses
+	AddressType.XAddress, // X-prefixed addresses with embedded destination tags
+];
+
+/**
+ * Default address type for new address generation
+ * Classic addresses are used by default for maximum compatibility
+ */
+export const DEFAULT_ADDRESS_TYPE: AddressType = AddressType.Classic;

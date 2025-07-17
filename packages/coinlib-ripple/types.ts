@@ -1,5 +1,5 @@
 import * as t from "io-ts";
-import { extendCodec, Logger, instanceofCodec, nullable, Numeric } from "../ts-common/index.js";
+import { extendCodec, Logger, instanceofCodec, nullable, Numeric, enumCodec } from "../ts-common/index.js";
 import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, Payport, FromTo } from "../coinlib-common/index.js";
 import { FormattedTransactionType as RippleTransaction, RippleAPI } from "ripple-lib";
 import { KeyPair } from "ripple-lib/dist/npm/transaction/types";
@@ -10,6 +10,30 @@ type RippleLedger = PromiseValue<ReturnType<RippleAPI["getLedger"]>>;
 
 export type { RippleTransaction, RippleLedger };
 export { CreateTransactionOptions };
+
+/**
+ * Ripple address types supported by the XRP Ledger
+ */
+export enum RippleAddressType {
+	/**
+	 * Classic address format (r-prefixed)
+	 * Example: rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh
+	 * This is the traditional address format used in XRP
+	 */
+	Classic = "classic",
+
+	/**
+	 * X-address format (X-prefixed)
+	 * Example: XVLhHMPHU98es4dbozjVtdWzVrDjtV18pX8yuPT7y4xaEHi
+	 * This newer format combines the destination address and destination tag
+	 * into a single string, eliminating the need for separate tag handling
+	 */
+	XAddress = "x-address",
+}
+
+export type AddressType = RippleAddressType;
+export const AddressType = RippleAddressType;
+export const AddressTypeT = enumCodec<AddressType>(AddressType, "AddressType");
 
 export type TransactionInfoRaw = RippleTransaction & {
 	currentLedger: RippleLedger;

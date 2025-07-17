@@ -295,4 +295,6 @@ export type BitcoinishBuildPaymentTxParams = Pick<BitcoinishTxBuildContext, "des
 	unusedUtxos: UtxoInfo[];
 	enforcedUtxos: UtxoInfo[];
 	changeAddress: string[];
+	/** Optional flag to indicate this is a sweep transaction, avoiding recalculation */
+	isSweep?: boolean;
 };

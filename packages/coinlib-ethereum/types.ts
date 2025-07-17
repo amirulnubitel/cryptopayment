@@ -11,6 +11,36 @@ export enum EthereumAddressFormat {
 }
 export const EthereumAddressFormatT = enumCodec<EthereumAddressFormat>(EthereumAddressFormat, "EthereumAddressFormat");
 
+/**
+ * Ethereum address types supported by the Ethereum network
+ */
+export enum EthereumAddressType {
+	/**
+	 * Externally Owned Account (EOA) - Standard user addresses
+	 * Example: 0x742C1A6F2F7c5f0F6C8C9d7d1B5c4E7F9A4a8B3C
+	 * These are addresses controlled by private keys, used for regular transactions
+	 */
+	EOA = "eoa",
+
+	/**
+	 * Smart Contract Address - Contract deployment addresses
+	 * Example: 0x742C1A6F2F7c5f0F6C8C9d7d1B5c4E7F9A4a8B3C
+	 * These are addresses where smart contracts are deployed and executed
+	 */
+	Contract = "contract",
+
+	/**
+	 * Multi-signature Contract Address - Multi-sig wallet addresses
+	 * Example: 0x742C1A6F2F7c5f0F6C8C9d7d1B5c4E7F9A4a8B3C
+	 * These are special contract addresses that require multiple signatures
+	 */
+	Multisig = "multisig",
+}
+
+export type AddressType = EthereumAddressType;
+export const AddressType = EthereumAddressType;
+export const AddressTypeT = enumCodec<AddressType>(AddressType, "AddressType");
+
 const keys = t.type({
 	pub: t.string,
 	prv: t.string,

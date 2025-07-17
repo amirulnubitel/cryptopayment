@@ -1,5 +1,5 @@
 import { FeeLevel, NetworkType } from "../coinlib-common/index.js";
-import { EthTxType, EthereumAddressFormat, NetworkConstants, EthereumPaymentsConfigKeys } from "./types.js";
+import { EthTxType, EthereumAddressFormat, NetworkConstants, EthereumPaymentsConfigKeys, AddressType } from "./types.js";
 
 export const PACKAGE_NAME = "ethereum-payments";
 
@@ -74,8 +74,24 @@ export const ETHEREUM_COINTYPES = {
 	[NetworkType.Testnet]: "60",
 };
 
-// TODO: design address type for Ethereum
-export const ETHEREUM_SUPPORTED_ADDRESS_TYPES: string[] = [];
+/**
+ * Supported Ethereum address types
+ *
+ * EOA (Externally Owned Account) addresses are standard user addresses controlled by private keys.
+ * Contract addresses are where smart contracts are deployed and executed.
+ * Multisig addresses are special contract addresses that require multiple signatures.
+ */
+export const ETHEREUM_SUPPORTED_ADDRESS_TYPES = [
+	AddressType.EOA, // Standard user addresses
+	AddressType.Contract, // Smart contract addresses
+	AddressType.Multisig, // Multi-signature contract addresses
+];
+
+/**
+ * Default address type for new address generation
+ * EOA addresses are used by default as they are the most common type
+ */
+export const DEFAULT_ADDRESS_TYPE: AddressType = AddressType.EOA;
 export const DEFAULT_MAINNET_CONSTANTS: Required<NetworkConstants> = {
 	networkName: "ethereum mainnet",
 	nativeCoinName: "ether",
