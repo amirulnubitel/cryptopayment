@@ -31,13 +31,13 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git://github.com/amirulnubitel/cryptopayment.git"
+		"url": "git://github.com/amirulnubitel/cryptopay-sdk.git"
 	},
 	"author": "Amirul M",
 	"bugs": {
-		"url": "https://github.com/amirulnubitel/coinlib-port/issues"
+		"url": "https://github.com/amirulnubitel/cryptopay-sdk/issues"
 	},
-	"homepage": "https://github.com/amirulnubitel/cryptopayment",
+	"homepage": "https://github.com/amirulnubitel/cryptopay-sdk",
 	"license": "MIT",
 	"keywords": [
 		"cryptocurrency",
