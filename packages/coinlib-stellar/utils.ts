@@ -38,7 +38,7 @@ export function padLeft(x: string, n: number, v: string): string {
 }
 
 export type ResolvedServer = {
-	api: StellarServerAPI | null;
+	api: StellarServerAPI | Stellar.Horizon.Server | null;
 	server: string | null;
 };
 
@@ -55,7 +55,7 @@ export function resolveStellarServer(config: BaseStellarConfig, network: Network
 	}
 	if (isString(server)) {
 		return {
-			api: new StellarServerAPI(),
+			api: new Stellar.Horizon.Server(server),
 			server,
 		};
 	} else {
