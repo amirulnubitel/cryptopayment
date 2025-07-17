@@ -93,7 +93,7 @@
 		"@types/base-x": "^3.0.5",
 		"@types/bchaddrjs": "^0.4.3",
 		"@types/elliptic": "^6.4.18",
-		"@types/ethereumjs-util": "^5.2.0",
+		"@types/ethereumjs-util": "^6.1.2",
 		"@types/jest": "^29.5.13",
 		"@types/lodash": "^4.17.13",
 		"@types/node": "^20.17.6",
