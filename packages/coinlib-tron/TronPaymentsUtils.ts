@@ -1,6 +1,6 @@
 import { PaymentsUtils, NetworkType, Payport, AutoFeeLevels, FeeRate, FeeRateType, BalanceResult, TransactionStatus, BlockInfo, BigNumber } from "../coinlib-common/index.js";
 import { Logger, DelegateLogger, isNil, assertType, Numeric, isUndefined } from "../ts-common/index.js";
-import TronWeb, { Transaction as TronTransaction } from "tronweb";
+import { TronWeb, Transaction as TronTransaction } from "tronweb";
 
 import {
 	toMainDenominationString,

@@ -1,4 +1,4 @@
-import TronWeb from "tronweb";
+import { TronWeb } from "tronweb";
 import { DECIMAL_PLACES, TRON_COINTYPES, TRON_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
 import { createUnitConverters, NetworkType, bip32 } from "../coinlib-common/index.js";
 
