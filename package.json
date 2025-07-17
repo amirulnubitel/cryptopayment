@@ -1,0 +1,120 @@
+{
+	"name": "coinlib",
+	"version": "1.0.0",
+	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
+	"type": "module",
+	"main": "dist/cjs/coinlib/index.js",
+	"module": "dist/esm/coinlib/index.js",
+	"types": "dist/esm/coinlib/index.d.ts",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/esm/coinlib/index.d.ts",
+				"default": "./dist/esm/coinlib/index.js"
+			},
+			"require": {
+				"types": "./dist/cjs/coinlib/index.d.ts",
+				"default": "./dist/cjs/coinlib/index.js"
+			}
+		},
+		"./package.json": "./package.json"
+	},
+	"author": "Coinlib Contributors",
+	"license": "MIT",
+	"keywords": [
+		"cryptocurrency",
+		"payments",
+		"bitcoin",
+		"ethereum",
+		"ripple",
+		"stellar",
+		"tron",
+		"litecoin",
+		"bitcoin-cash",
+		"dogecoin",
+		"blockchain",
+		"wallet",
+		"hd-wallet"
+	],
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/your-username/coinlib.git"
+	},
+	"scripts": {
+		"build": "npm run clean && npm run build:cjs && npm run build:esm && npm run postbuild",
+		"build:cjs": "tsc -p tsconfig.cjs.json",
+		"build:esm": "tsc -p tsconfig.esm.json",
+		"postbuild": "node scripts/create-cjs-package.js",
+		"build:watch": "npm run build:cjs -- --watch",
+		"build:watch:esm": "npm run build:esm -- --watch",
+		"clean": "rimraf dist",
+		"test": "jest",
+		"test:watch": "jest --watch",
+		"lint": "eslint packages/**/*.ts",
+		"lint:fix": "eslint packages/**/*.ts --fix",
+		"dev": "npm run build:watch",
+		"prepare": "npm run build"
+	},
+	"engines": {
+		"node": ">=14.0.0"
+	},
+	"dependencies": {
+		"@ethereumjs/common": "^10.0.0",
+		"@ethereumjs/tx": "^10.0.0",
+		"@stellar/stellar-sdk": "^13.3.0",
+		"@types/bip39": "^2.4.2",
+		"base-x": "^4.0.0",
+		"bchaddrjs": "^0.5.2",
+		"bignumber.js": "^9.1.2",
+		"bip174": "^2.1.1",
+		"bip32": "^5.0.0-rc.0",
+		"bip39": "^3.1.0",
+		"bitcoinjs-lib": "^6.1.6",
+		"blockbook-client": "^0.4.0",
+		"ecpair": "^3.0.0",
+		"elliptic": "^6.5.7",
+		"ethereumjs-util": "^7.1.5",
+		"fp-ts": "^2.16.9",
+		"io-ts": "^2.2.21",
+		"js-sha3": "^0.9.3",
+		"jssha": "^3.3.1",
+		"lodash": "^4.17.21",
+		"node-fetch": "^2.7.0",
+		"promise-retry": "^2.0.1",
+		"ripple-lib": "^1.10.1",
+		"stellar-hd-wallet": "^1.0.2",
+		"tiny-secp256k1": "^2.2.4",
+		"tronweb": "^6.0.0",
+		"web3": "^4.16.0",
+		"web3-core": "^4.7.1",
+		"web3-eth": "^4.11.1"
+	},
+	"devDependencies": {
+		"@types/base-x": "^3.0.5",
+		"@types/bchaddrjs": "^0.4.3",
+		"@types/elliptic": "^6.4.18",
+		"@types/ethereumjs-util": "^5.2.0",
+		"@types/jest": "^29.5.13",
+		"@types/lodash": "^4.17.13",
+		"@types/node": "^20.17.6",
+		"@types/node-fetch": "^2.6.11",
+		"@types/promise-retry": "^1.1.6",
+		"@types/web3": "^1.0.20",
+		"@typescript-eslint/eslint-plugin": "^8.18.0",
+		"@typescript-eslint/parser": "^8.18.0",
+		"eslint": "^9.18.0",
+		"jest": "^29.7.0",
+		"rimraf": "^6.0.1",
+		"ts-jest": "^29.2.5",
+		"typescript": "^5.7.2"
+	},
+	"workspaces": [
+		"packages/*"
+	],
+	"files": [
+		"dist/cjs",
+		"dist/esm",
+		"README.md",
+		"LICENSE"
+	]
+}
