@@ -1,5 +1,5 @@
 {
-	"name": "coinlib",
+	"name": "cryptopayment",
 	"version": "1.0.0",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
@@ -19,7 +19,7 @@
 		},
 		"./package.json": "./package.json"
 	},
-	"author": "Coinlib Contributors",
+	"author": "Amirul M.",
 	"license": "MIT",
 	"keywords": [
 		"cryptocurrency",
