@@ -27,7 +27,7 @@ A comprehensive TypeScript library for multi-cryptocurrency payments supporting 
 ## Installation
 
 ```bash
-npm install cryptopay-sdk
+npm install coinlib-sdk
 ```
 
 ### Express.js Server Module
@@ -42,7 +42,7 @@ npm install cryptopay-sdk
 ### Core Library Usage
 
 ```typescript
-import { CoinPayments } from "cryptopay-sdk";
+import { CoinPayments } from "coinlib-sdk";
 
 // Initialize with a seed phrase or configuration
 const payments = new CoinPayments({
@@ -65,7 +65,7 @@ console.log("Balance:", balance);
 ### Express.js REST API Server
 
 ```typescript
-import { CryptoPaymentServer } from "cryptopay-sdk/express";
+import { CryptoPaymentServer } from "coinlib-sdk/express";
 
 // Configure the server
 const config = {

@@ -1,5 +1,5 @@
 {
-	"name": "cryptopay-sdk",
+	"name": "coinlib-sdk",
 	"version": "1.0.0",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
@@ -31,13 +31,13 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git://github.com/amirulnubitel/cryptopay-sdk.git"
+		"url": "git://github.com/amirulnubitel/coinlib-sdk.git"
 	},
 	"author": "Amirul M",
 	"bugs": {
-		"url": "https://github.com/amirulnubitel/cryptopay-sdk/issues"
+		"url": "https://github.com/amirulnubitel/coinlib-sdk/issues"
 	},
-	"homepage": "https://github.com/amirulnubitel/cryptopay-sdk",
+	"homepage": "https://github.com/amirulnubitel/coinlib-sdk",
 	"license": "MIT",
 	"keywords": [
 		"cryptocurrency",
