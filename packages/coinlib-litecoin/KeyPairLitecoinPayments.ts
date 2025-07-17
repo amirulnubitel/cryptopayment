@@ -27,7 +27,12 @@ export class KeyPairLitecoinPayments extends SinglesigLitecoinPayments<KeyPairLi
 			if (this.isValidPublicKey(value)) {
 				publicKey = value;
 			} else if (this.isValidPrivateKey(value)) {
-				publicKey = privateKeyToKeyPair(value, this.bitcoinjsNetwork).publicKey;
+				const keyPair = privateKeyToKeyPair(value, this.bitcoinjsNetwork);
+				publicKey = keyPair.publicKey;
+				// Ensure publicKey is a Buffer if it's a Uint8Array
+				if (publicKey instanceof Uint8Array && !(publicKey instanceof Buffer)) {
+					publicKey = Buffer.from(publicKey);
+				}
 				privateKey = value;
 			} else {
 				throw new Error(`KeyPairBitcoinPaymentsConfig.keyPairs[${i}] is not a valid ${this.networkType} private or public key`);

@@ -74,22 +74,48 @@ export class KeyPairDogePayments extends SinglesigDogePayments<KeyPairDogePaymen
 		const privateKey = this.privateKeys[index];
 		if (privateKey) {
 			const keyPair = privateKeyToKeyPair(privateKey, this.bitcoinjsNetwork);
-			if (keyPair.privateKey && !(keyPair.privateKey instanceof Buffer)) {
-				// Convert Uint8Array or other types to Buffer
-				keyPair.privateKey = Buffer.from(keyPair.privateKey instanceof Uint8Array ? keyPair.privateKey : Buffer.from(keyPair.privateKey));
-			}
-			return keyPair as BitcoinjsKeyPair;
+			// Create a wrapper that ensures properties are proper Buffer types
+			const wrappedKeyPair = {
+				...keyPair,
+				get publicKey() {
+					const pubKey = keyPair.publicKey;
+					return pubKey instanceof Uint8Array && !(pubKey instanceof Buffer) ? Buffer.from(pubKey) : pubKey;
+				},
+				get privateKey() {
+					const privKey = keyPair.privateKey;
+					if (privKey && !(privKey instanceof Buffer)) {
+						return Buffer.from(privKey instanceof Uint8Array ? privKey : Buffer.from(privKey));
+					}
+					return privKey;
+				},
+				toWIF: keyPair.toWIF?.bind(keyPair),
+				sign: keyPair.sign?.bind(keyPair),
+			};
+			return wrappedKeyPair as BitcoinjsKeyPair;
 		}
 		const publicKey = this.publicKeys[index] || "";
 		if (!this.isValidPublicKey(publicKey)) {
 			throw new Error(`Cannot get publicKey ${index} - keyPair[${index}] is undefined or invalid`);
 		}
 		const keyPair = publicKeyToKeyPair(publicKey, this.bitcoinjsNetwork);
-		if (keyPair.privateKey && !(keyPair.privateKey instanceof Buffer)) {
-			// Convert Uint8Array or other types to Buffer
-			keyPair.privateKey = Buffer.from(keyPair.privateKey instanceof Uint8Array ? keyPair.privateKey : Buffer.from(keyPair.privateKey));
-		}
-		return keyPair as BitcoinjsKeyPair;
+		// Create a wrapper that ensures properties are proper Buffer types
+		const wrappedKeyPair = {
+			...keyPair,
+			get publicKey() {
+				const pubKey = keyPair.publicKey;
+				return pubKey instanceof Uint8Array && !(pubKey instanceof Buffer) ? Buffer.from(pubKey) : pubKey;
+			},
+			get privateKey() {
+				const privKey = keyPair.privateKey;
+				if (privKey && !(privKey instanceof Buffer)) {
+					return Buffer.from(privKey instanceof Uint8Array ? privKey : Buffer.from(privKey));
+				}
+				return privKey;
+			},
+			toWIF: keyPair.toWIF?.bind(keyPair),
+			sign: keyPair.sign?.bind(keyPair),
+		};
+		return wrappedKeyPair as BitcoinjsKeyPair;
 	}
 
 	getAddress(index: number): string {

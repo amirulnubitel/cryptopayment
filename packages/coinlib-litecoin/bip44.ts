@@ -17,7 +17,21 @@ export function deriveHDNode(hdKey: string, derivationPath: string, networkType:
 }
 
 export function deriveKeyPair(baseNode: HDNode, index: number): LitecoinjsKeyPair {
-	return baseNode.derive(0).derive(index) as unknown as LitecoinjsKeyPair;
+	const keyPair = baseNode.derive(0).derive(index);
+	// Create a wrapper that ensures publicKey is always a Buffer
+	const wrappedKeyPair = {
+		...keyPair,
+		get publicKey() {
+			const pubKey = keyPair.publicKey;
+			return pubKey instanceof Uint8Array && !(pubKey instanceof Buffer) ? Buffer.from(pubKey) : pubKey;
+		},
+		get privateKey() {
+			return keyPair.privateKey;
+		},
+		toWIF: keyPair.toWIF?.bind(keyPair),
+		sign: keyPair.sign?.bind(keyPair),
+	};
+	return wrappedKeyPair as unknown as LitecoinjsKeyPair;
 }
 
 export function deriveAddress(baseNode: HDNode, index: number, networkType: NetworkType, addressType: SinglesigAddressType, format: LitecoinAddressFormat): string {
