@@ -1,5 +1,5 @@
 {
-	"name": "cryptopay",
+	"name": "cryptopayment",
 	"version": "1.0.0",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
@@ -29,7 +29,15 @@
 		},
 		"./package.json": "./package.json"
 	},
-	"author": "Amirul M.",
+	"repository": {
+		"type": "git",
+		"url": "git://github.com/amirulnubitel/cryptopayment.git"
+	},
+	"author": "Amirul M",
+	"bugs": {
+		"url": "https://github.com/amirulnubitel/coinlib-port/issues"
+	},
+	"homepage": "https://github.com/amirulnubitel/cryptopayment",
 	"license": "MIT",
 	"keywords": [
 		"cryptocurrency",
@@ -50,10 +58,6 @@
 		"rest",
 		"server"
 	],
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/your-username/coinlib.git"
-	},
 	"scripts": {
 		"build": "npm run clean && npm run build:cjs && npm run build:esm && npm run postbuild",
 		"build:cjs": "tsc -p tsconfig.cjs.json",
