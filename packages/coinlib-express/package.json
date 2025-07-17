@@ -33,8 +33,5 @@
 		"@types/morgan": "^1.9.9",
 		"@types/compression": "^1.7.5",
 		"typescript": "^5.8.3"
-	},
-	"peerDependencies": {
-		"amirulmus/cryptopayment": "^1.0.0"
 	}
 }
