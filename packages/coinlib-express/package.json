@@ -35,6 +35,6 @@
 		"typescript": "^5.8.3"
 	},
 	"peerDependencies": {
-		"@amirulmus/cryptopayment": "^1.0.0"
+		"amirulmus/cryptopayment": "^1.0.0"
 	}
 }
