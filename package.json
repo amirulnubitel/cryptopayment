@@ -63,7 +63,7 @@
 		"@ethereumjs/tx": "^10.0.0",
 		"@stellar/stellar-sdk": "^13.3.0",
 		"@types/bip39": "^2.4.2",
-		"base-x": "^4.0.0",
+		"base-x": "^5.0.1",
 		"bchaddrjs": "^0.5.2",
 		"bignumber.js": "^9.1.2",
 		"bip174": "^2.1.1",
