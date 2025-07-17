@@ -1,11 +1,11 @@
-import { omit } from "lodash";
-import { assertType } from "../ts-common";
-import { PUBLIC_CONFIG_OMIT_FIELDS, bitcoinish, AddressType } from "../coinlib-bitcoin";
+import _ from "lodash";
+import { assertType } from "../ts-common/index.js";
+import { PUBLIC_CONFIG_OMIT_FIELDS, bitcoinish, AddressType } from "../coinlib-bitcoin/index.js";
 
-import { isValidXprv as isValidXprvHelper, isValidXpub as isValidXpubHelper, validateHdKey, xprvToXpub, deriveAddress, HDNode, deriveHDNode, deriveKeyPair, convertXPrefixHdKeys } from "./bip44";
-import { HdLitecoinPaymentsConfig, SinglesigAddressType } from "./types";
-import { SinglesigLitecoinPayments } from "./SinglesigLitecoinPayments";
-import { DEFAULT_ADDRESS_FORMAT, DEFAULT_DERIVATION_PATHS } from "./constants";
+import { isValidXprv as isValidXprvHelper, isValidXpub as isValidXpubHelper, validateHdKey, xprvToXpub, deriveAddress, HDNode, deriveHDNode, deriveKeyPair, convertXPrefixHdKeys } from "./bip44.js";
+import { HdLitecoinPaymentsConfig, SinglesigAddressType } from "./types.js";
+import { SinglesigLitecoinPayments } from "./SinglesigLitecoinPayments.js";
+import { DEFAULT_ADDRESS_FORMAT, DEFAULT_DERIVATION_PATHS } from "./constants.js";
 
 export class HdLitecoinPayments extends SinglesigLitecoinPayments<HdLitecoinPaymentsConfig> {
 	readonly derivationPath: string;
@@ -57,7 +57,7 @@ export class HdLitecoinPayments extends SinglesigLitecoinPayments<HdLitecoinPaym
 
 	getPublicConfig(): HdLitecoinPaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
 			hdKey: this.xpub,
 		};
 	}

@@ -1,17 +1,17 @@
-import { BalanceMonitor, NetworkType, PaymentsFactory } from "../coinlib-common";
-import { assertType, Logger } from "../ts-common";
-import { EthereumBalanceMonitorConfig, EthereumPaymentsUtilsConfig, EthereumPaymentsConfig, HdEthereumPaymentsConfig, UHdEthereumPaymentsConfig, KeyPairEthereumPaymentsConfig, HdErc20PaymentsConfig, KeyPairErc20PaymentsConfig, UHdErc20PaymentsConfig } from "./types";
-import { PACKAGE_NAME } from "./constants";
-import { EthereumConnectionManager } from "./EthereumConnectionManager";
-import { BaseEthereumPayments } from "./BaseEthereumPayments";
-import { EthereumPaymentsUtils } from "./EthereumPaymentsUtils";
-import { HdEthereumPayments } from "./HdEthereumPayments";
-import { UHdEthereumPayments } from "./UHdEthereumPayments";
-import { KeyPairEthereumPayments } from "./KeyPairEthereumPayments";
-import { UHdErc20Payments } from "./erc20/UHdErc20Payments";
-import { HdErc20Payments } from "./erc20/HdErc20Payments";
-import { KeyPairErc20Payments } from "./erc20/KeyPairErc20Payments";
-import { EthereumBalanceMonitor } from "./EthereumBalanceMonitor";
+import { BalanceMonitor, NetworkType, PaymentsFactory } from "../coinlib-common/index.js";
+import { assertType, Logger } from "../ts-common/index.js";
+import { EthereumBalanceMonitorConfig, EthereumPaymentsUtilsConfig, EthereumPaymentsConfig, HdEthereumPaymentsConfig, UHdEthereumPaymentsConfig, KeyPairEthereumPaymentsConfig, HdErc20PaymentsConfig, KeyPairErc20PaymentsConfig, UHdErc20PaymentsConfig } from "./types.js";
+import { PACKAGE_NAME } from "./constants.js";
+import { EthereumConnectionManager } from "./EthereumConnectionManager.js";
+import { BaseEthereumPayments } from "./BaseEthereumPayments.js";
+import { EthereumPaymentsUtils } from "./EthereumPaymentsUtils.js";
+import { HdEthereumPayments } from "./HdEthereumPayments.js";
+import { UHdEthereumPayments } from "./UHdEthereumPayments.js";
+import { KeyPairEthereumPayments } from "./KeyPairEthereumPayments.js";
+import { UHdErc20Payments } from "./erc20/UHdErc20Payments.js";
+import { HdErc20Payments } from "./erc20/HdErc20Payments.js";
+import { KeyPairErc20Payments } from "./erc20/KeyPairErc20Payments.js";
+import { EthereumBalanceMonitor } from "./EthereumBalanceMonitor.js";
 
 export class EthereumPaymentsFactory extends PaymentsFactory<EthereumPaymentsUtilsConfig, EthereumPaymentsUtils, BaseEthereumPayments<EthereumPaymentsUtilsConfig>, EthereumBalanceMonitor> {
 	readonly packageName = PACKAGE_NAME;

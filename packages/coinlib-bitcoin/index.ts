@@ -1,13 +1,13 @@
-export * from './BaseBitcoinPayments'
-export * from './types'
-export * from './constants'
-export * from './helpers'
-export * from './HdBitcoinPayments'
-export * from './UHdBitcoinPayments'
-export * from './BitcoinPaymentsUtils'
-export * from './BitcoinPaymentsFactory'
-export * as bitcoinish from './bitcoinish'
-export * from './MultisigBitcoinPayments'
-export * from './SinglesigBitcoinPayments'
-export * from './KeyPairBitcoinPayments'
-export * from './BitcoinBalanceMonitor'
+export * from "./BaseBitcoinPayments.js";
+export * from "./types.js";
+export * from "./constants.js";
+export * from "./helpers.js";
+export * from "./HdBitcoinPayments.js";
+export * from "./UHdBitcoinPayments.js";
+export * from "./BitcoinPaymentsUtils.js";
+export * from "./BitcoinPaymentsFactory.js";
+export * as bitcoinish from "./bitcoinish/index.js";
+export * from "./MultisigBitcoinPayments.js";
+export * from "./SinglesigBitcoinPayments.js";
+export * from "./KeyPairBitcoinPayments.js";
+export * from "./BitcoinBalanceMonitor.js";

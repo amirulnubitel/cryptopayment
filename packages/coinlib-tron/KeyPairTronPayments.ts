@@ -1,9 +1,9 @@
-import { BaseTronPayments } from "./BaseTronPayments";
-import { KeyPairTronPaymentsConfig } from "./types";
-import { isValidAddress, isValidPrivateKey, privateKeyToAddress } from "./helpers";
-import { Payport } from "../coinlib-common";
-import { omit } from "lodash";
-import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants";
+import { BaseTronPayments } from "./BaseTronPayments.js";
+import { KeyPairTronPaymentsConfig } from "./types.js";
+import { isValidAddress, isValidPrivateKey, privateKeyToAddress } from "./helpers.js";
+import { Payport } from "../coinlib-common/index.js";
+import _ from "lodash";
+import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants.js";
 
 export class KeyPairTronPayments extends BaseTronPayments<KeyPairTronPaymentsConfig> {
 	readonly addresses: { [index: number]: string | undefined } = {};
@@ -40,7 +40,7 @@ export class KeyPairTronPayments extends BaseTronPayments<KeyPairTronPaymentsCon
 
 	getPublicConfig(): KeyPairTronPaymentsConfig {
 		return {
-			...omit(this.config, PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.config, PUBLIC_CONFIG_OMIT_FIELDS),
 			keyPairs: this.addresses,
 		};
 	}

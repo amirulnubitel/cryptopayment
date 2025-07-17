@@ -1,7 +1,7 @@
-import { BitcoinjsNetwork, AddressType } from "../coinlib-bitcoin";
-import { FeeLevel, NetworkType } from "../coinlib-common";
+import { BitcoinjsNetwork, AddressType } from "../coinlib-bitcoin/index.js";
+import { FeeLevel, NetworkType } from "../coinlib-common/index.js";
 import { networks } from "bitcoinjs-lib";
-import { BitcoinCashAddressFormat } from "./types";
+import { BitcoinCashAddressFormat } from "./types.js";
 
 export const PACKAGE_NAME = "bitcoin-cash-payments";
 export const DECIMAL_PLACES = 8;

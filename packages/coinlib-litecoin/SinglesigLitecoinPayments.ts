@@ -1,8 +1,8 @@
 import * as bitcoin from "bitcoinjs-lib";
-import { LitecoinjsKeyPair, LitecoinUnsignedTransaction, LitecoinSignedTransaction, SinglesigLitecoinPaymentsConfig, SinglesigAddressType, AddressType } from "./types";
-import { bitcoinish } from "../coinlib-bitcoin";
-import { BaseLitecoinPayments } from "./BaseLitecoinPayments";
-import { DEFAULT_SINGLESIG_ADDRESS_TYPE } from "./constants";
+import { LitecoinjsKeyPair, LitecoinUnsignedTransaction, LitecoinSignedTransaction, SinglesigLitecoinPaymentsConfig, SinglesigAddressType, AddressType } from "./types.js";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
+import { BaseLitecoinPayments } from "./BaseLitecoinPayments.js";
+import { DEFAULT_SINGLESIG_ADDRESS_TYPE } from "./constants.js";
 
 export abstract class SinglesigLitecoinPayments<Config extends SinglesigLitecoinPaymentsConfig> extends BaseLitecoinPayments<Config> {
 	addressType: SinglesigAddressType;

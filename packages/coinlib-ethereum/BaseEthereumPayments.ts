@@ -29,15 +29,15 @@ import {
 	DEFAULT_MAX_FEE_PERCENT,
 	BigNumber,
 	DerivablePayport,
-} from "../coinlib-common";
-import { isType, isMatchingError, Numeric } from "../ts-common";
+} from "../coinlib-common/index.js";
+import { isType, isMatchingError, Numeric } from "../ts-common/index.js";
 // import request from 'request-promise-native'
 import fetch from "node-fetch";
 
-import { EthereumTransactionInfo, EthereumUnsignedTransaction, EthereumSignedTransaction, EthereumBroadcastResult, BaseEthereumPaymentsConfig, EthereumResolvedFeeOption, EthereumTransactionOptions, EthTxType, EthereumUnsignedTxData } from "./types";
-import { DEFAULT_FEE_LEVEL, ETHEREUM_TRANSFER_COST, TOKEN_WALLET_DATA, DEPOSIT_KEY_INDEX, TOKEN_PROXY_DATA } from "./constants";
-import { EthereumPaymentsUtils } from "./EthereumPaymentsUtils";
-import { buffToHex, hexToBuff, numericToHex, strip0x } from "./utils";
+import { EthereumTransactionInfo, EthereumUnsignedTransaction, EthereumSignedTransaction, EthereumBroadcastResult, BaseEthereumPaymentsConfig, EthereumResolvedFeeOption, EthereumTransactionOptions, EthTxType, EthereumUnsignedTxData } from "./types.js";
+import { DEFAULT_FEE_LEVEL, ETHEREUM_TRANSFER_COST, TOKEN_WALLET_DATA, DEPOSIT_KEY_INDEX, TOKEN_PROXY_DATA } from "./constants.js";
+import { EthereumPaymentsUtils } from "./EthereumPaymentsUtils.js";
+import { buffToHex, hexToBuff, numericToHex, strip0x } from "./utils.js";
 
 export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsConfig> extends EthereumPaymentsUtils implements BasePayments<Config, EthereumUnsignedTransaction, EthereumSignedTransaction, EthereumBroadcastResult, EthereumTransactionInfo> {
 	private config: Config;

@@ -1,13 +1,13 @@
-import { BalanceActivityCallback, GetBalanceActivityOptions, BalanceActivity, BalanceMonitor, RetrieveBalanceActivitiesResult, isMatchingError, BigNumber } from "../coinlib-common";
+import { BalanceActivityCallback, GetBalanceActivityOptions, BalanceActivity, BalanceMonitor, RetrieveBalanceActivitiesResult, isMatchingError, BigNumber } from "../coinlib-common/index.js";
 import { FormattedPaymentTransaction, FormattedTransactionType } from "ripple-lib/dist/npm/transaction/types";
 import { TransactionsOptions } from "ripple-lib/dist/npm/ledger/transactions";
-import { isUndefined, isNumber, isString, Numeric } from "../ts-common";
+import { isUndefined, isNumber, isString, Numeric } from "../ts-common/index.js";
 
-import { padLeft } from "./utils";
-import { RippleBalanceMonitorConfig } from "./types";
-import { assertValidAddress } from "./helpers";
-import { RippleConnected } from "./RippleConnected";
-import { NOT_FOUND_ERRORS } from "./constants";
+import { padLeft } from "./utils.js";
+import { RippleBalanceMonitorConfig } from "./types.js";
+import { assertValidAddress } from "./helpers.js";
+import { RippleConnected } from "./RippleConnected.js";
+import { NOT_FOUND_ERRORS } from "./constants.js";
 
 export class RippleBalanceMonitor extends RippleConnected implements BalanceMonitor {
 	constructor(public config: RippleBalanceMonitorConfig) {

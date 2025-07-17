@@ -1,9 +1,7 @@
-import { NetworkType, FeeRateType, AutoFeeLevels, FeeRate, FeeLevel, NetworkTypeT } from "../coinlib-common";
-import { BitcoinBaseConfig } from "./types";
-import { BitcoinishPaymentsConfig } from "./bitcoinish";
-import { DEFAULT_NETWORK, NETWORK_TESTNET, NETWORK_MAINNET, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, COIN_SYMBOL, COIN_NAME, DECIMAL_PLACES, DEFAULT_DUST_THRESHOLD, DEFAULT_NETWORK_MIN_RELAY_FEE_RATE, DEFAULT_MIN_TX_FEE_RATE, DEFAULT_FEE_LEVEL, PACKAGE_NAME } from "./constants";
-import { Logger } from "../ts-common";
-// import request from 'request-promise-native'
+import { NetworkType, FeeRateType, AutoFeeLevels, FeeRate, FeeLevel, NetworkTypeT } from "../coinlib-common/index.js";
+import { BitcoinBaseConfig } from "./types.js";
+import { BitcoinishPaymentsConfig } from "./bitcoinish/index.js";
+import { DEFAULT_NETWORK, NETWORK_TESTNET, NETWORK_MAINNET, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, COIN_SYMBOL, COIN_NAME, DECIMAL_PLACES, DEFAULT_DUST_THRESHOLD, DEFAULT_NETWORK_MIN_RELAY_FEE_RATE, DEFAULT_MIN_TX_FEE_RATE, DEFAULT_FEE_LEVEL, PACKAGE_NAME } from "./constants.js";
 
 const DEFAULT_BITCOINISH_CONFIG = {
 	coinSymbol: COIN_SYMBOL,

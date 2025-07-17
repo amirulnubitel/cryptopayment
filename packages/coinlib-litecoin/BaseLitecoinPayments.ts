@@ -1,13 +1,13 @@
 import * as bitcoin from "bitcoinjs-lib";
-import { UtxoInfo, NetworkType } from "../coinlib-common";
-import { bitcoinish } from "../coinlib-bitcoin";
-import { toBitcoinishConfig } from "./utils";
-import { BaseLitecoinPaymentsConfig, AddressType, AddressTypeT, PsbtInputData, LitecoinAddressFormat } from "./types";
-import { DEFAULT_FEE_LEVEL_BLOCK_TARGETS, LITECOIN_SEQUENCE_RBF, DEFAULT_ADDRESS_TYPE, LITECOIN_NETWORK_CONSTANTS, NETWORKS } from "./constants";
-import { assertType } from "../ts-common";
+import { UtxoInfo, NetworkType } from "../coinlib-common/index.js";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
+import { toBitcoinishConfig } from "./utils.js";
+import { BaseLitecoinPaymentsConfig, AddressType, AddressTypeT, PsbtInputData, LitecoinAddressFormat } from "./types.js";
+import { DEFAULT_FEE_LEVEL_BLOCK_TARGETS, LITECOIN_SEQUENCE_RBF, DEFAULT_ADDRESS_TYPE, LITECOIN_NETWORK_CONSTANTS, NETWORKS } from "./constants.js";
+import { assertType } from "../ts-common/index.js";
 
-import { estimateLitecoinTxSize, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
-import { LitecoinPaymentsUtils } from "./LitecoinPaymentsUtils";
+import { estimateLitecoinTxSize, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
+import { LitecoinPaymentsUtils } from "./LitecoinPaymentsUtils.js";
 
 export abstract class BaseLitecoinPayments<Config extends BaseLitecoinPaymentsConfig> extends bitcoinish.BitcoinishPayments<Config> {
 	readonly maximumFeeRate?: number;

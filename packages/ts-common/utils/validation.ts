@@ -1,6 +1,6 @@
 import { Context, ValidationError, UnionType, IntersectionType, Type, PartialType, Decoder } from "io-ts";
 import { Reporter } from "io-ts/lib/Reporter";
-import { stringify } from "./string";
+import { stringify } from "./string.js";
 
 function isCodec<T extends { new (...args: any[]): Type<any> }>(actual: object, expected: T): actual is InstanceType<T> {
 	return actual instanceof expected || (actual as any)._tag === expected.name;

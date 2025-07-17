@@ -1,9 +1,9 @@
-import { NetworkType } from "../../coinlib-common";
-import { Logger, assertType, DelegateLogger } from "../../ts-common";
+import { NetworkType } from "../../coinlib-common/index.js";
+import { Logger, assertType, DelegateLogger } from "../../ts-common/index.js";
 import { BlockbookBitcoin } from "blockbook-client";
 
-import { BlockbookConnectedConfig, BlockbookServerAPI } from "./types";
-import { resolveServer, retryIfDisconnected } from "./utils";
+import { BlockbookConnectedConfig, BlockbookServerAPI } from "./types.js";
+import { resolveServer, retryIfDisconnected } from "./utils.js";
 
 export abstract class BlockbookConnected {
 	networkType: NetworkType;

@@ -1,7 +1,7 @@
-import { SinglesigAddressType, LitecoinjsKeyPair, LitecoinAddressFormat } from "./types";
-import { publicKeyToAddress } from "./helpers";
-import { NetworkType, HDNode, deriveHDNode as commonDerive, isValidXprv, isValidXpub, validateHdKey, convertXPrefixHdKeys } from "../coinlib-common";
-import { NETWORKS } from "./constants";
+import { SinglesigAddressType, LitecoinjsKeyPair, LitecoinAddressFormat } from "./types.js";
+import { publicKeyToAddress } from "./helpers.js";
+import { NetworkType, HDNode, deriveHDNode as commonDerive, isValidXprv, isValidXpub, validateHdKey, convertXPrefixHdKeys } from "../coinlib-common/index.js";
+import { NETWORKS } from "./constants.js";
 
 export type { HDNode };
 export { isValidXprv, isValidXpub, validateHdKey, convertXPrefixHdKeys };

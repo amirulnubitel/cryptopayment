@@ -1,9 +1,9 @@
-import { createUnitConverters, NetworkType, bip32 } from "../coinlib-common";
+import { createUnitConverters, NetworkType, bip32 } from "../coinlib-common/index.js";
 import * as bitcoin from "bitcoinjs-lib";
 
-import { LitecoinAddressFormat, SinglesigAddressType } from "./types";
-import { bitcoinish, NETWORKS as BITCOIN_NETWORKS, BitcoinjsNetwork, AddressType } from "../coinlib-bitcoin";
-import { DECIMAL_PLACES, NETWORKS, LITECOIN_SUPPORTED_ADDRESS_TYPES } from "./constants";
+import { LitecoinAddressFormat, SinglesigAddressType } from "./types.js";
+import { bitcoinish, NETWORKS as BITCOIN_NETWORKS, BitcoinjsNetwork, AddressType } from "../coinlib-bitcoin/index.js";
+import { DECIMAL_PLACES, NETWORKS, LITECOIN_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
 
 const { getMultisigPaymentScript, getSinglesigPaymentScript, publicKeyToKeyPair, publicKeyToString, publicKeyToBuffer, privateKeyToKeyPair, BITCOINISH_ADDRESS_PURPOSE } = bitcoinish;
 

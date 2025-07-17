@@ -1,13 +1,13 @@
 import * as bitcoinCash from "bitcoinjs-lib";
 import bchAddr from "bchaddrjs";
-import { bitcoinish, AddressType, AddressTypeT } from "../coinlib-bitcoin";
-import { UtxoInfo, TransactionStatus, MultisigData, BigNumber, NetworkType } from "../coinlib-common";
-import { toBitcoinishConfig } from "./utils";
-import { BaseBitcoinCashPaymentsConfig, BitcoinCashUnsignedTransaction, BitcoinCashSignedTransactionData, BitcoinCashSignedTransaction, PsbtInputData, BitcoinCashAddressFormat } from "./types";
-import { BITCOIN_SEQUENCE_RBF, DEFAULT_ADDRESS_FORMAT, DEFAULT_ADDRESS_TYPE, NETWORKS, BITCOIN_CASH_NETWORK_CONSTANTS } from "./constants";
-import { estimateBitcoinCashTxSize, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
-import { BitcoinCashPaymentsUtils } from "./BitcoinCashPaymentsUtils";
-import { assertType } from "../ts-common";
+import { bitcoinish, AddressType, AddressTypeT } from "../coinlib-bitcoin/index.js";
+import { UtxoInfo, TransactionStatus, MultisigData, BigNumber, NetworkType } from "../coinlib-common/index.js";
+import { toBitcoinishConfig } from "./utils.js";
+import { BaseBitcoinCashPaymentsConfig, BitcoinCashUnsignedTransaction, BitcoinCashSignedTransactionData, BitcoinCashSignedTransaction, PsbtInputData, BitcoinCashAddressFormat } from "./types.js";
+import { BITCOIN_SEQUENCE_RBF, DEFAULT_ADDRESS_FORMAT, DEFAULT_ADDRESS_TYPE, NETWORKS, BITCOIN_CASH_NETWORK_CONSTANTS } from "./constants.js";
+import { estimateBitcoinCashTxSize, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
+import { BitcoinCashPaymentsUtils } from "./BitcoinCashPaymentsUtils.js";
+import { assertType } from "../ts-common/index.js";
 
 export abstract class BaseBitcoinCashPayments<Config extends BaseBitcoinCashPaymentsConfig> extends bitcoinish.BitcoinishPayments<Config> {
 	readonly maximumFeeRate?: number;

@@ -1,14 +1,16 @@
 // Many parts of this code are snippets from tronWeb:
 // https://github.com/tronprotocol/tron-web/blob/master/src/index.js
 
-import { bip32, HDNode } from "../coinlib-common";
-import { keccak_256 as keccak256 } from "js-sha3";
+import { bip32, HDNode } from "../coinlib-common/index.js";
+import sha3pkg from "js-sha3";
+const { keccak_256: keccak256 } = sha3pkg;
 import JsSha from "jssha";
-import { ec as EC } from "elliptic";
+import pkg from "elliptic";
+const { ec: EC } = pkg;
 import crypto from "crypto";
 
-import { encode58 } from "./base58";
-import { isValidXpub, isValidXprv } from "./helpers";
+import { encode58 } from "./base58.js";
+import { isValidXpub, isValidXprv } from "./helpers.js";
 
 const ec = new EC("secp256k1");
 

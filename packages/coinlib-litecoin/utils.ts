@@ -1,7 +1,7 @@
-import { NetworkType, FeeRateType, AutoFeeLevels } from "../coinlib-common";
-import { LitecoinBaseConfig } from "./types";
-import { bitcoinish } from "../coinlib-bitcoin";
-import { DEFAULT_NETWORK, NETWORK_TESTNET, NETWORK_MAINNET, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, COIN_SYMBOL, COIN_NAME, DECIMAL_PLACES, DEFAULT_DUST_THRESHOLD, DEFAULT_NETWORK_MIN_RELAY_FEE, DEFAULT_MIN_TX_FEE, DEFAULT_FEE_LEVEL, PACKAGE_NAME } from "./constants";
+import { NetworkType, FeeRateType, AutoFeeLevels } from "../coinlib-common/index.js";
+import { LitecoinBaseConfig } from "./types.js";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
+import { DEFAULT_NETWORK, NETWORK_TESTNET, NETWORK_MAINNET, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, COIN_SYMBOL, COIN_NAME, DECIMAL_PLACES, DEFAULT_DUST_THRESHOLD, DEFAULT_NETWORK_MIN_RELAY_FEE, DEFAULT_MIN_TX_FEE, DEFAULT_FEE_LEVEL, PACKAGE_NAME } from "./constants.js";
 
 const DEFAULT_BITCOINISH_CONFIG = {
 	coinSymbol: COIN_SYMBOL,

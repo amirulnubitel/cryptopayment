@@ -1,10 +1,10 @@
-import { bitcoinish, AddressType, AddressTypeT } from "../coinlib-bitcoin";
-import { NetworkType } from "../coinlib-common";
-import { toBitcoinishConfig } from "./utils";
-import { BitcoinCashPaymentsUtilsConfig, BitcoinCashAddressFormat, BitcoinCashAddressFormatT } from "./types";
-import { isValidAddress, isValidPrivateKey, isValidPublicKey, standardizeAddress, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
-import { DEFAULT_ADDRESS_FORMAT, DEFAULT_ADDRESS_TYPE, NETWORKS, BITCOIN_CASH_NETWORK_CONSTANTS } from "./constants";
-import { assertType, optional } from "../ts-common";
+import { bitcoinish, AddressType, AddressTypeT } from "../coinlib-bitcoin/index.js";
+import { NetworkType } from "../coinlib-common/index.js";
+import { toBitcoinishConfig } from "./utils.js";
+import { BitcoinCashPaymentsUtilsConfig, BitcoinCashAddressFormat, BitcoinCashAddressFormatT } from "./types.js";
+import { isValidAddress, isValidPrivateKey, isValidPublicKey, standardizeAddress, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
+import { DEFAULT_ADDRESS_FORMAT, DEFAULT_ADDRESS_TYPE, NETWORKS, BITCOIN_CASH_NETWORK_CONSTANTS } from "./constants.js";
+import { assertType, optional } from "../ts-common/index.js";
 
 export class BitcoinCashPaymentsUtils extends bitcoinish.BitcoinishPaymentsUtils {
 	readonly validAddressFormat?: BitcoinCashAddressFormat;

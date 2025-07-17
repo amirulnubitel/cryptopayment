@@ -1,7 +1,7 @@
-import { StellarSignatory } from "./types";
-import { deriveKeyPairForAnyPath, removeTrailingSlash } from "./helpers";
+import { StellarSignatory } from "./types.js";
+import { deriveKeyPairForAnyPath, removeTrailingSlash } from "./helpers.js";
 import StellarHDWallet from "stellar-hd-wallet";
-import { bip39 } from "../coinlib-common";
+import { bip39 } from "../coinlib-common/index.js";
 
 export function deriveSignatory(seed: string, index: number): StellarSignatory {
 	const wallet = seed.includes(" ") ? StellarHDWallet.fromMnemonic(seed) : StellarHDWallet.fromSeed(seed);

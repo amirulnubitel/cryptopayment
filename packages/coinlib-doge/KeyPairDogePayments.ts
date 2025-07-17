@@ -1,11 +1,11 @@
-import { omit } from "lodash";
-import { isUndefined, isString } from "../ts-common";
-import { PUBLIC_CONFIG_OMIT_FIELDS } from "../coinlib-bitcoin";
+import _ from "lodash";
+import { isUndefined, isString } from "../ts-common/index.js";
+import { PUBLIC_CONFIG_OMIT_FIELDS } from "../coinlib-bitcoin/index.js";
 
-import { SinglesigDogePayments } from "./SinglesigDogePayments";
-import { KeyPairDogePaymentsConfig, BitcoinjsKeyPair } from "./types";
-import { privateKeyToKeyPair, publicKeyToAddress, publicKeyToKeyPair, publicKeyToString } from "./helpers";
-import { SINGLESIG_ADDRESS_TYPE } from "./constants";
+import { SinglesigDogePayments } from "./SinglesigDogePayments.js";
+import { KeyPairDogePaymentsConfig, BitcoinjsKeyPair } from "./types.js";
+import { privateKeyToKeyPair, publicKeyToAddress, publicKeyToKeyPair, publicKeyToString } from "./helpers.js";
+import { SINGLESIG_ADDRESS_TYPE } from "./constants.js";
 
 export class KeyPairDogePayments extends SinglesigDogePayments<KeyPairDogePaymentsConfig> {
 	readonly publicKeys: { [index: number]: string | undefined } = {};
@@ -50,7 +50,7 @@ export class KeyPairDogePayments extends SinglesigDogePayments<KeyPairDogePaymen
 
 	getPublicConfig(): KeyPairDogePaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
 			keyPairs: this.publicKeys,
 		};
 	}

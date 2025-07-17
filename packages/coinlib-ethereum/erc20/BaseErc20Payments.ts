@@ -1,9 +1,9 @@
-import { BalanceResult, TransactionStatus, ResolveablePayport, Payport, PaymentsError, PaymentsErrorCode, BigNumber, numericToHex } from "../../coinlib-common";
-import { Numeric } from "../../ts-common";
+import { BalanceResult, TransactionStatus, ResolveablePayport, Payport, PaymentsError, PaymentsErrorCode, BigNumber, numericToHex } from "../../coinlib-common/index.js";
+import { Numeric } from "../../ts-common/index.js";
 
-import { BaseErc20PaymentsConfig, EthereumUnsignedTransaction, EthereumTransactionOptions } from "../types";
-import { TOKEN_WALLET_ABI, TOKEN_WALLET_ABI_LEGACY, TOKEN_METHODS_ABI, DEPOSIT_KEY_INDEX } from "../constants";
-import { BaseEthereumPayments } from "../BaseEthereumPayments";
+import { BaseErc20PaymentsConfig, EthereumUnsignedTransaction, EthereumTransactionOptions } from "../types.js";
+import { TOKEN_WALLET_ABI, TOKEN_WALLET_ABI_LEGACY, TOKEN_METHODS_ABI, DEPOSIT_KEY_INDEX } from "../constants.js";
+import { BaseEthereumPayments } from "../BaseEthereumPayments.js";
 
 export abstract class BaseErc20Payments<Config extends BaseErc20PaymentsConfig> extends BaseEthereumPayments<Config> {
 	public depositKeyIndex: number;

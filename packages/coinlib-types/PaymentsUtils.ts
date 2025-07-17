@@ -1,5 +1,5 @@
-import { Numeric } from "../ts-common";
-import { Payport, MaybePromise, AutoFeeLevels, FeeRate, NetworkType, UtxoInfo, BalanceResult, BaseTransactionInfo, BlockInfo, GetFeeRecommendationOptions, GetTransactionInfoOptions } from "./types";
+import { Numeric } from "../ts-common/index.js";
+import { Payport, MaybePromise, AutoFeeLevels, FeeRate, NetworkType, UtxoInfo, BalanceResult, BaseTransactionInfo, BlockInfo, GetFeeRecommendationOptions, GetTransactionInfoOptions } from "./types.js";
 
 export interface PaymentsUtils {
 	readonly networkType: NetworkType;

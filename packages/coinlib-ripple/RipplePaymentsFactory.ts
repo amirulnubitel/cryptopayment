@@ -1,15 +1,15 @@
-import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common";
-import { assertType } from "../ts-common";
+import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common/index.js";
+import { assertType } from "../ts-common/index.js";
 
-import { RipplePaymentsConfig, HdRipplePaymentsConfig, UHdRipplePaymentsConfig, AccountRipplePaymentsConfig, BaseRipplePaymentsConfig, RippleBalanceMonitorConfig, BaseRippleConfig, RippleServerAPI } from "./types";
-import { PACKAGE_NAME } from "./constants";
-import { BaseRipplePayments } from "./BaseRipplePayments";
-import { HdRipplePayments } from "./HdRipplePayments";
-import { UHdRipplePayments } from "./UHdRipplePayments";
-import { AccountRipplePayments } from "./AccountRipplePayments";
-import { RipplePaymentsUtils } from "./RipplePaymentsUtils";
-import { RippleBalanceMonitor } from "./RippleBalanceMonitor";
-import { RippleConnected } from "./RippleConnected";
+import { RipplePaymentsConfig, HdRipplePaymentsConfig, UHdRipplePaymentsConfig, AccountRipplePaymentsConfig, BaseRipplePaymentsConfig, RippleBalanceMonitorConfig, BaseRippleConfig, RippleServerAPI } from "./types.js";
+import { PACKAGE_NAME } from "./constants.js";
+import { BaseRipplePayments } from "./BaseRipplePayments.js";
+import { HdRipplePayments } from "./HdRipplePayments.js";
+import { UHdRipplePayments } from "./UHdRipplePayments.js";
+import { AccountRipplePayments } from "./AccountRipplePayments.js";
+import { RipplePaymentsUtils } from "./RipplePaymentsUtils.js";
+import { RippleBalanceMonitor } from "./RippleBalanceMonitor.js";
+import { RippleConnected } from "./RippleConnected.js";
 
 export class RipplePaymentsFactory extends PaymentsFactory<BaseRippleConfig, RipplePaymentsUtils, BaseRipplePayments<BaseRippleConfig>, RippleBalanceMonitor> {
 	readonly packageName = PACKAGE_NAME;

@@ -1,9 +1,9 @@
-import { EthereumSignatory } from "./types";
+import { EthereumSignatory } from "./types.js";
 import { pubToAddress } from "ethereumjs-util";
-import { generateNewSeed, HdKeyUtils, isValidHdKey, isValidXprv, isValidXpub } from "../coinlib-common";
+import { generateNewSeed, HdKeyUtils, isValidHdKey, isValidXprv, isValidXpub } from "../coinlib-common/index.js";
 
-import { DEFAULT_DERIVATION_PATH } from "./constants";
-import { buffToHex } from "./utils";
+import { DEFAULT_DERIVATION_PATH } from "./constants.js";
+import { buffToHex } from "./utils.js";
 
 export { isValidHdKey, isValidXprv, isValidXpub };
 

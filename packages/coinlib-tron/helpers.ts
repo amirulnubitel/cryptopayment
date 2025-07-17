@@ -1,6 +1,6 @@
 import TronWeb from "tronweb";
-import { DECIMAL_PLACES, TRON_COINTYPES, TRON_SUPPORTED_ADDRESS_TYPES } from "./constants";
-import { createUnitConverters, NetworkType, bip32 } from "../coinlib-common";
+import { DECIMAL_PLACES, TRON_COINTYPES, TRON_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
+import { createUnitConverters, NetworkType, bip32 } from "../coinlib-common/index.js";
 
 const { toMainDenominationBigNumber, toMainDenominationString, toMainDenominationNumber, toBaseDenominationBigNumber, toBaseDenominationString, toBaseDenominationNumber } = createUnitConverters(DECIMAL_PLACES);
 

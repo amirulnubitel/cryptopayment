@@ -16,7 +16,7 @@
       "allowSyntheticDefaultImports": true,
       "skipLibCheck": true,
       "forceConsistentCasingInFileNames": true,
-      "moduleResolution": "bundler",
+      "moduleResolution": "node",
       "resolveJsonModule": true,
       "allowImportingTsExtensions": false,
       "noEmit": false,

@@ -1,9 +1,9 @@
-import { createUnitConverters, NetworkType } from "../coinlib-common";
-import { isNil, isString } from "../ts-common";
+import { createUnitConverters, NetworkType } from "../coinlib-common/index.js";
+import { isNil, isString } from "../ts-common/index.js";
 import { StrKey, Keypair } from "@stellar/stellar-sdk";
 import StellarHDWallet from "stellar-hd-wallet";
 
-import { DECIMAL_PLACES, STELLAR_COINTYPES, STELLAR_SUPPORTED_ADDRESS_TYPES } from "./constants";
+import { DECIMAL_PLACES, STELLAR_COINTYPES, STELLAR_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
 
 const { toMainDenominationBigNumber, toMainDenominationString, toMainDenominationNumber, toBaseDenominationBigNumber, toBaseDenominationString, toBaseDenominationNumber } = createUnitConverters(DECIMAL_PLACES);
 

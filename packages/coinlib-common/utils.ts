@@ -1,5 +1,5 @@
-import { BigNumber } from "./SharedDependencies";
-import { Numeric } from "../ts-common";
+import { BigNumber } from "./SharedDependencies.js";
+import { Numeric } from "../ts-common/index.js";
 
 export function isMatchingError(e: Error, partialMessages: string[]) {
 	const messageLower = e.toString().toLowerCase();

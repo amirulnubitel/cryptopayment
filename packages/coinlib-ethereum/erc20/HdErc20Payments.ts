@@ -1,11 +1,11 @@
-import { Payport } from "../../coinlib-common";
-import { omit } from "lodash";
+import { Payport } from "../../coinlib-common/index.js";
+import _ from "lodash";
 
-import { PUBLIC_CONFIG_OMIT_FIELDS } from "../constants";
-import { BaseErc20Payments } from "./BaseErc20Payments";
-import { EthereumBIP44 } from "../bip44";
-import { deriveProxyCreate2Address, sha3 } from "../utils";
-import { HdErc20PaymentsConfig, EthereumSignatory } from "../types";
+import { PUBLIC_CONFIG_OMIT_FIELDS } from "../constants.js";
+import { BaseErc20Payments } from "./BaseErc20Payments.js";
+import { EthereumBIP44 } from "../bip44.js";
+import { deriveProxyCreate2Address, sha3 } from "../utils.js";
+import { HdErc20PaymentsConfig, EthereumSignatory } from "../types.js";
 
 export class HdErc20Payments extends BaseErc20Payments<HdErc20PaymentsConfig> {
 	readonly xprv: string | null;
@@ -31,7 +31,7 @@ export class HdErc20Payments extends BaseErc20Payments<HdErc20PaymentsConfig> {
 
 	getPublicConfig(): HdErc20PaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
 			tokenAddress: this.tokenAddress.toLowerCase(),
 			depositKeyIndex: this.depositKeyIndex,
 			hdKey: this.getXpub(),

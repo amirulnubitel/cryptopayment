@@ -1,16 +1,16 @@
-import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common";
-import { assertType } from "../ts-common";
-import { bitcoinish } from "../coinlib-bitcoin";
+import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common/index.js";
+import { assertType } from "../ts-common/index.js";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
 
-import { DogePaymentsConfig, HdDogePaymentsConfig, UHdDogePaymentsConfig, KeyPairDogePaymentsConfig, MultisigDogePaymentsConfig, DogePaymentsUtilsConfig, BaseDogePaymentsConfig, DogeBalanceMonitorConfig, DogeBaseConfig } from "./types";
-import { PACKAGE_NAME } from "./constants";
-import { BaseDogePayments } from "./BaseDogePayments";
-import { DogePaymentsUtils } from "./DogePaymentsUtils";
-import { HdDogePayments } from "./HdDogePayments";
-import { UHdDogePayments } from "./UHdDogePayments";
-import { KeyPairDogePayments } from "./KeyPairDogePayments";
-import { MultisigDogePayments } from "./MultisigDogePayments";
-import { DogeBalanceMonitor } from "./DogeBalanceMonitor";
+import { DogePaymentsConfig, HdDogePaymentsConfig, UHdDogePaymentsConfig, KeyPairDogePaymentsConfig, MultisigDogePaymentsConfig, DogePaymentsUtilsConfig, BaseDogePaymentsConfig, DogeBalanceMonitorConfig, DogeBaseConfig } from "./types.js";
+import { PACKAGE_NAME } from "./constants.js";
+import { BaseDogePayments } from "./BaseDogePayments.js";
+import { DogePaymentsUtils } from "./DogePaymentsUtils.js";
+import { HdDogePayments } from "./HdDogePayments.js";
+import { UHdDogePayments } from "./UHdDogePayments.js";
+import { KeyPairDogePayments } from "./KeyPairDogePayments.js";
+import { MultisigDogePayments } from "./MultisigDogePayments.js";
+import { DogeBalanceMonitor } from "./DogeBalanceMonitor.js";
 
 export class DogePaymentsFactory extends PaymentsFactory<DogePaymentsUtilsConfig, DogePaymentsUtils, BaseDogePayments<BaseDogePaymentsConfig>, DogeBalanceMonitor> {
 	readonly packageName = PACKAGE_NAME;

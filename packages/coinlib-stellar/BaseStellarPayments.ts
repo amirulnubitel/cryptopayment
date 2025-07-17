@@ -17,16 +17,16 @@ import {
 	CreateTransactionOptions,
 	FeeOptionCustom,
 	BigNumber,
-} from "../coinlib-common";
-import { assertType, isNil, Numeric, isString, toBigNumber } from "../ts-common";
-import { omit } from "lodash";
+} from "../coinlib-common/index.js";
+import { assertType, isNil, Numeric, isString, toBigNumber } from "../ts-common/index.js";
+import _ from "lodash";
 import * as Stellar from "@stellar/stellar-sdk";
 
-import { BaseStellarPaymentsConfig, StellarUnsignedTransaction, StellarSignedTransaction, StellarBroadcastResult, StellarTransactionInfo, StellarCreateTransactionOptions, FromToWithPayport, StellarSignatory } from "./types";
-import { StellarPaymentsUtils } from "./StellarPaymentsUtil";
-import { DEFAULT_CREATE_TRANSACTION_OPTIONS, MIN_BALANCE, NOT_FOUND_ERRORS, DEFAULT_TX_TIMEOUT_SECONDS, DEFAULT_FEE_LEVEL, PUBLIC_CONFIG_OMIT_FIELDS } from "./constants";
-import { assertValidAddress, assertValidExtraIdOrNil, toBaseDenominationBigNumber } from "./helpers";
-import { serializePayport, omitHidden, isMatchingError } from "./utils";
+import { BaseStellarPaymentsConfig, StellarUnsignedTransaction, StellarSignedTransaction, StellarBroadcastResult, StellarTransactionInfo, StellarCreateTransactionOptions, FromToWithPayport, StellarSignatory } from "./types.js";
+import { StellarPaymentsUtils } from "./StellarPaymentsUtil.js";
+import { DEFAULT_CREATE_TRANSACTION_OPTIONS, MIN_BALANCE, NOT_FOUND_ERRORS, DEFAULT_TX_TIMEOUT_SECONDS, DEFAULT_FEE_LEVEL, PUBLIC_CONFIG_OMIT_FIELDS } from "./constants.js";
+import { assertValidAddress, assertValidExtraIdOrNil, toBaseDenominationBigNumber } from "./helpers.js";
+import { serializePayport, omitHidden, isMatchingError } from "./utils.js";
 
 export abstract class BaseStellarPayments<Config extends BaseStellarPaymentsConfig> extends StellarPaymentsUtils implements BasePayments<Config, StellarUnsignedTransaction, StellarSignedTransaction, StellarBroadcastResult, StellarTransactionInfo> {
 	constructor(public config: Config) {
@@ -39,7 +39,7 @@ export abstract class BaseStellarPayments<Config extends BaseStellarPaymentsConf
 
 	getPublicConfig() {
 		return {
-			...omit(this.config, PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.config, PUBLIC_CONFIG_OMIT_FIELDS),
 			...this.getPublicAccountConfig(),
 		};
 	}

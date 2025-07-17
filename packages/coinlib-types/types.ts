@@ -1,6 +1,6 @@
 import * as t from "io-ts";
-import { requiredOptionalCodec, extendCodec, enumCodec, nullable, DateT, Logger, functionT, Numeric } from "../ts-common";
-import { SUPPORTED_NETWORK_SYMBOLS } from "./constants";
+import { requiredOptionalCodec, extendCodec, enumCodec, nullable, DateT, Logger, functionT, Numeric } from "../ts-common/index.js";
+import { SUPPORTED_NETWORK_SYMBOLS } from "./constants.js";
 
 export type SupportedCoinPaymentsSymbol = (typeof SUPPORTED_NETWORK_SYMBOLS)[number];
 const supportedNetworkSymbolsMap: { [k in SupportedCoinPaymentsSymbol]: null } = {

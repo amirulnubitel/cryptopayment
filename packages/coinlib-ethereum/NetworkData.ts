@@ -1,5 +1,5 @@
-import { AutoFeeLevels, BlockInfo, FunctionPropertyNames, NewBlockCallback, BigNumber } from "../coinlib-common";
-import { Logger, DelegateLogger, Numeric } from "../ts-common";
+import { AutoFeeLevels, BlockInfo, FunctionPropertyNames, NewBlockCallback, BigNumber } from "../coinlib-common/index.js";
+import { Logger, DelegateLogger, Numeric } from "../ts-common/index.js";
 import { GetAddressDetailsOptions, NormalizedTxEthereum } from "blockbook-client";
 // import * as request from 'request-promise-native'
 import fetch from "node-fetch";
@@ -14,11 +14,11 @@ interface TransactionConfig {
 	nonce?: number;
 }
 
-import { DEFAULT_GAS_PRICE_IN_WEI, GAS_STATION_URL, GAS_STATION_FEE_SPEED } from "./constants";
-import { EthereumNetworkDataProvider, EthereumStandardizedERC20Transaction, EthereumStandardizedTransaction, EthTxType, NetworkDataConfig } from "./types";
-import { retryIfDisconnected } from "./utils";
-import { NetworkDataBlockbook } from "./NetworkDataBlockbook";
-import { NetworkDataWeb3 } from "./NetworkDataWeb3";
+import { DEFAULT_GAS_PRICE_IN_WEI, GAS_STATION_URL, GAS_STATION_FEE_SPEED } from "./constants.js";
+import { EthereumNetworkDataProvider, EthereumStandardizedERC20Transaction, EthereumStandardizedTransaction, EthTxType, NetworkDataConfig } from "./types.js";
+import { retryIfDisconnected } from "./utils.js";
+import { NetworkDataBlockbook } from "./NetworkDataBlockbook.js";
+import { NetworkDataWeb3 } from "./NetworkDataWeb3.js";
 
 export class NetworkData {
 	private gasStationUrl: string | undefined;

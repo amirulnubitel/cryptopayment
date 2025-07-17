@@ -1,4 +1,4 @@
-import { FeeLevel, NetworkType } from "../coinlib-common";
+import { FeeLevel, NetworkType } from "../coinlib-common/index.js";
 
 export const PACKAGE_NAME = "tron-payments";
 export const COIN_SYMBOL = "TRX";

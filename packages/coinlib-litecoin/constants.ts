@@ -1,6 +1,6 @@
-import { bitcoinish } from "../coinlib-bitcoin";
-import { FeeLevel, NetworkType } from "../coinlib-common";
-import { AddressType, SinglesigAddressType, MultisigAddressType, LitecoinAddressFormat } from "./types";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
+import { FeeLevel, NetworkType } from "../coinlib-common/index.js";
+import { AddressType, SinglesigAddressType, MultisigAddressType, LitecoinAddressFormat } from "./types.js";
 
 export const PACKAGE_NAME = "litecoin-payments";
 export const DECIMAL_PLACES = 8;

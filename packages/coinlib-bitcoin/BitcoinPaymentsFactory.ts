@@ -1,16 +1,16 @@
-import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common";
-import { assertType } from "../ts-common";
+import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common/index.js";
+import { assertType } from "../ts-common/index.js";
 
-import { BitcoinPaymentsConfig, HdBitcoinPaymentsConfig, UHdBitcoinPaymentsConfig, KeyPairBitcoinPaymentsConfig, MultisigBitcoinPaymentsConfig, BitcoinPaymentsUtilsConfig, BaseBitcoinPaymentsConfig, BitcoinBalanceMonitorConfig, BitcoinBaseConfig } from "./types";
-import { BlockbookServerAPI } from "./bitcoinish/types";
-import { PACKAGE_NAME } from "./constants";
-import { BaseBitcoinPayments } from "./BaseBitcoinPayments";
-import { BitcoinPaymentsUtils } from "./BitcoinPaymentsUtils";
-import { HdBitcoinPayments } from "./HdBitcoinPayments";
-import { UHdBitcoinPayments } from "./UHdBitcoinPayments";
-import { KeyPairBitcoinPayments } from "./KeyPairBitcoinPayments";
-import { MultisigBitcoinPayments } from "./MultisigBitcoinPayments";
-import { BitcoinBalanceMonitor } from "./BitcoinBalanceMonitor";
+import { BitcoinPaymentsConfig, HdBitcoinPaymentsConfig, UHdBitcoinPaymentsConfig, KeyPairBitcoinPaymentsConfig, MultisigBitcoinPaymentsConfig, BitcoinPaymentsUtilsConfig, BaseBitcoinPaymentsConfig, BitcoinBalanceMonitorConfig, BitcoinBaseConfig } from "./types.js";
+import { BlockbookServerAPI } from "./bitcoinish/types.js";
+import { PACKAGE_NAME } from "./constants.js";
+import { BaseBitcoinPayments } from "./BaseBitcoinPayments.js";
+import { BitcoinPaymentsUtils } from "./BitcoinPaymentsUtils.js";
+import { HdBitcoinPayments } from "./HdBitcoinPayments.js";
+import { UHdBitcoinPayments } from "./UHdBitcoinPayments.js";
+import { KeyPairBitcoinPayments } from "./KeyPairBitcoinPayments.js";
+import { MultisigBitcoinPayments } from "./MultisigBitcoinPayments.js";
+import { BitcoinBalanceMonitor } from "./BitcoinBalanceMonitor.js";
 
 export class BitcoinPaymentsFactory extends PaymentsFactory<BitcoinPaymentsUtilsConfig, BitcoinPaymentsUtils, BaseBitcoinPayments<BaseBitcoinPaymentsConfig>, BitcoinBalanceMonitor> {
 	readonly packageName = PACKAGE_NAME;

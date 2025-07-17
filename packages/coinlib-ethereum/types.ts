@@ -1,7 +1,7 @@
 import * as t from "io-ts";
-import { enumCodec, extendCodec, instanceofCodec, Logger, Numeric, optional, requiredOptionalCodec } from "../ts-common";
+import { enumCodec, extendCodec, instanceofCodec, Logger, Numeric, optional, requiredOptionalCodec } from "../ts-common/index.js";
 
-import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, BaseConfig, ResolvedFeeOption, FeeOption, FeeOptionCustom, KeyPairsConfigParam, CreateTransactionOptions, NetworkTypeT, createUnitConverters, BlockInfo, BigNumber } from "../coinlib-common";
+import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, BaseConfig, ResolvedFeeOption, FeeOption, FeeOptionCustom, KeyPairsConfigParam, CreateTransactionOptions, NetworkTypeT, createUnitConverters, BlockInfo, BigNumber } from "../coinlib-common/index.js";
 import { BlockbookEthereum, BlockInfoEthereum } from "blockbook-client";
 import Web3 from "web3";
 

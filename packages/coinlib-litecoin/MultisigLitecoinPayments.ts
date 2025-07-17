@@ -1,17 +1,17 @@
-import { BaseLitecoinPayments } from "./BaseLitecoinPayments";
-import { MultisigLitecoinPaymentsConfig, HdLitecoinPaymentsConfig, UHdLitecoinPaymentsConfig, LitecoinUnsignedTransaction, LitecoinSignedTransaction, MultisigAddressType, AddressType } from "./types";
+import { BaseLitecoinPayments } from "./BaseLitecoinPayments.js";
+import { MultisigLitecoinPaymentsConfig, HdLitecoinPaymentsConfig, UHdLitecoinPaymentsConfig, LitecoinUnsignedTransaction, LitecoinSignedTransaction, MultisigAddressType, AddressType } from "./types.js";
 
-import { omit } from "lodash";
-import { HdLitecoinPayments } from "./HdLitecoinPayments";
-import { UHdLitecoinPayments } from "./UHdLitecoinPayments";
-import { KeyPairLitecoinPayments } from "./KeyPairLitecoinPayments";
+import _ from "lodash";
+import { HdLitecoinPayments } from "./HdLitecoinPayments.js";
+import { UHdLitecoinPayments } from "./UHdLitecoinPayments.js";
+import { KeyPairLitecoinPayments } from "./KeyPairLitecoinPayments.js";
 import * as bitcoin from "bitcoinjs-lib";
-import { CreateTransactionOptions, ResolveablePayport, PayportOutput } from "../coinlib-common";
-import { bitcoinish } from "../coinlib-bitcoin";
-import { getMultisigPaymentScript } from "./helpers";
+import { CreateTransactionOptions, ResolveablePayport, PayportOutput } from "../coinlib-common/index.js";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
+import { getMultisigPaymentScript } from "./helpers.js";
 
-import { Numeric } from "../ts-common";
-import { DEFAULT_MULTISIG_ADDRESS_TYPE } from "./constants";
+import { Numeric } from "../ts-common/index.js";
+import { DEFAULT_MULTISIG_ADDRESS_TYPE } from "./constants.js";
 
 export class MultisigLitecoinPayments extends BaseLitecoinPayments<MultisigLitecoinPaymentsConfig> {
 	addressType: MultisigAddressType;
@@ -59,7 +59,7 @@ export class MultisigLitecoinPayments extends BaseLitecoinPayments<MultisigLitec
 
 	getPublicConfig(): MultisigLitecoinPaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), ["logger", "server", "signers"]),
+			..._.omit(this.getFullConfig(), ["logger", "server", "signers"]),
 			signers: this.signers.map((signer) => signer.getPublicConfig()),
 		};
 	}

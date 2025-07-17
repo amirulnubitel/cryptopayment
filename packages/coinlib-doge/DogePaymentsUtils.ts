@@ -1,10 +1,10 @@
-import { bitcoinish, AddressType, AddressTypeT } from "../coinlib-bitcoin";
-import { NetworkType } from "../coinlib-common";
-import { toBitcoinishConfig } from "./utils";
-import { DogePaymentsUtilsConfig } from "./types";
-import { isValidAddress, isValidPrivateKey, isValidPublicKey, standardizeAddress, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
-import { DEFAULT_FEE_LEVEL_BLOCK_TARGETS, DEFAULT_ADDRESS_TYPE, NETWORKS, DOGE_NETWORK_CONSTANTS } from "./constants";
-import { assertType } from "../ts-common";
+import { bitcoinish, AddressType, AddressTypeT } from "../coinlib-bitcoin/index.js";
+import { NetworkType } from "../coinlib-common/index.js";
+import { toBitcoinishConfig } from "./utils.js";
+import { DogePaymentsUtilsConfig } from "./types.js";
+import { isValidAddress, isValidPrivateKey, isValidPublicKey, standardizeAddress, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
+import { DEFAULT_FEE_LEVEL_BLOCK_TARGETS, DEFAULT_ADDRESS_TYPE, NETWORKS, DOGE_NETWORK_CONSTANTS } from "./constants.js";
+import { assertType } from "../ts-common/index.js";
 
 export class DogePaymentsUtils extends bitcoinish.BitcoinishPaymentsUtils {
 	constructor(config: DogePaymentsUtilsConfig = {}) {

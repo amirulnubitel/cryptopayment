@@ -1,7 +1,7 @@
-import { SinglesigAddressType, BitcoinjsKeyPair } from "./types";
-import { BitcoinjsNetwork, bip32MagicNumberToPrefix } from "./bitcoinish";
-import { publicKeyToAddress } from "./helpers";
-import { deriveHDNode, HDNode, validateHdKey, isValidXprv, isValidXpub } from "../coinlib-common";
+import { SinglesigAddressType, BitcoinjsKeyPair } from "./types.js";
+import { BitcoinjsNetwork, bip32MagicNumberToPrefix } from "./bitcoinish/index.js";
+import { publicKeyToAddress } from "./helpers.js";
+import { deriveHDNode, HDNode, validateHdKey, isValidXprv, isValidXpub } from "../coinlib-common/index.js";
 
 export type { HDNode };
 export { bip32MagicNumberToPrefix, deriveHDNode, isValidXprv, isValidXpub, validateHdKey };

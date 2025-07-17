@@ -1,11 +1,11 @@
-import { omit } from "lodash";
-import { assertType } from "../ts-common";
-import { PUBLIC_CONFIG_OMIT_FIELDS, bitcoinish } from "../coinlib-bitcoin";
+import _ from "lodash";
+import { assertType } from "../ts-common/index.js";
+import { PUBLIC_CONFIG_OMIT_FIELDS, bitcoinish } from "../coinlib-bitcoin/index.js";
 
-import { isValidXprv as isValidXprvHelper, isValidXpub as isValidXpubHelper, validateHdKey, xprvToXpub, deriveAddress, HDNode, deriveHDNode, deriveKeyPair } from "./bip44";
-import { HdBitcoinCashPaymentsConfig } from "./types";
-import { SinglesigBitcoinCashPayments } from "./SinglesigBitcoinCashPayments";
-import { DEFAULT_DERIVATION_PATH, DEFAULT_ADDRESS_FORMAT } from "./constants";
+import { isValidXprv as isValidXprvHelper, isValidXpub as isValidXpubHelper, validateHdKey, xprvToXpub, deriveAddress, HDNode, deriveHDNode, deriveKeyPair } from "./bip44.js";
+import { HdBitcoinCashPaymentsConfig } from "./types.js";
+import { SinglesigBitcoinCashPayments } from "./SinglesigBitcoinCashPayments.js";
+import { DEFAULT_DERIVATION_PATH, DEFAULT_ADDRESS_FORMAT } from "./constants.js";
 
 export class HdBitcoinCashPayments extends SinglesigBitcoinCashPayments<HdBitcoinCashPaymentsConfig> {
 	readonly derivationPath: string;
@@ -57,7 +57,7 @@ export class HdBitcoinCashPayments extends SinglesigBitcoinCashPayments<HdBitcoi
 
 	getPublicConfig(): HdBitcoinCashPaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
 			hdKey: this.xpub,
 		};
 	}

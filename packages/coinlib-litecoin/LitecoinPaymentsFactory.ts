@@ -1,16 +1,16 @@
-import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common";
-import { assertType } from "../ts-common";
-import { bitcoinish } from "../coinlib-bitcoin";
+import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common/index.js";
+import { assertType } from "../ts-common/index.js";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
 
-import { LitecoinPaymentsConfig, HdLitecoinPaymentsConfig, UHdLitecoinPaymentsConfig, KeyPairLitecoinPaymentsConfig, MultisigLitecoinPaymentsConfig, LitecoinPaymentsUtilsConfig, BaseLitecoinPaymentsConfig, LitecoinBalanceMonitorConfig, LitecoinBaseConfig } from "./types";
-import { PACKAGE_NAME } from "./constants";
-import { BaseLitecoinPayments } from "./BaseLitecoinPayments";
-import { LitecoinPaymentsUtils } from "./LitecoinPaymentsUtils";
-import { HdLitecoinPayments } from "./HdLitecoinPayments";
-import { UHdLitecoinPayments } from "./UHdLitecoinPayments";
-import { KeyPairLitecoinPayments } from "./KeyPairLitecoinPayments";
-import { MultisigLitecoinPayments } from "./MultisigLitecoinPayments";
-import { LitecoinBalanceMonitor } from "./LitecoinBalanceMonitor";
+import { LitecoinPaymentsConfig, HdLitecoinPaymentsConfig, UHdLitecoinPaymentsConfig, KeyPairLitecoinPaymentsConfig, MultisigLitecoinPaymentsConfig, LitecoinPaymentsUtilsConfig, BaseLitecoinPaymentsConfig, LitecoinBalanceMonitorConfig, LitecoinBaseConfig } from "./types.js";
+import { PACKAGE_NAME } from "./constants.js";
+import { BaseLitecoinPayments } from "./BaseLitecoinPayments.js";
+import { LitecoinPaymentsUtils } from "./LitecoinPaymentsUtils.js";
+import { HdLitecoinPayments } from "./HdLitecoinPayments.js";
+import { UHdLitecoinPayments } from "./UHdLitecoinPayments.js";
+import { KeyPairLitecoinPayments } from "./KeyPairLitecoinPayments.js";
+import { MultisigLitecoinPayments } from "./MultisigLitecoinPayments.js";
+import { LitecoinBalanceMonitor } from "./LitecoinBalanceMonitor.js";
 
 export class LitecoinPaymentsFactory extends PaymentsFactory<LitecoinPaymentsUtilsConfig, LitecoinPaymentsUtils, BaseLitecoinPayments<BaseLitecoinPaymentsConfig>, LitecoinBalanceMonitor> {
 	readonly packageName = PACKAGE_NAME;

@@ -1,10 +1,10 @@
-import { PaymentsUtils, Payport, AutoFeeLevels, FeeLevel, FeeRate, FeeRateType, TransactionStatus, BlockInfo, BigNumber, NetworkType } from "../coinlib-common";
-import { isNil, assertType, Numeric, isMatchingError, isUndefined, isString } from "../ts-common";
+import { PaymentsUtils, Payport, AutoFeeLevels, FeeLevel, FeeRate, FeeRateType, TransactionStatus, BlockInfo, BigNumber, NetworkType } from "../coinlib-common/index.js";
+import { isNil, assertType, Numeric, isMatchingError, isUndefined, isString } from "../ts-common/index.js";
 
-import { toMainDenominationString, toBaseDenominationString, isValidXprv, isValidXpub, isValidAddress, isValidExtraId, determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
-import { RippleTransactionInfo } from "./types";
-import { RippleConnected } from "./RippleConnected";
-import { DECIMAL_PLACES, COIN_NAME, COIN_SYMBOL, FEE_LEVEL_CUSHIONS, NOT_FOUND_ERRORS, MIN_BALANCE } from "./constants";
+import { toMainDenominationString, toBaseDenominationString, isValidXprv, isValidXpub, isValidAddress, isValidExtraId, determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
+import { RippleTransactionInfo } from "./types.js";
+import { RippleConnected } from "./RippleConnected.js";
+import { DECIMAL_PLACES, COIN_NAME, COIN_SYMBOL, FEE_LEVEL_CUSHIONS, NOT_FOUND_ERRORS, MIN_BALANCE } from "./constants.js";
 import { FormattedPaymentTransaction } from "ripple-lib";
 import { Amount } from "ripple-lib/dist/npm/common/types/objects";
 

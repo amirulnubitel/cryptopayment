@@ -1,5 +1,5 @@
-import { PaymentsUtils, NetworkType, Payport, AutoFeeLevels, FeeRate, FeeRateType, BalanceResult, TransactionStatus, BlockInfo, BigNumber } from "../coinlib-common";
-import { Logger, DelegateLogger, isNil, assertType, Numeric, isUndefined } from "../ts-common";
+import { PaymentsUtils, NetworkType, Payport, AutoFeeLevels, FeeRate, FeeRateType, BalanceResult, TransactionStatus, BlockInfo, BigNumber } from "../coinlib-common/index.js";
+import { Logger, DelegateLogger, isNil, assertType, Numeric, isUndefined } from "../ts-common/index.js";
 import TronWeb, { Transaction as TronTransaction } from "tronweb";
 
 import {
@@ -16,11 +16,11 @@ import {
 	getSupportedAddressTypes,
 	determinePathForIndex,
 	deriveUniPubKeyForPath,
-} from "./helpers";
-import { COIN_NAME, COIN_SYMBOL, DECIMAL_PLACES, DEFAULT_EVENT_SERVER, DEFAULT_FULL_NODE, DEFAULT_SOLIDITY_NODE, MIN_BALANCE_SUN, MIN_BALANCE_TRX, PACKAGE_NAME } from "./constants";
-import { BaseTronPaymentsConfig, TronTransactionInfo } from "./types";
-import { retryIfDisconnected, toError } from "./utils";
-import { pick } from "lodash";
+} from "./helpers.js";
+import { COIN_NAME, COIN_SYMBOL, DECIMAL_PLACES, DEFAULT_EVENT_SERVER, DEFAULT_FULL_NODE, DEFAULT_SOLIDITY_NODE, MIN_BALANCE_SUN, MIN_BALANCE_TRX, PACKAGE_NAME } from "./constants.js";
+import { BaseTronPaymentsConfig, TronTransactionInfo } from "./types.js";
+import { retryIfDisconnected, toError } from "./utils.js";
+import _ from "lodash";
 
 export class TronPaymentsUtils implements PaymentsUtils {
 	readonly coinSymbol = COIN_SYMBOL;
@@ -217,7 +217,7 @@ export class TronPaymentsUtils implements PaymentsUtils {
 				data: {
 					...tx,
 					...txInfo,
-					currentBlock: pick(currentBlock, "block_header", "blockID"),
+					currentBlock: _.pick(currentBlock, "block_header", "blockID"),
 				},
 			};
 		} catch (e) {

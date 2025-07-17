@@ -1,9 +1,9 @@
-import { createUnitConverters, NetworkType } from "../coinlib-common";
-import { bitcoinish, AddressType } from "../coinlib-bitcoin";
+import { createUnitConverters, NetworkType } from "../coinlib-common/index.js";
+import { bitcoinish, AddressType } from "../coinlib-bitcoin/index.js";
 
 import * as bitcoin from "bitcoinjs-lib";
 
-import { DECIMAL_PLACES, NETWORKS, DOGE_SUPPORTED_ADDRESS_TYPES } from "./constants";
+import { DECIMAL_PLACES, NETWORKS, DOGE_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
 
 const { getMultisigPaymentScript, getSinglesigPaymentScript, publicKeyToAddress, publicKeyToKeyPair, publicKeyToString, publicKeyToBuffer, privateKeyToKeyPair, privateKeyToAddress, BITCOINISH_ADDRESS_PURPOSE } = bitcoinish;
 

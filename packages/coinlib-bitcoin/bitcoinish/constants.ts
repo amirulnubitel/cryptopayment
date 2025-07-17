@@ -1,5 +1,5 @@
-import { FeeLevel } from "../../coinlib-common";
-import { FeeLevelBlockTargets, AddressType } from "./types";
+import { FeeLevel } from "../../coinlib-common/index.js";
+import { FeeLevelBlockTargets, AddressType } from "./types.js";
 
 export const MIN_P2PKH_SWEEP_BYTES = 191;
 

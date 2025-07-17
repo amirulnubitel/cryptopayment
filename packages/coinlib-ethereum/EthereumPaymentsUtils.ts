@@ -1,19 +1,19 @@
-import { PaymentsUtils, Payport, AutoFeeLevels, FeeRate, FeeRateType, NetworkType, BalanceResult, TransactionStatus, BlockInfo, BigNumber, buffToHex, hexToBuff, strip0x, prepend0x } from "../coinlib-common";
-import { Logger, DelegateLogger, assertType, isNull, Numeric, isNumber } from "../ts-common";
+import { PaymentsUtils, Payport, AutoFeeLevels, FeeRate, FeeRateType, NetworkType, BalanceResult, TransactionStatus, BlockInfo, BigNumber, buffToHex, hexToBuff, strip0x, prepend0x } from "../coinlib-common/index.js";
+import { Logger, DelegateLogger, assertType, isNull, Numeric, isNumber } from "../ts-common/index.js";
 import { BlockbookEthereum } from "blockbook-client";
 import InputDataDecoder from "ethereum-input-data-decoder";
 import Web3 from "web3";
 import Contract from "web3-eth-contract";
 
-import { PACKAGE_NAME, DEFAULT_ADDRESS_FORMAT, MIN_SWEEPABLE_WEI, TOKEN_METHODS_ABI, TOKEN_WALLET_ABI, TOKEN_WALLET_ABI_LEGACY, FULL_ERC20_TOKEN_METHODS_ABI, DEFAULT_MAINNET_CONSTANTS, DEFAULT_TESTNET_CONSTANTS, DEFAULT_DECIMALS } from "./constants";
-import { EthereumAddressFormat, EthereumAddressFormatT, EthereumPaymentsUtilsConfig, EthereumStandardizedTransaction, EthereumStandardizedReceipt, EthereumTransactionInfo, NetworkConstants } from "./types";
-import { isValidXprv, isValidXpub } from "./bip44";
-import { NetworkData } from "./NetworkData";
-import { retryIfDisconnected, deriveProxyCreate2Address } from "./utils";
-import { UnitConvertersUtil } from "./UnitConvertersUtil";
-import * as SIGNATURE from "./erc20/constants";
+import { PACKAGE_NAME, DEFAULT_ADDRESS_FORMAT, MIN_SWEEPABLE_WEI, TOKEN_METHODS_ABI, TOKEN_WALLET_ABI, TOKEN_WALLET_ABI_LEGACY, FULL_ERC20_TOKEN_METHODS_ABI, DEFAULT_MAINNET_CONSTANTS, DEFAULT_TESTNET_CONSTANTS, DEFAULT_DECIMALS } from "./constants.js";
+import { EthereumAddressFormat, EthereumAddressFormatT, EthereumPaymentsUtilsConfig, EthereumStandardizedTransaction, EthereumStandardizedReceipt, EthereumTransactionInfo, NetworkConstants } from "./types.js";
+import { isValidXprv, isValidXpub } from "./bip44.js";
+import { NetworkData } from "./NetworkData.js";
+import { retryIfDisconnected, deriveProxyCreate2Address } from "./utils.js";
+import { UnitConvertersUtil } from "./UnitConvertersUtil.js";
+import * as SIGNATURE from "./erc20/constants.js";
 import * as ethJsUtil from "ethereumjs-util";
-import { determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
+import { determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
 
 export class EthereumPaymentsUtils extends UnitConvertersUtil implements PaymentsUtils {
 	readonly networkName: string;

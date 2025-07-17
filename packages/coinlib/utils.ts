@@ -1,4 +1,4 @@
-import { bip32, bip39 } from "../coinlib-common";
+import { bip32, bip39 } from "../coinlib-common/index.js";
 
 /** Used to generate root xpub fingerprint when establishing signer */
 export function getSeedHexFromMnemonic(mnemonic: string): string {

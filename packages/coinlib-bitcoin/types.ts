@@ -1,14 +1,14 @@
-import { BlockbookServerAPI } from "./bitcoinish/types";
+import { BlockbookServerAPI } from "./bitcoinish/types.js";
 import * as t from "io-ts";
-import { BaseConfig, BaseSignedTransaction, FeeRate, BaseBroadcastResult, KeyPairsConfigParam } from "../coinlib-common";
-import { extendCodec, requiredOptionalCodec, instanceofCodec } from "../ts-common";
+import { BaseConfig, BaseSignedTransaction, FeeRate, BaseBroadcastResult, KeyPairsConfigParam } from "../coinlib-common/index.js";
+import { extendCodec, requiredOptionalCodec, instanceofCodec } from "../ts-common/index.js";
 import { BlockInfoBitcoin } from "blockbook-client";
-import { BitcoinishPaymentTx, BitcoinishTransactionInfo, BlockbookConfigServer, MultisigAddressType, SinglesigAddressType, BitcoinishTxOutput, BitcoinishUnsignedTransaction } from "./bitcoinish";
+import { BitcoinishPaymentTx, BitcoinishTransactionInfo, BlockbookConfigServer, MultisigAddressType, SinglesigAddressType, BitcoinishTxOutput, BitcoinishUnsignedTransaction } from "./bitcoinish/index.js";
 import { PsbtInput } from "bip174/src/lib/interfaces";
 import { TransactionInput } from "bitcoinjs-lib/src/psbt";
 
-export type { BitcoinjsKeyPair, BitcoinjsNetwork } from "./bitcoinish";
-export { AddressType, AddressTypeT, SinglesigAddressType, MultisigAddressType } from "./bitcoinish";
+export type { BitcoinjsKeyPair, BitcoinjsNetwork } from "./bitcoinish/index.js";
+export { AddressType, AddressTypeT, SinglesigAddressType, MultisigAddressType } from "./bitcoinish/index.js";
 
 export interface PsbtInputData extends PsbtInput, TransactionInput {}
 

@@ -1,10 +1,10 @@
-import { BitcoinishPaymentsUtils, createDeterminePathForIndexHelper, createDeriveUniPubKeyForPathHelper } from "./bitcoinish";
-import { toBitcoinishConfig } from "./utils";
-import { BitcoinPaymentsUtilsConfig, AddressType, AddressTypeT } from "./types";
-import { isValidAddress, isValidPrivateKey, standardizeAddress, isValidPublicKey, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
-import { AutoFeeLevels, FeeRate, GetFeeRecommendationOptions, NetworkType, FeeLevel, FeeRateType } from "../coinlib-common";
-import { assertType } from "../ts-common";
-import { DEFAULT_ADDRESS_TYPE, BITCOIN_NETWORK_CONSTANTS, NETWORKS } from "./constants";
+import { BitcoinishPaymentsUtils, createDeterminePathForIndexHelper, createDeriveUniPubKeyForPathHelper } from "./bitcoinish/index.js";
+import { toBitcoinishConfig } from "./utils.js";
+import { BitcoinPaymentsUtilsConfig, AddressType, AddressTypeT } from "./types.js";
+import { isValidAddress, isValidPrivateKey, standardizeAddress, isValidPublicKey, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
+import { AutoFeeLevels, FeeRate, GetFeeRecommendationOptions, NetworkType, FeeLevel, FeeRateType } from "../coinlib-common/index.js";
+import { assertType } from "../ts-common/index.js";
+import { DEFAULT_ADDRESS_TYPE, BITCOIN_NETWORK_CONSTANTS, NETWORKS } from "./constants.js";
 // import request from 'request-promise-native'
 import fetch from "node-fetch";
 

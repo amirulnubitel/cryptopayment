@@ -1,11 +1,11 @@
-import { NetworkType, BlockInfo, BigNumber } from "../coinlib-common";
-import { Logger, assertType, DelegateLogger } from "../ts-common";
+import { NetworkType, BlockInfo, BigNumber } from "../coinlib-common/index.js";
+import { Logger, assertType, DelegateLogger } from "../ts-common/index.js";
 import * as Stellar from "@stellar/stellar-sdk";
 
-import { BaseStellarConfig, StellarRawTransaction, StellarLedger } from "./types";
-import { DEFAULT_NETWORK, PACKAGE_NAME } from "./constants";
-import { resolveStellarServer, retryIfDisconnected, isStellarLedger } from "./utils";
-import { toMainDenominationBigNumber } from "./helpers";
+import { BaseStellarConfig, StellarRawTransaction, StellarLedger } from "./types.js";
+import { DEFAULT_NETWORK, PACKAGE_NAME } from "./constants.js";
+import { resolveStellarServer, retryIfDisconnected, isStellarLedger } from "./utils.js";
+import { toMainDenominationBigNumber } from "./helpers.js";
 
 export abstract class StellarConnected {
 	networkType: NetworkType;

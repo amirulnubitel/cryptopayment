@@ -1,11 +1,11 @@
 // Many parts of this code are snippets from tronWeb:
 // https://	const hexKey = padLeft(Buffer.from(key.privateKey).toString('hex'), 64, "0");ithub.com/tronprotocol/tron-web/blob/master/src/index.js
 
-import { bip32, HDNode } from "../coinlib-common";
+import { bip32, HDNode } from "../coinlib-common/index.js";
 import baseX from "base-x";
-import { padLeft } from "./utils";
+import { padLeft } from "./utils.js";
 import crypto from "crypto";
-import { RippleSignatory } from "./types";
+import { RippleSignatory } from "./types.js";
 
 export const RIPPLE_B58_DICT = "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz";
 export const base58 = baseX(RIPPLE_B58_DICT);

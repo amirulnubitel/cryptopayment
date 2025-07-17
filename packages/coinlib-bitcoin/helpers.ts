@@ -1,9 +1,9 @@
-import { createUnitConverters, NetworkType } from "../coinlib-common";
+import { createUnitConverters, NetworkType } from "../coinlib-common/index.js";
 import * as bitcoin from "bitcoinjs-lib";
-import { DECIMAL_PLACES, NETWORKS, BITCOIN_SUPPORTED_ADDRESS_TYPES } from "./constants";
-import * as bitcoinish from "./bitcoinish";
+import { DECIMAL_PLACES, NETWORKS, BITCOIN_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
+import * as bitcoinish from "./bitcoinish/index.js";
 
-export { getMultisigPaymentScript, getSinglesigPaymentScript, publicKeyToAddress, publicKeyToKeyPair, publicKeyToString, publicKeyToBuffer, privateKeyToKeyPair, privateKeyToAddress } from "./bitcoinish";
+export { getMultisigPaymentScript, getSinglesigPaymentScript, publicKeyToAddress, publicKeyToKeyPair, publicKeyToString, publicKeyToBuffer, privateKeyToKeyPair, privateKeyToAddress } from "./bitcoinish/index.js";
 
 const { toMainDenominationBigNumber, toMainDenominationString, toMainDenominationNumber, toBaseDenominationBigNumber, toBaseDenominationString, toBaseDenominationNumber } = createUnitConverters(DECIMAL_PLACES);
 

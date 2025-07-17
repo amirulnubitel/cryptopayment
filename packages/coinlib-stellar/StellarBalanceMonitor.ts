@@ -1,12 +1,12 @@
-import { BalanceActivityCallback, GetBalanceActivityOptions, BalanceActivity, BalanceMonitor, RetrieveBalanceActivitiesResult, isMatchingError, BigNumber } from "../coinlib-common";
-import { Numeric, isUndefined } from "../ts-common";
+import { BalanceActivityCallback, GetBalanceActivityOptions, BalanceActivity, BalanceMonitor, RetrieveBalanceActivitiesResult, isMatchingError, BigNumber } from "../coinlib-common/index.js";
+import { Numeric, isUndefined } from "../ts-common/index.js";
 import { EventEmitter } from "events";
 
-import { padLeft } from "./utils";
-import { StellarRawTransaction, StellarCollectionPage } from "./types";
-import { assertValidAddress } from "./helpers";
-import { StellarConnected } from "./StellarConnected";
-import { NOT_FOUND_ERRORS } from "./constants";
+import { padLeft } from "./utils.js";
+import { StellarRawTransaction, StellarCollectionPage } from "./types.js";
+import { assertValidAddress } from "./helpers.js";
+import { StellarConnected } from "./StellarConnected.js";
+import { NOT_FOUND_ERRORS } from "./constants.js";
 
 export class StellarBalanceMonitor extends StellarConnected implements BalanceMonitor {
 	txEmitter = new EventEmitter();

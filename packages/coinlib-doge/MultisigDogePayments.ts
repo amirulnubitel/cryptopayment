@@ -1,15 +1,15 @@
-import { BaseDogePayments } from "./BaseDogePayments";
-import { MultisigDogePaymentsConfig, HdDogePaymentsConfig, UHdDogePaymentsConfig, SeedDogePaymentsConfig, DogeUnsignedTransaction, DogeSignedTransaction, MultisigAddressType } from "./types";
-import { omit } from "lodash";
-import { HdDogePayments } from "./HdDogePayments";
-import { UHdDogePayments } from "./UHdDogePayments";
-import { KeyPairDogePayments } from "./KeyPairDogePayments";
+import { BaseDogePayments } from "./BaseDogePayments.js";
+import { MultisigDogePaymentsConfig, HdDogePaymentsConfig, UHdDogePaymentsConfig, SeedDogePaymentsConfig, DogeUnsignedTransaction, DogeSignedTransaction, MultisigAddressType } from "./types.js";
+import _ from "lodash";
+import { HdDogePayments } from "./HdDogePayments.js";
+import { UHdDogePayments } from "./UHdDogePayments.js";
+import { KeyPairDogePayments } from "./KeyPairDogePayments.js";
 import * as bitcoin from "bitcoinjs-lib";
-import { CreateTransactionOptions, ResolveablePayport, PayportOutput } from "../coinlib-common";
-import { bitcoinish, AddressType } from "../coinlib-bitcoin";
-import { getMultisigPaymentScript } from "./helpers";
-import { Numeric } from "../ts-common";
-import { DEFAULT_MULTISIG_ADDRESS_TYPE } from "./constants";
+import { CreateTransactionOptions, ResolveablePayport, PayportOutput } from "../coinlib-common/index.js";
+import { bitcoinish, AddressType } from "../coinlib-bitcoin/index.js";
+import { getMultisigPaymentScript } from "./helpers.js";
+import { Numeric } from "../ts-common/index.js";
+import { DEFAULT_MULTISIG_ADDRESS_TYPE } from "./constants.js";
 
 export class MultisigDogePayments extends BaseDogePayments<MultisigDogePaymentsConfig> {
 	addressType: MultisigAddressType;
@@ -56,7 +56,7 @@ export class MultisigDogePayments extends BaseDogePayments<MultisigDogePaymentsC
 
 	getPublicConfig(): MultisigDogePaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), ["logger", "server", "signers"]),
+			..._.omit(this.getFullConfig(), ["logger", "server", "signers"]),
 			signers: this.signers.map((signer) => signer.getPublicConfig()),
 		};
 	}

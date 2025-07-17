@@ -1,13 +1,13 @@
-import { TronPaymentsFactory } from "../coinlib-tron";
-import { RipplePaymentsFactory } from "../coinlib-ripple";
-import { StellarPaymentsFactory } from "../coinlib-stellar";
-import { BitcoinPaymentsFactory } from "../coinlib-bitcoin";
-import { EthereumPaymentsFactory } from "../coinlib-ethereum";
-import { LitecoinPaymentsFactory } from "../coinlib-litecoin";
-import { BitcoinCashPaymentsFactory } from "../coinlib-bitcoin-cash";
-import { DogePaymentsFactory } from "../coinlib-doge";
+import { TronPaymentsFactory } from "../coinlib-tron/index.js";
+import { RipplePaymentsFactory } from "../coinlib-ripple/index.js";
+import { StellarPaymentsFactory } from "../coinlib-stellar/index.js";
+import { BitcoinPaymentsFactory } from "../coinlib-bitcoin/index.js";
+import { EthereumPaymentsFactory } from "../coinlib-ethereum/index.js";
+import { LitecoinPaymentsFactory } from "../coinlib-litecoin/index.js";
+import { BitcoinCashPaymentsFactory } from "../coinlib-bitcoin-cash/index.js";
+import { DogePaymentsFactory } from "../coinlib-doge/index.js";
 
-export { SUPPORTED_NETWORK_SYMBOLS } from "../coinlib-common";
+export { SUPPORTED_NETWORK_SYMBOLS } from "../coinlib-common/index.js";
 
 export const PAYMENTS_FACTORIES = {
 	TRX: new TronPaymentsFactory(),

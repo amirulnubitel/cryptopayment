@@ -1,9 +1,9 @@
-import { assertType, Logger } from "../ts-common";
-import { PaymentsFactory, AnyPayments, NetworkType, bip32, bip39, keysOf } from "../coinlib-common";
+import { assertType, Logger } from "../ts-common/index.js";
+import { PaymentsFactory, AnyPayments, NetworkType, bip32, bip39, keysOf } from "../coinlib-common/index.js";
 import crypto from "crypto";
 
-import { CoinPaymentsConfig, SupportedCoinPaymentsSymbol, paymentsConfigCodecs, CoinPaymentsPartialConfigs } from "./types";
-import { SUPPORTED_NETWORK_SYMBOLS, PAYMENTS_FACTORIES } from "./constants";
+import { CoinPaymentsConfig, SupportedCoinPaymentsSymbol, paymentsConfigCodecs, CoinPaymentsPartialConfigs } from "./types.js";
+import { SUPPORTED_NETWORK_SYMBOLS, PAYMENTS_FACTORIES } from "./constants.js";
 
 function addSeedIfNecessary(network: SupportedCoinPaymentsSymbol, seed: Buffer, config: any): any {
 	const configCodec = paymentsConfigCodecs[network];

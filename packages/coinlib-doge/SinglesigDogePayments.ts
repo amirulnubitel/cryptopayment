@@ -1,8 +1,8 @@
 import * as bitcoin from "bitcoinjs-lib";
-import { BitcoinjsKeyPair, DogeSignedTransaction, SinglesigDogePaymentsConfig, DogeUnsignedTransaction, SinglesigAddressType } from "./types";
-import { bitcoinish, AddressType } from "../coinlib-bitcoin";
-import { BaseDogePayments } from "./BaseDogePayments";
-import { SINGLESIG_ADDRESS_TYPE } from "./constants";
+import { BitcoinjsKeyPair, DogeSignedTransaction, SinglesigDogePaymentsConfig, DogeUnsignedTransaction, SinglesigAddressType } from "./types.js";
+import { bitcoinish, AddressType } from "../coinlib-bitcoin/index.js";
+import { BaseDogePayments } from "./BaseDogePayments.js";
+import { SINGLESIG_ADDRESS_TYPE } from "./constants.js";
 
 export abstract class SinglesigDogePayments<Config extends SinglesigDogePaymentsConfig> extends BaseDogePayments<Config> {
 	addressType: SinglesigAddressType;

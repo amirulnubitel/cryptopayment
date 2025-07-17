@@ -1,11 +1,11 @@
-import { omit } from "lodash";
-import { isUndefined, isString, assertType } from "../ts-common";
-import { AddressType, PUBLIC_CONFIG_OMIT_FIELDS, SinglesigAddressType } from "../coinlib-bitcoin";
+import _ from "lodash";
+import { isUndefined, isString, assertType } from "../ts-common/index.js";
+import { AddressType, PUBLIC_CONFIG_OMIT_FIELDS, SinglesigAddressType } from "../coinlib-bitcoin/index.js";
 
-import { SinglesigLitecoinPayments } from "./SinglesigLitecoinPayments";
-import { KeyPairLitecoinPaymentsConfig, LitecoinjsKeyPair } from "./types";
-import { privateKeyToKeyPair, publicKeyToAddress, publicKeyToKeyPair, publicKeyToString } from "./helpers";
-import { DEFAULT_ADDRESS_FORMAT } from "./constants";
+import { SinglesigLitecoinPayments } from "./SinglesigLitecoinPayments.js";
+import { KeyPairLitecoinPaymentsConfig, LitecoinjsKeyPair } from "./types.js";
+import { privateKeyToKeyPair, publicKeyToAddress, publicKeyToKeyPair, publicKeyToString } from "./helpers.js";
+import { DEFAULT_ADDRESS_FORMAT } from "./constants.js";
 
 export class KeyPairLitecoinPayments extends SinglesigLitecoinPayments<KeyPairLitecoinPaymentsConfig> {
 	readonly publicKeys: { [index: number]: string | undefined } = {};
@@ -51,7 +51,7 @@ export class KeyPairLitecoinPayments extends SinglesigLitecoinPayments<KeyPairLi
 
 	getPublicConfig(): KeyPairLitecoinPaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
 			keyPairs: this.publicKeys,
 		};
 	}

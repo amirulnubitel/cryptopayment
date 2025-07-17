@@ -1,13 +1,13 @@
-import { PaymentsFactory } from "../coinlib-common";
-import { assertType } from "../ts-common";
+import { PaymentsFactory } from "../coinlib-common/index.js";
+import { assertType } from "../ts-common/index.js";
 
-import { TronPaymentsConfig, HdTronPaymentsConfig, UHdTronPaymentsConfig, KeyPairTronPaymentsConfig, BaseTronPaymentsConfig } from "./types";
-import { PACKAGE_NAME } from "./constants";
-import { BaseTronPayments } from "./BaseTronPayments";
-import { HdTronPayments } from "./HdTronPayments";
-import { UHdTronPayments } from "./UHdTronPayments";
-import { KeyPairTronPayments } from "./KeyPairTronPayments";
-import { TronPaymentsUtils } from "./TronPaymentsUtils";
+import { TronPaymentsConfig, HdTronPaymentsConfig, UHdTronPaymentsConfig, KeyPairTronPaymentsConfig, BaseTronPaymentsConfig } from "./types.js";
+import { PACKAGE_NAME } from "./constants.js";
+import { BaseTronPayments } from "./BaseTronPayments.js";
+import { HdTronPayments } from "./HdTronPayments.js";
+import { UHdTronPayments } from "./UHdTronPayments.js";
+import { KeyPairTronPayments } from "./KeyPairTronPayments.js";
+import { TronPaymentsUtils } from "./TronPaymentsUtils.js";
 
 export class TronPaymentsFactory extends PaymentsFactory<BaseTronPaymentsConfig, TronPaymentsUtils, BaseTronPayments<BaseTronPaymentsConfig>> {
 	readonly packageName = PACKAGE_NAME;

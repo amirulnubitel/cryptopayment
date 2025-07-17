@@ -1,7 +1,7 @@
-import { AccountRipplePaymentsConfig, RippleSignatory, RippleAccountConfig, RippleKeyPair, RippleSecretPair } from "./types";
-import { BaseRipplePayments } from "./BaseRipplePayments";
-import { assertType } from "../ts-common";
-import { isValidAddress } from "./helpers";
+import { AccountRipplePaymentsConfig, RippleSignatory, RippleAccountConfig, RippleKeyPair, RippleSecretPair } from "./types.js";
+import { BaseRipplePayments } from "./BaseRipplePayments.js";
+import { assertType } from "../ts-common/index.js";
+import { isValidAddress } from "./helpers.js";
 
 export class AccountRipplePayments extends BaseRipplePayments<AccountRipplePaymentsConfig> {
 	readOnly: boolean = false;

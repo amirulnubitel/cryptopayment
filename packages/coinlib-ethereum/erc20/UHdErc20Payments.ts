@@ -1,10 +1,10 @@
-import { Payport } from "../../coinlib-common";
-import { omit } from "lodash";
+import { Payport } from "../../coinlib-common/index.js";
+import _ from "lodash";
 
-import { UHD_PAYMENTS_CONFIG_OMIT_FIELDS } from "../constants";
-import { HdErc20Payments } from "./HdErc20Payments";
-import { EthereumBIP44 } from "../bip44";
-import { UHdErc20PaymentsConfig, SeedErc20PaymentsConfig } from "../types";
+import { UHD_PAYMENTS_CONFIG_OMIT_FIELDS } from "../constants.js";
+import { HdErc20Payments } from "./HdErc20Payments.js";
+import { EthereumBIP44 } from "../bip44.js";
+import { UHdErc20PaymentsConfig, SeedErc20PaymentsConfig } from "../types.js";
 
 export class UHdErc20Payments extends HdErc20Payments {
 	readonly seed: string | null;
@@ -25,7 +25,7 @@ export class UHdErc20Payments extends HdErc20Payments {
 		}
 		super({
 			tokenAddress: config.tokenAddress,
-			...omit(config, UHD_PAYMENTS_CONFIG_OMIT_FIELDS),
+			..._.omit(config, UHD_PAYMENTS_CONFIG_OMIT_FIELDS),
 			hdKey,
 		});
 		this.seed = seed;

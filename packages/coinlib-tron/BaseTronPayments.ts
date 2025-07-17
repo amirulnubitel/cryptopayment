@@ -1,13 +1,13 @@
 import { Transaction as TronTransaction } from "tronweb";
-import { cloneDeep } from "lodash";
-import { BalanceResult, BasePayments, TransactionStatus, FeeLevel, FeeOption, FeeRateType, FeeOptionCustom, ResolvedFeeOption, Payport, FromTo, ResolveablePayport, DerivablePayport, PaymentsError, PaymentsErrorCode, PayportOutput } from "../coinlib-common";
-import { isType, Numeric } from "../ts-common";
+import _ from "lodash";
+import { BalanceResult, BasePayments, TransactionStatus, FeeLevel, FeeOption, FeeRateType, FeeOptionCustom, ResolvedFeeOption, Payport, FromTo, ResolveablePayport, DerivablePayport, PaymentsError, PaymentsErrorCode, PayportOutput } from "../coinlib-common/index.js";
+import { isType, Numeric } from "../ts-common/index.js";
 
-import { TronTransactionInfo, TronUnsignedTransaction, TronSignedTransaction, TronBroadcastResult, CreateTransactionOptions, BaseTronPaymentsConfig, TronWebTransaction } from "./types";
-import { toBaseDenominationNumber, isValidAddress, toMainDenominationBigNumber } from "./helpers";
-import { toError } from "./utils";
-import { MIN_BALANCE_SUN, MIN_BALANCE_TRX, DEFAULT_FEE_LEVEL, EXPIRATION_FUDGE_MS, TX_EXPIRATION_EXTENSION_SECONDS } from "./constants";
-import { TronPaymentsUtils } from "./TronPaymentsUtils";
+import { TronTransactionInfo, TronUnsignedTransaction, TronSignedTransaction, TronBroadcastResult, CreateTransactionOptions, BaseTronPaymentsConfig, TronWebTransaction } from "./types.js";
+import { toBaseDenominationNumber, isValidAddress, toMainDenominationBigNumber } from "./helpers.js";
+import { toError } from "./utils.js";
+import { MIN_BALANCE_SUN, MIN_BALANCE_TRX, DEFAULT_FEE_LEVEL, EXPIRATION_FUDGE_MS, TX_EXPIRATION_EXTENSION_SECONDS } from "./constants.js";
+import { TronPaymentsUtils } from "./TronPaymentsUtils.js";
 
 export abstract class BaseTronPayments<Config extends BaseTronPaymentsConfig> extends TronPaymentsUtils implements BasePayments<Config, TronUnsignedTransaction, TronSignedTransaction, TronBroadcastResult, TronTransactionInfo> {
 	// You may notice that many function blocks are enclosed in a try/catch.
@@ -135,7 +135,7 @@ export abstract class BaseTronPayments<Config extends BaseTronPaymentsConfig> ex
 	async signTransaction(unsignedTx: TronUnsignedTransaction): Promise<TronSignedTransaction> {
 		try {
 			const fromPrivateKey = await this.getPrivateKey(unsignedTx.fromIndex!);
-			const unsignedRaw = cloneDeep(unsignedTx.data) as TronWebTransaction; // tron modifies unsigned object
+			const unsignedRaw = _.cloneDeep(unsignedTx.data) as TronWebTransaction; // tron modifies unsigned object
 			const signedTx = await this.tronweb.trx.sign(unsignedRaw, fromPrivateKey);
 			return {
 				...unsignedTx,

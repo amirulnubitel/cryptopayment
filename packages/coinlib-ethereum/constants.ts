@@ -1,5 +1,5 @@
-import { FeeLevel, NetworkType } from "../coinlib-common";
-import { EthTxType, EthereumAddressFormat, NetworkConstants, EthereumPaymentsConfigKeys } from "./types";
+import { FeeLevel, NetworkType } from "../coinlib-common/index.js";
+import { EthTxType, EthereumAddressFormat, NetworkConstants, EthereumPaymentsConfigKeys } from "./types.js";
 
 export const PACKAGE_NAME = "ethereum-payments";
 

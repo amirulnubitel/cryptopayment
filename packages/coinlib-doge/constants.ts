@@ -1,6 +1,6 @@
-import { FeeLevel, NetworkType } from "../coinlib-common";
-import { BitcoinjsNetwork, bitcoinish, AddressType } from "../coinlib-bitcoin";
-import { SinglesigAddressType, MultisigAddressType } from "./types";
+import { FeeLevel, NetworkType } from "../coinlib-common/index.js";
+import { BitcoinjsNetwork, bitcoinish, AddressType } from "../coinlib-bitcoin/index.js";
+import { SinglesigAddressType, MultisigAddressType } from "./types.js";
 
 export const PACKAGE_NAME = "doge-payments";
 export const DECIMAL_PLACES = 8;

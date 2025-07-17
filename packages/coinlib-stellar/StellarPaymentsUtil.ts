@@ -1,11 +1,11 @@
-import { AutoFeeLevels, BalanceResult, FeeLevel, FeeRate, FeeRateType, PaymentsUtils, Payport, TransactionStatus, BigNumber, NetworkType } from "../coinlib-common";
-import { isNil, assertType, Numeric, isMatchingError } from "../ts-common";
+import { AutoFeeLevels, BalanceResult, FeeLevel, FeeRate, FeeRateType, PaymentsUtils, Payport, TransactionStatus, BigNumber, NetworkType } from "../coinlib-common/index.js";
+import { isNil, assertType, Numeric, isMatchingError } from "../ts-common/index.js";
 import * as Stellar from "@stellar/stellar-sdk";
 
-import { toMainDenominationString, toBaseDenominationString, isValidAddress, isValidExtraId, determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
-import { StellarConnected } from "./StellarConnected";
-import { COIN_NAME, COIN_SYMBOL, DECIMAL_PLACES, MIN_BALANCE, NOT_FOUND_ERRORS } from "./constants";
-import { StellarTransactionInfo } from "./types";
+import { toMainDenominationString, toBaseDenominationString, isValidAddress, isValidExtraId, determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
+import { StellarConnected } from "./StellarConnected.js";
+import { COIN_NAME, COIN_SYMBOL, DECIMAL_PLACES, MIN_BALANCE, NOT_FOUND_ERRORS } from "./constants.js";
+import { StellarTransactionInfo } from "./types.js";
 
 export class StellarPaymentsUtils extends StellarConnected implements PaymentsUtils {
 	readonly coinSymbol = COIN_SYMBOL;

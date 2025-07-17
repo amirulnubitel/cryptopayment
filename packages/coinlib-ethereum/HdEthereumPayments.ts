@@ -1,9 +1,9 @@
-import { BaseEthereumPayments } from "./BaseEthereumPayments";
-import { HdEthereumPaymentsConfig, EthereumSignatory } from "./types";
-import { EthereumBIP44 } from "./bip44";
-import { Payport } from "../coinlib-common";
-import { omit } from "lodash";
-import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants";
+import { BaseEthereumPayments } from "./BaseEthereumPayments.js";
+import { HdEthereumPaymentsConfig, EthereumSignatory } from "./types.js";
+import { EthereumBIP44 } from "./bip44.js";
+import { Payport } from "../coinlib-common/index.js";
+import _ from "lodash";
+import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants.js";
 
 export class HdEthereumPayments extends BaseEthereumPayments<HdEthereumPaymentsConfig> {
 	readonly xprv: string | null;
@@ -29,7 +29,7 @@ export class HdEthereumPayments extends BaseEthereumPayments<HdEthereumPaymentsC
 
 	getPublicConfig(): HdEthereumPaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
 			depositKeyIndex: this.depositKeyIndex,
 			hdKey: this.getXpub(),
 			derivationPath: this.derivationPath,

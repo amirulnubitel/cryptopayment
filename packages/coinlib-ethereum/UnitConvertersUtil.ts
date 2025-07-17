@@ -1,5 +1,5 @@
-import { createUnitConverters } from "../coinlib-common";
-import { UnitConverters } from "./types";
+import { createUnitConverters } from "../coinlib-common/index.js";
+import { UnitConverters } from "./types.js";
 
 export class UnitConvertersUtil {
 	toMainDenominationBigNumber: UnitConverters["toMainDenominationBigNumber"];

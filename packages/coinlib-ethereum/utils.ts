@@ -1,11 +1,11 @@
-import { isMatchingError, isString, Logger } from "../ts-common";
+import { isMatchingError, isString, Logger } from "../ts-common/index.js";
 import { BlockbookEthereum, NormalizedTxEthereum } from "blockbook-client";
 import promiseRetry from "promise-retry";
-import { buffToHex, hexToBuff, numericToHex, strip0x, prepend0x } from "../coinlib-common";
+import { buffToHex, hexToBuff, numericToHex, strip0x, prepend0x } from "../coinlib-common/index.js";
 import { rlp, keccak, keccakFromHexString } from "ethereumjs-util";
 
-import { EthereumBlockbookConnectedConfig } from "./types";
-import { ETHEREUM_ADDRESS_REGEX, TOKEN_PROXY_DATA, WELL_FORMED_HEX_REGEX } from "./constants";
+import { EthereumBlockbookConnectedConfig } from "./types.js";
+import { ETHEREUM_ADDRESS_REGEX, TOKEN_PROXY_DATA, WELL_FORMED_HEX_REGEX } from "./constants.js";
 
 export { buffToHex, hexToBuff, numericToHex, strip0x, prepend0x };
 

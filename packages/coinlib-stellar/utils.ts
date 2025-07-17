@@ -1,11 +1,11 @@
 import * as Stellar from "@stellar/stellar-sdk";
-import { NetworkType, Payport, isMatchingError } from "../coinlib-common";
+import { NetworkType, Payport, isMatchingError } from "../coinlib-common/index.js";
 import promiseRetry from "promise-retry";
-import { Logger, isString, isObject, isNil, isUndefined } from "../ts-common";
+import { Logger, isString, isObject, isNil, isUndefined } from "../ts-common/index.js";
 
-import { BaseStellarConfig, StellarRawTransaction, StellarLedger, StellarTransaction, StellarServerAPI } from "./types";
-import { DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER } from "./constants";
-import { omitBy, isFunction } from "lodash";
+import { BaseStellarConfig, StellarRawTransaction, StellarLedger, StellarTransaction, StellarServerAPI } from "./types.js";
+import { DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER } from "./constants.js";
+import _ from "lodash";
 
 export { isMatchingError };
 
@@ -14,7 +14,7 @@ export function serializePayport(payport: Payport): string {
 }
 
 export function omitHidden(o: object): object {
-	return omitBy(o, (_, k) => k.startsWith("_"));
+	return _.omitBy(o, (_, k) => k.startsWith("_"));
 }
 
 export function isStellarLedger(x: unknown): x is StellarLedger {
@@ -27,7 +27,7 @@ export function isStellarTransaction(x: unknown): x is StellarTransaction {
 
 export function isStellarTransactionRecord(x: unknown): x is any {
 	// Stellar.ServerApi.TransactionRecord {
-	return isObject(x) && isFunction((x as any).ledger);
+	return isObject(x) && _.isFunction((x as any).ledger);
 }
 
 export function padLeft(x: string, n: number, v: string): string {

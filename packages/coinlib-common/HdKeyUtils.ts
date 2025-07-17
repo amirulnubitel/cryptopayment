@@ -1,8 +1,8 @@
 import crypto from "crypto";
-import { isString } from "../ts-common";
+import { isString } from "../ts-common/index.js";
 
-import { bip32, bip39, bs58, HDNode } from "./SharedDependencies";
-import { Bip32Network, BIP39_SEED_REGEX, BIP39_SEED_BYTES, DERIVATION_PATH_REGEX } from "../coinlib-types";
+import { bip32, bip39, bs58, HDNode } from "./SharedDependencies.js";
+import { Bip32Network, BIP39_SEED_REGEX, BIP39_SEED_BYTES, DERIVATION_PATH_REGEX } from "../coinlib-types/index.js";
 
 export function generateNewSeed(): Buffer {
 	return crypto.randomBytes(BIP39_SEED_BYTES);

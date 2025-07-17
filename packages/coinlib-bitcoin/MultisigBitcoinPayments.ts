@@ -1,15 +1,15 @@
-import { BaseBitcoinPayments } from "./BaseBitcoinPayments";
-import { MultisigBitcoinPaymentsConfig, HdBitcoinPaymentsConfig, UHdBitcoinPaymentsConfig, BitcoinUnsignedTransaction, BitcoinSignedTransaction, MultisigAddressType, AddressType } from "./types";
-import { omit } from "lodash";
-import { HdBitcoinPayments } from "./HdBitcoinPayments";
-import { UHdBitcoinPayments } from "./UHdBitcoinPayments";
-import { KeyPairBitcoinPayments } from "./KeyPairBitcoinPayments";
+import { BaseBitcoinPayments } from "./BaseBitcoinPayments.js";
+import { MultisigBitcoinPaymentsConfig, HdBitcoinPaymentsConfig, UHdBitcoinPaymentsConfig, BitcoinUnsignedTransaction, BitcoinSignedTransaction, MultisigAddressType, AddressType } from "./types.js";
+import _ from "lodash";
+import { HdBitcoinPayments } from "./HdBitcoinPayments.js";
+import { UHdBitcoinPayments } from "./UHdBitcoinPayments.js";
+import { KeyPairBitcoinPayments } from "./KeyPairBitcoinPayments.js";
 import * as bitcoin from "bitcoinjs-lib";
-import { CreateTransactionOptions, ResolveablePayport, PayportOutput } from "../coinlib-common";
-import { getMultisigPaymentScript } from "./helpers";
-import { Numeric } from "../ts-common";
-import { DEFAULT_MULTISIG_ADDRESS_TYPE } from "./constants";
-import { createMultisigData, preCombinePartiallySignedTransactions, updateSignedMultisigTx } from "./bitcoinish";
+import { CreateTransactionOptions, ResolveablePayport, PayportOutput } from "../coinlib-common/index.js";
+import { getMultisigPaymentScript } from "./helpers.js";
+import { Numeric } from "../ts-common/index.js";
+import { DEFAULT_MULTISIG_ADDRESS_TYPE } from "./constants.js";
+import { createMultisigData, preCombinePartiallySignedTransactions, updateSignedMultisigTx } from "./bitcoinish/index.js";
 export class MultisigBitcoinPayments extends BaseBitcoinPayments<MultisigBitcoinPaymentsConfig> {
 	addressType: MultisigAddressType;
 	m: number;
@@ -55,7 +55,7 @@ export class MultisigBitcoinPayments extends BaseBitcoinPayments<MultisigBitcoin
 
 	getPublicConfig(): MultisigBitcoinPaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), ["logger", "server", "signers"]),
+			..._.omit(this.getFullConfig(), ["logger", "server", "signers"]),
 			signers: this.signers.map((signer) => signer.getPublicConfig()),
 		};
 	}

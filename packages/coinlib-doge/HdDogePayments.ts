@@ -1,11 +1,11 @@
-import { omit } from "lodash";
-import { assertType } from "../ts-common";
-import { PUBLIC_CONFIG_OMIT_FIELDS, bitcoinish } from "../coinlib-bitcoin";
+import _ from "lodash";
+import { assertType } from "../ts-common/index.js";
+import { PUBLIC_CONFIG_OMIT_FIELDS, bitcoinish } from "../coinlib-bitcoin/index.js";
 
-import { isValidXprv as isValidXprvHelper, isValidXpub as isValidXpubHelper, validateHdKey, xprvToXpub, deriveAddress, HDNode, deriveHDNode, deriveKeyPair } from "./bip44";
-import { HdDogePaymentsConfig } from "./types";
-import { SinglesigDogePayments } from "./SinglesigDogePayments";
-import { DEFAULT_DERIVATION_PATH } from "./constants";
+import { isValidXprv as isValidXprvHelper, isValidXpub as isValidXpubHelper, validateHdKey, xprvToXpub, deriveAddress, HDNode, deriveHDNode, deriveKeyPair } from "./bip44.js";
+import { HdDogePaymentsConfig } from "./types.js";
+import { SinglesigDogePayments } from "./SinglesigDogePayments.js";
+import { DEFAULT_DERIVATION_PATH } from "./constants.js";
 
 export class HdDogePayments extends SinglesigDogePayments<HdDogePaymentsConfig> {
 	readonly derivationPath: string;
@@ -60,7 +60,7 @@ export class HdDogePayments extends SinglesigDogePayments<HdDogePaymentsConfig> 
 
 	getPublicConfig(): HdDogePaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
 			hdKey: this.xpub,
 		};
 	}

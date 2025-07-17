@@ -1,4 +1,4 @@
-import { PaymentsConnectionManager, PaymentsUtils, BaseConfig, AnyPayments, BalanceMonitor } from "../coinlib-types";
+import { PaymentsConnectionManager, PaymentsUtils, BaseConfig, AnyPayments, BalanceMonitor } from "../coinlib-types/index.js";
 
 /**
  * A factory class for instantiating various payments objects. Includes basic connection management

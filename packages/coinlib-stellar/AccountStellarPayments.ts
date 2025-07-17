@@ -1,7 +1,7 @@
-import { AccountStellarPaymentsConfig, StellarSignatory, StellarAccountConfig, PartialStellarSignatory } from "./types";
-import { BaseStellarPayments } from "./BaseStellarPayments";
-import { assertType } from "../ts-common";
-import { isValidAddress, isValidSecret } from "./helpers";
+import { AccountStellarPaymentsConfig, StellarSignatory, StellarAccountConfig, PartialStellarSignatory } from "./types.js";
+import { BaseStellarPayments } from "./BaseStellarPayments.js";
+import { assertType } from "../ts-common/index.js";
+import { isValidAddress, isValidSecret } from "./helpers.js";
 import * as Stellar from "@stellar/stellar-sdk";
 
 export class AccountStellarPayments extends BaseStellarPayments<AccountStellarPaymentsConfig> {

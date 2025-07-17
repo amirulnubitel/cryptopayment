@@ -1,12 +1,12 @@
 import * as bitcoinCash from "bitcoinjs-lib";
-import { cloneDeep } from "lodash";
-import { UtxoInfo, BaseMultisigData, MultiInputMultisigData } from "../coinlib-common";
+import _ from "lodash";
+import { UtxoInfo, BaseMultisigData, MultiInputMultisigData } from "../coinlib-common/index.js";
 
-import { BitcoinjsKeyPair, BitcoinCashSignedTransaction, SinglesigBitcoinCashPaymentsConfig, BitcoinCashUnsignedTransaction, SinglesigAddressType } from "./types";
-import { bitcoinish, AddressType } from "../coinlib-bitcoin";
-import { getSinglesigPaymentScript, publicKeyToString } from "./helpers";
-import { BaseBitcoinCashPayments } from "./BaseBitcoinCashPayments";
-import { SINGLESIG_ADDRESS_TYPE } from "./constants";
+import { BitcoinjsKeyPair, BitcoinCashSignedTransaction, SinglesigBitcoinCashPaymentsConfig, BitcoinCashUnsignedTransaction, SinglesigAddressType } from "./types.js";
+import { bitcoinish, AddressType } from "../coinlib-bitcoin/index.js";
+import { getSinglesigPaymentScript, publicKeyToString } from "./helpers.js";
+import { BaseBitcoinCashPayments } from "./BaseBitcoinCashPayments.js";
+import { SINGLESIG_ADDRESS_TYPE } from "./constants.js";
 
 export abstract class SinglesigBitcoinCashPayments<Config extends SinglesigBitcoinCashPaymentsConfig> extends BaseBitcoinCashPayments<Config> {
 	abstract getKeyPair(index: number): BitcoinjsKeyPair;
@@ -52,7 +52,7 @@ export abstract class SinglesigBitcoinCashPayments<Config extends SinglesigBitco
 
 	/** Multi input multisig transaction signing */
 	private signMultisigTransactionMultiInput(tx: BitcoinCashUnsignedTransaction, psbt: bitcoinCash.Psbt, multisigData: MultiInputMultisigData): BitcoinCashSignedTransaction {
-		const updatedMultisigTx = cloneDeep(multisigData);
+		const updatedMultisigTx = _.cloneDeep(multisigData);
 
 		let inputsSigned = 0;
 

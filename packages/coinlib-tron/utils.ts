@@ -1,4 +1,4 @@
-import { isMatchingError, Logger } from "../ts-common";
+import { isMatchingError, Logger } from "../ts-common/index.js";
 import promiseRetry from "promise-retry";
 
 /** Converts strings to Error */

@@ -1,12 +1,12 @@
 import * as bitcoin from "bitcoinjs-lib";
-import { UtxoInfo, NetworkType } from "../coinlib-common";
+import { UtxoInfo, NetworkType } from "../coinlib-common/index.js";
 
-import { toBitcoinishConfig } from "./utils";
-import { BaseBitcoinPaymentsConfig, AddressType, AddressTypeT, PsbtInputData } from "./types";
-import { BITCOIN_SEQUENCE_RBF, DEFAULT_ADDRESS_TYPE, BITCOIN_NETWORK_CONSTANTS, NETWORKS } from "./constants";
-import { isValidAddress, isValidPrivateKey, isValidPublicKey, standardizeAddress, estimateBitcoinTxSize, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
-import { BitcoinishPayments, BitcoinishPaymentTx, countOccurences, createDeterminePathForIndexHelper, createDeriveUniPubKeyForPathHelper } from "./bitcoinish";
-import { assertType, isUndefined } from "../ts-common";
+import { toBitcoinishConfig } from "./utils.js";
+import { BaseBitcoinPaymentsConfig, AddressType, AddressTypeT, PsbtInputData } from "./types.js";
+import { BITCOIN_SEQUENCE_RBF, DEFAULT_ADDRESS_TYPE, BITCOIN_NETWORK_CONSTANTS, NETWORKS } from "./constants.js";
+import { isValidAddress, isValidPrivateKey, isValidPublicKey, standardizeAddress, estimateBitcoinTxSize, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
+import { BitcoinishPayments, BitcoinishPaymentTx, countOccurences, createDeterminePathForIndexHelper, createDeriveUniPubKeyForPathHelper } from "./bitcoinish/index.js";
+import { assertType } from "../ts-common/index.js";
 
 export abstract class BaseBitcoinPayments<Config extends BaseBitcoinPaymentsConfig> extends BitcoinishPayments<Config> {
 	readonly maximumFeeRate?: number;

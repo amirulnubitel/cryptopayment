@@ -1,10 +1,10 @@
-import { UtxoInfo, BaseConfig, AddressMultisigData, BaseMultisigData, MultisigData } from "../coinlib-common";
-import { SinglesigBitcoinCashPaymentsConfig, BitcoinCashSignedTransaction } from "./types";
-import { SinglesigBitcoinCashPayments } from "./SinglesigBitcoinCashPayments";
-import { isNumber } from "../ts-common";
-import { publicKeyToString } from "./helpers";
+import { UtxoInfo, BaseConfig, AddressMultisigData, BaseMultisigData, MultisigData } from "../coinlib-common/index.js";
+import { SinglesigBitcoinCashPaymentsConfig, BitcoinCashSignedTransaction } from "./types.js";
+import { SinglesigBitcoinCashPayments } from "./SinglesigBitcoinCashPayments.js";
+import { isNumber } from "../ts-common/index.js";
+import { publicKeyToString } from "./helpers.js";
 import * as bitcoin from "bitcoinjs-lib";
-import { cloneDeep } from "lodash";
+import _ from "lodash";
 
 /*
  * functions for multi-sig
@@ -101,7 +101,7 @@ export function combineMultisigData(m1: MultisigData, m2: MultisigData) {
 				throw new Error(`combineMultisigData does not yet support coinjoin (${address})`);
 			}
 			return result;
-		}, cloneDeep(m1));
+		}, _.cloneDeep(m1));
 	}
 }
 

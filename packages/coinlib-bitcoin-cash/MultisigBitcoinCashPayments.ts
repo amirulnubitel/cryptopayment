@@ -1,20 +1,20 @@
-import { BaseBitcoinCashPayments } from "./BaseBitcoinCashPayments";
-import { MultisigBitcoinCashPaymentsConfig, HdBitcoinCashPaymentsConfig, UHdBitcoinCashPaymentsConfig, BitcoinCashUnsignedTransaction, BitcoinCashSignedTransaction, MultisigAddressType, SinglesigBitcoinCashPaymentsConfig } from "./types";
-import { SinglesigBitcoinCashPayments } from "./SinglesigBitcoinCashPayments";
+import { BaseBitcoinCashPayments } from "./BaseBitcoinCashPayments.js";
+import { MultisigBitcoinCashPaymentsConfig, HdBitcoinCashPaymentsConfig, UHdBitcoinCashPaymentsConfig, BitcoinCashUnsignedTransaction, BitcoinCashSignedTransaction, MultisigAddressType, SinglesigBitcoinCashPaymentsConfig } from "./types.js";
+import { SinglesigBitcoinCashPayments } from "./SinglesigBitcoinCashPayments.js";
 
-import { omit } from "lodash";
-import { HdBitcoinCashPayments } from "./HdBitcoinCashPayments";
-import { UHdBitcoinCashPayments } from "./UHdBitcoinCashPayments";
-import { KeyPairBitcoinCashPayments } from "./KeyPairBitcoinCashPayments";
+import _ from "lodash";
+import { HdBitcoinCashPayments } from "./HdBitcoinCashPayments.js";
+import { UHdBitcoinCashPayments } from "./UHdBitcoinCashPayments.js";
+import { KeyPairBitcoinCashPayments } from "./KeyPairBitcoinCashPayments.js";
 import * as bitcoin from "bitcoinjs-lib";
-import { CreateTransactionOptions, ResolveablePayport, PayportOutput } from "../coinlib-common";
-import { bitcoinish } from "../coinlib-bitcoin";
-import { createMultisigData, preCombinePartiallySignedTransactions } from "./multisigPaymentHelper";
+import { CreateTransactionOptions, ResolveablePayport, PayportOutput } from "../coinlib-common/index.js";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
+import { createMultisigData, preCombinePartiallySignedTransactions } from "./multisigPaymentHelper.js";
 
-import { getMultisigPaymentScript } from "./helpers";
+import { getMultisigPaymentScript } from "./helpers.js";
 
-import { Numeric } from "../ts-common";
-import { DEFAULT_MULTISIG_ADDRESS_TYPE } from "./constants";
+import { Numeric } from "../ts-common/index.js";
+import { DEFAULT_MULTISIG_ADDRESS_TYPE } from "./constants.js";
 
 export class MultisigBitcoinCashPayments extends BaseBitcoinCashPayments<MultisigBitcoinCashPaymentsConfig> {
 	addressType: MultisigAddressType;
@@ -62,7 +62,7 @@ export class MultisigBitcoinCashPayments extends BaseBitcoinCashPayments<Multisi
 
 	getPublicConfig(): MultisigBitcoinCashPaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), ["logger", "server", "signers"]),
+			..._.omit(this.getFullConfig(), ["logger", "server", "signers"]),
 			signers: this.signers.map((signer) => signer.getPublicConfig()),
 		};
 	}

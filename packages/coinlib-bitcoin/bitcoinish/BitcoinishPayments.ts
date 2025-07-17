@@ -23,8 +23,8 @@ import {
 	DEFAULT_MAX_FEE_PERCENT,
 	LookupTxDataByHashes,
 	BigNumber,
-} from "../../coinlib-common";
-import { isUndefined, isType, Numeric, toBigNumber, assertType, isNumber } from "../../ts-common";
+} from "../../coinlib-common/index.js";
+import { isUndefined, isType, Numeric, toBigNumber, assertType, isNumber } from "../../ts-common/index.js";
 import * as t from "io-ts";
 
 import {
@@ -41,9 +41,9 @@ import {
 	UtxoInfoWithSats,
 	AddressType,
 	TxHashToDataHex,
-} from "./types";
-import { sumUtxoValue, shuffleUtxos, isConfirmedUtxo, sha256FromHex, sumField } from "./utils";
-import { BitcoinishPaymentsUtils } from "./BitcoinishPaymentsUtils";
+} from "./types.js";
+import { sumUtxoValue, shuffleUtxos, isConfirmedUtxo, sha256FromHex, sumField } from "./utils.js";
+import { BitcoinishPaymentsUtils } from "./BitcoinishPaymentsUtils.js";
 import * as bitcoin from "bitcoinjs-lib";
 
 export abstract class BitcoinishPayments<Config extends BaseConfig> extends BitcoinishPaymentsUtils implements BasePayments<Config, BitcoinishUnsignedTransaction, BitcoinishSignedTransaction, BitcoinishBroadcastResult, BitcoinishTransactionInfo> {

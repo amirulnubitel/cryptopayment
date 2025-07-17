@@ -4,6 +4,6 @@
       "module": "esnext",
       "target": "ES2018",
       "outDir": "./dist/esm",
-      "moduleResolution": "bundler"
+      "moduleResolution": "node"
    }
 }

@@ -1,6 +1,6 @@
 import * as t from "io-ts";
-import { extendCodec, Logger, instanceofCodec, nullable, Numeric } from "../ts-common";
-import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, Payport, FromTo } from "../coinlib-common";
+import { extendCodec, Logger, instanceofCodec, nullable, Numeric } from "../ts-common/index.js";
+import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, Payport, FromTo } from "../coinlib-common/index.js";
 import * as Stellar from "@stellar/stellar-sdk";
 
 type NonFunctionPropertyNames<T> = { [K in keyof T]: T[K] extends Function ? never : K }[keyof T];

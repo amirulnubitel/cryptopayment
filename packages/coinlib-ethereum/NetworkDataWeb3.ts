@@ -1,5 +1,5 @@
-import { BlockInfo, BigNumber } from "../coinlib-common";
-import { Logger, DelegateLogger, isNull, isNumber } from "../ts-common";
+import { BlockInfo, BigNumber } from "../coinlib-common/index.js";
+import { Logger, DelegateLogger, isNull, isNumber } from "../ts-common/index.js";
 import Web3 from "web3";
 // TransactionConfig moved in web3 v4, use local interface
 interface TransactionConfig {
@@ -18,10 +18,10 @@ type Transaction = any;
 type TransactionReceipt = any;
 import * as t from "io-ts";
 
-import { TOKEN_METHODS_ABI, FULL_ERC20_TOKEN_METHODS_ABI, MAXIMUM_GAS, GAS_ESTIMATE_MULTIPLIER, PACKAGE_NAME } from "./constants";
-import { EthereumWeb3Config, EthTxType, EthereumNetworkDataProvider, EthereumStandardizedTransaction, EthereumStandardizedERC20Transaction, NetworkDataProviders, ERC20TokenTransfer } from "./types";
-import { deriveCreate1Address, retryIfDisconnected } from "./utils";
-import { LOG_TOPIC_ERC20_TRANSFER } from "./erc20/constants";
+import { TOKEN_METHODS_ABI, FULL_ERC20_TOKEN_METHODS_ABI, MAXIMUM_GAS, GAS_ESTIMATE_MULTIPLIER, PACKAGE_NAME } from "./constants.js";
+import { EthereumWeb3Config, EthTxType, EthereumNetworkDataProvider, EthereumStandardizedTransaction, EthereumStandardizedERC20Transaction, NetworkDataProviders, ERC20TokenTransfer } from "./types.js";
+import { deriveCreate1Address, retryIfDisconnected } from "./utils.js";
+import { LOG_TOPIC_ERC20_TRANSFER } from "./erc20/constants.js";
 
 export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 	web3: Web3;

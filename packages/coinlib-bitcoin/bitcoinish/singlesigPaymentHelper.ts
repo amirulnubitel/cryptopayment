@@ -1,10 +1,10 @@
-import { BaseConfig, BaseMultisigData, MultiInputMultisigData } from "../../coinlib-common";
-import { BitcoinishSignedTransaction, BitcoinishUnsignedTransaction, BitcoinjsKeyPair, BitcoinjsNetwork, BitcoinishPaymentTx } from "./types";
-import { publicKeyToString, validateAndFinalizeSignedTx, updateSignedMultisigTx } from "./helpers";
+import { BaseConfig, BaseMultisigData, MultiInputMultisigData } from "../../coinlib-common/index.js";
+import { BitcoinishSignedTransaction, BitcoinishUnsignedTransaction, BitcoinjsKeyPair, BitcoinjsNetwork, BitcoinishPaymentTx } from "./types.js";
+import { publicKeyToString, validateAndFinalizeSignedTx, updateSignedMultisigTx } from "./helpers.js";
 import * as bitcoin from "bitcoinjs-lib";
-import { cloneDeep } from "lodash";
+import _ from "lodash";
 
-import { BitcoinishPayments } from "./BitcoinishPayments";
+import { BitcoinishPayments } from "./BitcoinishPayments.js";
 
 export interface PsbtOptsOptional {
 	network?: BitcoinjsNetwork;
@@ -48,7 +48,7 @@ function signMultisigTransactionLegacy(tx: BitcoinishUnsignedTransaction, psbt: 
 }
 
 function signMultisigTransactionMultiInput(tx: BitcoinishUnsignedTransaction, psbt: bitcoin.Psbt, multisigData: MultiInputMultisigData, context: SinglesigBitcoinishPayments): BitcoinishSignedTransaction {
-	const updatedMultisigTx = cloneDeep(multisigData);
+	const updatedMultisigTx = _.cloneDeep(multisigData);
 
 	let inputsSigned = 0;
 

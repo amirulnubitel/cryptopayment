@@ -1,6 +1,6 @@
-import { createUnitConverters, NetworkType, bip32 } from "../coinlib-common";
-import { DECIMAL_PLACES, XPRV_REGEX, XPUB_REGEX, ADDRESS_REGEX, EXTRA_ID_REGEX, RIPPLE_COINTYPES, RIPPLE_SUPPORTED_ADDRESS_TYPES } from "./constants";
-import { isNil } from "../ts-common";
+import { createUnitConverters, NetworkType, bip32 } from "../coinlib-common/index.js";
+import { DECIMAL_PLACES, XPRV_REGEX, XPUB_REGEX, ADDRESS_REGEX, EXTRA_ID_REGEX, RIPPLE_COINTYPES, RIPPLE_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
+import { isNil } from "../ts-common/index.js";
 
 const { toMainDenominationBigNumber, toMainDenominationString, toMainDenominationNumber, toBaseDenominationBigNumber, toBaseDenominationString, toBaseDenominationNumber } = createUnitConverters(DECIMAL_PLACES);
 

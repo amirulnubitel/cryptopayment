@@ -1,16 +1,26 @@
-import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common";
-import { assertType } from "../ts-common";
-import { bitcoinish } from "../coinlib-bitcoin";
+import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common/index.js";
+import { assertType } from "../ts-common/index.js";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
 
-import { BitcoinCashPaymentsConfig, HdBitcoinCashPaymentsConfig, UHdBitcoinCashPaymentsConfig, KeyPairBitcoinCashPaymentsConfig, MultisigBitcoinCashPaymentsConfig, BitcoinCashPaymentsUtilsConfig, BaseBitcoinCashPaymentsConfig, BitcoinCashBalanceMonitorConfig, BitcoinCashBaseConfig } from "./types";
-import { PACKAGE_NAME } from "./constants";
-import { BaseBitcoinCashPayments } from "./BaseBitcoinCashPayments";
-import { BitcoinCashPaymentsUtils } from "./BitcoinCashPaymentsUtils";
-import { HdBitcoinCashPayments } from "./HdBitcoinCashPayments";
-import { UHdBitcoinCashPayments } from "./UHdBitcoinCashPayments";
-import { KeyPairBitcoinCashPayments } from "./KeyPairBitcoinCashPayments";
-import { MultisigBitcoinCashPayments } from "./MultisigBitcoinCashPayments";
-import { BitcoinCashBalanceMonitor } from "./BitcoinCashBalanceMonitor";
+import {
+	BitcoinCashPaymentsConfig,
+	HdBitcoinCashPaymentsConfig,
+	UHdBitcoinCashPaymentsConfig,
+	KeyPairBitcoinCashPaymentsConfig,
+	MultisigBitcoinCashPaymentsConfig,
+	BitcoinCashPaymentsUtilsConfig,
+	BaseBitcoinCashPaymentsConfig,
+	BitcoinCashBalanceMonitorConfig,
+	BitcoinCashBaseConfig,
+} from "./types.js";
+import { PACKAGE_NAME } from "./constants.js";
+import { BaseBitcoinCashPayments } from "./BaseBitcoinCashPayments.js";
+import { BitcoinCashPaymentsUtils } from "./BitcoinCashPaymentsUtils.js";
+import { HdBitcoinCashPayments } from "./HdBitcoinCashPayments.js";
+import { UHdBitcoinCashPayments } from "./UHdBitcoinCashPayments.js";
+import { KeyPairBitcoinCashPayments } from "./KeyPairBitcoinCashPayments.js";
+import { MultisigBitcoinCashPayments } from "./MultisigBitcoinCashPayments.js";
+import { BitcoinCashBalanceMonitor } from "./BitcoinCashBalanceMonitor.js";
 
 export class BitcoinCashPaymentsFactory extends PaymentsFactory<BitcoinCashPaymentsUtilsConfig, BitcoinCashPaymentsUtils, BaseBitcoinCashPayments<BaseBitcoinCashPaymentsConfig>, BitcoinCashBalanceMonitor> {
 	readonly packageName = PACKAGE_NAME;

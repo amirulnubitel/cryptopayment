@@ -1,5 +1,5 @@
-import { NetworkType, FeeLevel } from "../coinlib-common";
-import { StellarCreateTransactionOptions } from "./types";
+import { NetworkType, FeeLevel } from "../coinlib-common/index.js";
+import { StellarCreateTransactionOptions } from "./types.js";
 
 export const PACKAGE_NAME = "stellar-payments";
 

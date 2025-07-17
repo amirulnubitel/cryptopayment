@@ -1,11 +1,11 @@
-import { PaymentsUtils, Payport, createUnitConverters, AutoFeeLevels, FeeRate, UtxoInfo, BalanceResult, TransactionStatus, TransactionOutput, BlockInfo, GetFeeRecommendationOptions, GetTransactionInfoOptions, BigNumber, NetworkType } from "../../coinlib-common";
-import { isNil, assertType, Numeric, isUndefined } from "../../ts-common";
+import { PaymentsUtils, Payport, createUnitConverters, AutoFeeLevels, FeeRate, UtxoInfo, BalanceResult, TransactionStatus, TransactionOutput, BlockInfo, GetFeeRecommendationOptions, GetTransactionInfoOptions, BigNumber, NetworkType } from "../../coinlib-common/index.js";
+import { isNil, assertType, Numeric, isUndefined } from "../../ts-common/index.js";
 import { GetBlockOptions } from "blockbook-client";
 
-import { DEFAULT_FEE_LEVEL_BLOCK_TARGETS, MIN_P2PKH_SWEEP_BYTES } from "./constants";
-import { BlockbookConnected } from "./BlockbookConnected";
-import { AddressType, BitcoinishPaymentsUtilsConfig, BitcoinishTransactionInfo, BitcoinjsNetwork, FeeLevelBlockTargets, NormalizedTxBitcoin, NormalizedTxBitcoinVout } from "./types";
-import { estimateTxSize, getBlockbookFeeRecommendation, getBlockcypherFeeRecommendation } from "./utils";
+import { DEFAULT_FEE_LEVEL_BLOCK_TARGETS, MIN_P2PKH_SWEEP_BYTES } from "./constants.js";
+import { BlockbookConnected } from "./BlockbookConnected.js";
+import { AddressType, BitcoinishPaymentsUtilsConfig, BitcoinishTransactionInfo, BitcoinjsNetwork, FeeLevelBlockTargets, NormalizedTxBitcoin, NormalizedTxBitcoinVout } from "./types.js";
+import { estimateTxSize, getBlockbookFeeRecommendation, getBlockcypherFeeRecommendation } from "./utils.js";
 
 type UnitConverters = ReturnType<typeof createUnitConverters>;
 

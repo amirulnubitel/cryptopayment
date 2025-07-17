@@ -1,8 +1,8 @@
 import * as t from "io-ts";
-import { BaseConfig, FeeRate, BaseTransactionInfo, BaseBroadcastResult, KeyPairsConfigParam } from "../coinlib-common";
-import { extendCodec, enumCodec, requiredOptionalCodec, instanceofCodec } from "../ts-common";
+import { BaseConfig, FeeRate, BaseTransactionInfo, BaseBroadcastResult, KeyPairsConfigParam } from "../coinlib-common/index.js";
+import { extendCodec, enumCodec, requiredOptionalCodec, instanceofCodec } from "../ts-common/index.js";
 import { Signer as BitcoinjsSigner } from "bitcoinjs-lib";
-import { bitcoinish } from "../coinlib-bitcoin";
+import { bitcoinish } from "../coinlib-bitcoin/index.js";
 import { PsbtInput } from "bip174/src/lib/interfaces";
 
 // Define missing interfaces locally

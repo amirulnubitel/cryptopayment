@@ -1,9 +1,9 @@
-import { NetworkType } from "../coinlib-common";
+import { NetworkType } from "../coinlib-common/index.js";
 import { RippleAPI } from "ripple-lib";
-import { Logger, assertType, DelegateLogger, isString } from "../ts-common";
+import { Logger, assertType, DelegateLogger, isString } from "../ts-common/index.js";
 import promiseRetry from "promise-retry";
-import { BaseRippleConfig, RippleServerAPI } from "./types";
-import { PACKAGE_NAME, DEFAULT_NETWORK, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, MAX_API_CALL_RETRIES, RETRYABLE_ERRORS, CONNECTION_ERRORS } from "./constants";
+import { BaseRippleConfig, RippleServerAPI } from "./types.js";
+import { PACKAGE_NAME, DEFAULT_NETWORK, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, MAX_API_CALL_RETRIES, RETRYABLE_ERRORS, CONNECTION_ERRORS } from "./constants.js";
 
 export abstract class RippleConnected {
 	networkType: NetworkType;

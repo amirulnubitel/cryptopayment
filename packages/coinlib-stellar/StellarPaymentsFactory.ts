@@ -1,14 +1,14 @@
-import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common";
-import { assertType } from "../ts-common";
+import { PaymentsFactory, StandardConnectionManager } from "../coinlib-common/index.js";
+import { assertType } from "../ts-common/index.js";
 
-import { StellarPaymentsConfig, HdStellarPaymentsConfig, UHdStellarPaymentsConfig, AccountStellarPaymentsConfig, BaseStellarPaymentsConfig, StellarBalanceMonitorConfig, BaseStellarConfig } from "./types";
-import { PACKAGE_NAME } from "./constants";
-import { BaseStellarPayments } from "./BaseStellarPayments";
-import { HdStellarPayments } from "./HdStellarPayments";
-import { UHdStellarPayments } from "./UHdStellarPayments";
-import { AccountStellarPayments } from "./AccountStellarPayments";
-import { StellarPaymentsUtils } from "./StellarPaymentsUtil";
-import { StellarBalanceMonitor } from "./StellarBalanceMonitor";
+import { StellarPaymentsConfig, HdStellarPaymentsConfig, UHdStellarPaymentsConfig, AccountStellarPaymentsConfig, BaseStellarPaymentsConfig, StellarBalanceMonitorConfig, BaseStellarConfig } from "./types.js";
+import { PACKAGE_NAME } from "./constants.js";
+import { BaseStellarPayments } from "./BaseStellarPayments.js";
+import { HdStellarPayments } from "./HdStellarPayments.js";
+import { UHdStellarPayments } from "./UHdStellarPayments.js";
+import { AccountStellarPayments } from "./AccountStellarPayments.js";
+import { StellarPaymentsUtils } from "./StellarPaymentsUtil.js";
+import { StellarBalanceMonitor } from "./StellarBalanceMonitor.js";
 
 export class StellarPaymentsFactory extends PaymentsFactory<BaseStellarConfig, StellarPaymentsUtils, BaseStellarPayments<BaseStellarConfig>, StellarBalanceMonitor> {
 	readonly packageName = PACKAGE_NAME;

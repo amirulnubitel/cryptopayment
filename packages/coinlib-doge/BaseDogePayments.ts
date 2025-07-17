@@ -1,11 +1,11 @@
 import * as bitcoin from "bitcoinjs-lib";
-import { UtxoInfo, NetworkType } from "../coinlib-common";
-import { AddressType, AddressTypeT, bitcoinish } from "../coinlib-bitcoin";
-import { assertType } from "../ts-common";
-import { toBitcoinishConfig } from "./utils";
-import { BaseDogePaymentsConfig, PsbtInputData } from "./types";
-import { BITCOIN_SEQUENCE_RBF, DEFAULT_FEE_LEVEL_BLOCK_TARGETS, DEFAULT_ADDRESS_TYPE, NETWORKS, DOGE_NETWORK_CONSTANTS } from "./constants";
-import { isValidAddress, isValidPrivateKey, isValidPublicKey, standardizeAddress, estimateDogeTxSize, isSupportedAddressType, getSupportedAddressTypes } from "./helpers";
+import { UtxoInfo, NetworkType } from "../coinlib-common/index.js";
+import { AddressType, AddressTypeT, bitcoinish } from "../coinlib-bitcoin/index.js";
+import { assertType } from "../ts-common/index.js";
+import { toBitcoinishConfig } from "./utils.js";
+import { BaseDogePaymentsConfig, PsbtInputData } from "./types.js";
+import { BITCOIN_SEQUENCE_RBF, DEFAULT_FEE_LEVEL_BLOCK_TARGETS, DEFAULT_ADDRESS_TYPE, NETWORKS, DOGE_NETWORK_CONSTANTS } from "./constants.js";
+import { isValidAddress, isValidPrivateKey, isValidPublicKey, standardizeAddress, estimateDogeTxSize, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
 
 // tslint:disable-next-line:max-line-length
 export abstract class BaseDogePayments<Config extends BaseDogePaymentsConfig> extends bitcoinish.BitcoinishPayments<Config> {

@@ -1,6 +1,6 @@
-import { Numeric } from "../ts-common";
-import { BalanceResult, BaseUnsignedTransaction, BaseSignedTransaction, BaseTransactionInfo, BaseBroadcastResult, CreateTransactionOptions, FeeOption, ResolvedFeeOption, BaseConfig, Payport, FromTo, ResolveablePayport, UtxoInfo, PayportOutput } from "./types";
-import { PaymentsUtils } from "./PaymentsUtils";
+import { Numeric } from "../ts-common/index.js";
+import { BalanceResult, BaseUnsignedTransaction, BaseSignedTransaction, BaseTransactionInfo, BaseBroadcastResult, CreateTransactionOptions, FeeOption, ResolvedFeeOption, BaseConfig, Payport, FromTo, ResolveablePayport, UtxoInfo, PayportOutput } from "./types.js";
+import { PaymentsUtils } from "./PaymentsUtils.js";
 
 /**
  * An interface that provides the necessary tools for accepting and sending payments for a currency.

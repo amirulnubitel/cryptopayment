@@ -1,12 +1,12 @@
-import { UtxoInfo, BalanceActivity, BalanceActivityCallback, BalanceMonitor, GetBalanceActivityOptions, RetrieveBalanceActivitiesResult, NewBlockCallback, FilterBlockAddressesCallback, BlockInfo, BigNumber } from "../../coinlib-common";
+import { UtxoInfo, BalanceActivity, BalanceActivityCallback, BalanceMonitor, GetBalanceActivityOptions, RetrieveBalanceActivitiesResult, NewBlockCallback, FilterBlockAddressesCallback, BlockInfo, BigNumber } from "../../coinlib-common/index.js";
 import { EventEmitter } from "events";
 import { AddressDetailsBitcoinTxs, NormalizedTxBitcoin, NormalizedTxBitcoinVin, NormalizedTxBitcoinVout } from "blockbook-client";
-import { isUndefined, Numeric } from "../../ts-common";
+import { isUndefined, Numeric } from "../../ts-common/index.js";
 
-import { BitcoinishBalanceMonitorConfig, BitcoinishBlock } from "./types";
-import { BlockbookConnected } from "./BlockbookConnected";
-import { BitcoinishPaymentsUtils } from "./BitcoinishPaymentsUtils";
-import { omit } from "lodash";
+import { BitcoinishBalanceMonitorConfig, BitcoinishBlock } from "./types.js";
+import { BlockbookConnected } from "./BlockbookConnected.js";
+import { BitcoinishPaymentsUtils } from "./BitcoinishPaymentsUtils.js";
+import _ from "lodash";
 
 export abstract class BitcoinishBalanceMonitor extends BlockbookConnected implements BalanceMonitor {
 	readonly coinName: string;
@@ -68,7 +68,7 @@ export abstract class BitcoinishBalanceMonitor extends BlockbookConnected implem
 		let blockInfoResult: BlockInfo | undefined;
 		while (!blockRaw || blockRaw.page < blockRaw.totalPages) {
 			const getBlockResult = await this.utils.getBlock(blockId, { page, includeTxs: true });
-			blockInfoResult = omit(getBlockResult, ["raw.txs"]) as BlockInfo; // omit large tx list from returned/cb value
+			blockInfoResult = _.omit(getBlockResult, ["raw.txs"]) as BlockInfo; // omit large tx list from returned/cb value
 			blockRaw = getBlockResult.raw as BitcoinishBlock;
 			if (!blockRaw?.txs) {
 				this.logger.log(`No transactions returned for page ${page} of block ${blockId}`);

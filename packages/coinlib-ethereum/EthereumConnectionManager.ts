@@ -1,7 +1,7 @@
-import { PaymentsConnectionManager } from "../coinlib-common";
+import { PaymentsConnectionManager } from "../coinlib-common/index.js";
 
-import { EthereumNodesConnection, EthereumPaymentsUtilsConfig } from "./types";
-import { EthereumPaymentsUtils } from "./EthereumPaymentsUtils";
+import { EthereumNodesConnection, EthereumPaymentsUtilsConfig } from "./types.js";
+import { EthereumPaymentsUtils } from "./EthereumPaymentsUtils.js";
 
 export class EthereumConnectionManager implements PaymentsConnectionManager<EthereumNodesConnection, EthereumPaymentsUtilsConfig> {
 	connections = {};

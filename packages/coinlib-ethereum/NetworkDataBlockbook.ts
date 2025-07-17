@@ -1,9 +1,9 @@
-import { BlockInfo } from "../coinlib-common";
-import { Logger } from "../ts-common";
+import { BlockInfo } from "../coinlib-common/index.js";
+import { Logger } from "../ts-common/index.js";
 import { BlockbookEthereum, BlockInfoEthereum, GetAddressDetailsOptions, NormalizedTxEthereum, SpecificTxEthereum } from "blockbook-client";
 
-import { EthereumBlockbookConnectedConfig, EthereumNetworkDataProvider, EthereumStandardizedERC20Transaction, EthereumStandardizedTransaction, NetworkDataProviders } from "./types";
-import { retryIfDisconnected, resolveServer, getBlockBookTxFromAndToAddress, deriveCreate1Address } from "./utils";
+import { EthereumBlockbookConnectedConfig, EthereumNetworkDataProvider, EthereumStandardizedERC20Transaction, EthereumStandardizedTransaction, NetworkDataProviders } from "./types.js";
+import { retryIfDisconnected, resolveServer, getBlockBookTxFromAndToAddress, deriveCreate1Address } from "./utils.js";
 
 export class NetworkDataBlockbook implements EthereumNetworkDataProvider {
 	private logger: Logger;

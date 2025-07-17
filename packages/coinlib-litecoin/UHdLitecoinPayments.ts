@@ -1,9 +1,9 @@
-import { omit } from "lodash";
-import { assertType } from "../ts-common";
-import { UHD_PAYMENTS_CONFIG_OMIT_FIELDS } from "../coinlib-bitcoin";
-import { determineHdNode } from "../coinlib-common";
-import { UHdLitecoinPaymentsConfig, SeedLitecoinPaymentsConfig } from "./types";
-import { HdLitecoinPayments } from "./HdLitecoinPayments";
+import _ from "lodash";
+import { assertType } from "../ts-common/index.js";
+import { UHD_PAYMENTS_CONFIG_OMIT_FIELDS } from "../coinlib-bitcoin/index.js";
+import { determineHdNode } from "../coinlib-common/index.js";
+import { UHdLitecoinPaymentsConfig, SeedLitecoinPaymentsConfig } from "./types.js";
+import { HdLitecoinPayments } from "./HdLitecoinPayments.js";
 
 export class UHdLitecoinPayments extends HdLitecoinPayments {
 	readonly seed: string | null;
@@ -20,7 +20,7 @@ export class UHdLitecoinPayments extends HdLitecoinPayments {
 			hdKey = config.uniPubKey;
 		}
 		super({
-			...omit(config, UHD_PAYMENTS_CONFIG_OMIT_FIELDS),
+			..._.omit(config, UHD_PAYMENTS_CONFIG_OMIT_FIELDS),
 			hdKey,
 		});
 		this.seed = seed;

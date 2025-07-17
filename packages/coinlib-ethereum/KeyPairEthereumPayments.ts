@@ -1,9 +1,9 @@
-import { Payport } from "../coinlib-common";
-import { omit } from "lodash";
+import { Payport } from "../coinlib-common/index.js";
+import _ from "lodash";
 
-import { BaseEthereumPayments } from "./BaseEthereumPayments";
-import { KeyPairEthereumPaymentsConfig } from "./types";
-import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants";
+import { BaseEthereumPayments } from "./BaseEthereumPayments.js";
+import { KeyPairEthereumPaymentsConfig } from "./types.js";
+import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants.js";
 
 export class KeyPairEthereumPayments extends BaseEthereumPayments<KeyPairEthereumPaymentsConfig> {
 	readonly addresses: { [index: number]: string | undefined } = {};
@@ -52,7 +52,7 @@ export class KeyPairEthereumPayments extends BaseEthereumPayments<KeyPairEthereu
 
 	getPublicConfig(): KeyPairEthereumPaymentsConfig {
 		return {
-			...omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.getFullConfig(), PUBLIC_CONFIG_OMIT_FIELDS),
 			keyPairs: this.addresses,
 		};
 	}

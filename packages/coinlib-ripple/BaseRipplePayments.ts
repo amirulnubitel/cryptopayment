@@ -17,16 +17,16 @@ import {
 	PayportOutput,
 	CreateTransactionOptions,
 	BigNumber,
-} from "../coinlib-common";
-import { assertType, isNil, Numeric, isUndefined } from "../ts-common";
+} from "../coinlib-common/index.js";
+import { assertType, isNil, Numeric, isUndefined } from "../ts-common/index.js";
 import { Prepare } from "ripple-lib/dist/npm/transaction/types";
 import { Adjustment } from "ripple-lib/dist/npm/common/types/objects";
-import { omit } from "lodash";
+import _ from "lodash";
 
-import { BaseRipplePaymentsConfig, RippleUnsignedTransaction, RippleSignedTransaction, RippleBroadcastResult, RippleTransactionInfo, RippleCreateTransactionOptions, FromToWithPayport, RippleSignatory } from "./types";
-import { RipplePaymentsUtils } from "./RipplePaymentsUtils";
-import { DEFAULT_CREATE_TRANSACTION_OPTIONS, MIN_BALANCE, DEFAULT_MAX_LEDGER_VERSION_OFFSET, NOT_FOUND_ERRORS, DEFAULT_FEE_LEVEL, PUBLIC_CONFIG_OMIT_FIELDS } from "./constants";
-import { assertValidAddress, assertValidExtraIdOrNil, toBaseDenominationBigNumber } from "./helpers";
+import { BaseRipplePaymentsConfig, RippleUnsignedTransaction, RippleSignedTransaction, RippleBroadcastResult, RippleTransactionInfo, RippleCreateTransactionOptions, FromToWithPayport, RippleSignatory } from "./types.js";
+import { RipplePaymentsUtils } from "./RipplePaymentsUtils.js";
+import { DEFAULT_CREATE_TRANSACTION_OPTIONS, MIN_BALANCE, DEFAULT_MAX_LEDGER_VERSION_OFFSET, NOT_FOUND_ERRORS, DEFAULT_FEE_LEVEL, PUBLIC_CONFIG_OMIT_FIELDS } from "./constants.js";
+import { assertValidAddress, assertValidExtraIdOrNil, toBaseDenominationBigNumber } from "./helpers.js";
 
 function extraIdToTag(extraId: string | null | undefined): number | undefined {
 	return isNil(extraId) ? undefined : Number.parseInt(extraId);
@@ -46,7 +46,7 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 
 	getPublicConfig() {
 		return {
-			...omit(this.config, PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.config, PUBLIC_CONFIG_OMIT_FIELDS),
 			...this.getPublicAccountConfig(),
 		};
 	}

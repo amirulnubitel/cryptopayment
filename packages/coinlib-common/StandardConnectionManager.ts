@@ -1,4 +1,4 @@
-import { BaseConfig, PaymentsConnectionManager } from "../coinlib-types";
+import { BaseConfig, PaymentsConnectionManager } from "../coinlib-types/index.js";
 
 export class StandardConnectionManager<Connection, Config extends { api?: Connection; server?: string | string[] | null } & BaseConfig> implements PaymentsConnectionManager<Connection, Config> {
 	connections: { [url: string]: Connection } = {};

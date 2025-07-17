@@ -1,5 +1,5 @@
-import { NetworkType, FeeLevel, AutoFeeLevels } from "../coinlib-common";
-import { RippleCreateTransactionOptions } from "./types";
+import { NetworkType, FeeLevel, AutoFeeLevels } from "../coinlib-common/index.js";
+import { RippleCreateTransactionOptions } from "./types.js";
 
 export const PACKAGE_NAME = "ripple-payments";
 

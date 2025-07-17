@@ -1,10 +1,10 @@
-import { BaseTronPayments } from "./BaseTronPayments";
-import { HdTronPaymentsConfig } from "./types";
-import { deriveAddress, derivePrivateKey, xprvToXpub, generateNewKeys } from "./bip44";
-import { Payport } from "../coinlib-common";
-import { isValidXprv, isValidXpub, isValidAddress } from "./helpers";
-import { omit } from "lodash";
-import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants";
+import { BaseTronPayments } from "./BaseTronPayments.js";
+import { HdTronPaymentsConfig } from "./types.js";
+import { deriveAddress, derivePrivateKey, xprvToXpub, generateNewKeys } from "./bip44.js";
+import { Payport } from "../coinlib-common/index.js";
+import { isValidXprv, isValidXpub, isValidAddress } from "./helpers.js";
+import _ from "lodash";
+import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants.js";
 
 export class HdTronPayments extends BaseTronPayments<HdTronPaymentsConfig> {
 	readonly xprv: string | null;
@@ -35,7 +35,7 @@ export class HdTronPayments extends BaseTronPayments<HdTronPaymentsConfig> {
 
 	getPublicConfig(): HdTronPaymentsConfig {
 		return {
-			...omit(this.config, PUBLIC_CONFIG_OMIT_FIELDS),
+			..._.omit(this.config, PUBLIC_CONFIG_OMIT_FIELDS),
 			hdKey: this.getXpub(),
 		};
 	}

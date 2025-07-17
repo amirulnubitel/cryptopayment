@@ -1,6 +1,6 @@
 import * as t from "io-ts";
-import { extendCodec, Logger } from "../ts-common";
-import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, FromTo, Payport } from "../coinlib-common";
+import { extendCodec, Logger } from "../ts-common/index.js";
+import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, FromTo, Payport } from "../coinlib-common/index.js";
 import { Transaction as TronWebTransaction, TransactionInfo as TronWebTransactionInfo, Block as TronWebBlock } from "tronweb";
 
 export type { TronWebTransaction, TronWebTransactionInfo, TronWebBlock };

@@ -1,8 +1,8 @@
-import { AddressType, BitcoinjsKeyPair, BitcoinjsNetwork, MultisigAddressType, SinglesigAddressType, BitcoinishSignedTransaction, BitcoinishSignedTransactionData, BitcoinishUnsignedTransaction } from "./types";
-import { BITCOINISH_ADDRESS_PURPOSE } from "./constants";
-import { TransactionStatus, BaseMultisigData, MultisigData, ecpair, NetworkType, bip32 } from "../../coinlib-common";
+import { AddressType, BitcoinjsKeyPair, BitcoinjsNetwork, MultisigAddressType, SinglesigAddressType, BitcoinishSignedTransaction, BitcoinishSignedTransactionData, BitcoinishUnsignedTransaction } from "./types.js";
+import { BITCOINISH_ADDRESS_PURPOSE } from "./constants.js";
+import { TransactionStatus, BaseMultisigData, MultisigData, ecpair, NetworkType, bip32 } from "../../coinlib-common/index.js";
 import * as bitcoin from "bitcoinjs-lib";
-import { isString } from "../../ts-common";
+import { isString } from "../../ts-common/index.js";
 
 export function isValidAddress(address: string, network: BitcoinjsNetwork): boolean {
 	try {

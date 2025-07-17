@@ -1,13 +1,12 @@
-import { BlockInfo, BalanceActivity, BalanceActivityCallback, BalanceMonitor, FilterBlockAddressesCallback, GetBalanceActivityOptions, RetrieveBalanceActivitiesResult, NewBlockCallback, BigNumber } from "../coinlib-common";
-import { isUndefined, Numeric, isString } from "../ts-common";
+import { BlockInfo, BalanceActivity, BalanceActivityCallback, BalanceMonitor, FilterBlockAddressesCallback, GetBalanceActivityOptions, RetrieveBalanceActivitiesResult, NewBlockCallback, BigNumber } from "../coinlib-common/index.js";
+import { isUndefined, Numeric } from "../ts-common/index.js";
 
 import { AddressDetailsEthereumTxs, NormalizedTxEthereum } from "blockbook-client";
 import { EventEmitter } from "events";
-import { get } from "lodash";
-import { BALANCE_ACTIVITY_EVENT } from "./constants";
-import { EthereumPaymentsUtils } from "./EthereumPaymentsUtils";
-import { EthereumStandardizedTransaction } from "./types";
-import { getBlockBookTxFromAndToAddress } from "./utils";
+import _ from "lodash";
+import { BALANCE_ACTIVITY_EVENT } from "./constants.js";
+import { EthereumPaymentsUtils } from "./EthereumPaymentsUtils.js";
+import { EthereumStandardizedTransaction } from "./types.js";
 
 export class EthereumBalanceMonitor extends EthereumPaymentsUtils implements BalanceMonitor {
 	readonly events = new EventEmitter();
@@ -142,7 +141,7 @@ export class EthereumBalanceMonitor extends EthereumPaymentsUtils implements Bal
 	async retrieveBlockBalanceActivities(blockId: string | number, callbackFn: BalanceActivityCallback, filterRelevantAddresses: FilterBlockAddressesCallback): Promise<BlockInfo> {
 		const blockDetails: BlockInfo = await this.networkData.getBlock(blockId, true);
 
-		const transactions = get(blockDetails.raw, "transactions", []) as EthereumStandardizedTransaction[];
+		const transactions = _.get(blockDetails.raw, "transactions", []) as EthereumStandardizedTransaction[];
 		const addressTransactions: { [address: string]: Set<EthereumStandardizedTransaction> } = {};
 
 		/**

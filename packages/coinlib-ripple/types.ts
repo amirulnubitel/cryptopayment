@@ -1,9 +1,9 @@
 import * as t from "io-ts";
-import { extendCodec, Logger, instanceofCodec, nullable, Numeric } from "../ts-common";
-import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, Payport, FromTo } from "../coinlib-common";
+import { extendCodec, Logger, instanceofCodec, nullable, Numeric } from "../ts-common/index.js";
+import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, Payport, FromTo } from "../coinlib-common/index.js";
 import { FormattedTransactionType as RippleTransaction, RippleAPI } from "ripple-lib";
 import { KeyPair } from "ripple-lib/dist/npm/transaction/types";
-import { AccountRipplePayments } from "./AccountRipplePayments";
+import { AccountRipplePayments } from "./AccountRipplePayments.js";
 
 type PromiseValue<T> = T extends Promise<infer X> ? X : never;
 type RippleLedger = PromiseValue<ReturnType<RippleAPI["getLedger"]>>;

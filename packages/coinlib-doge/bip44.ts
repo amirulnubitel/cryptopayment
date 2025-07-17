@@ -1,8 +1,8 @@
-import { BitcoinjsKeyPair } from "./types";
-import { BitcoinjsNetwork } from "../coinlib-bitcoin";
-import { HDNode, deriveHDNode, isValidXpub, isValidXprv, validateHdKey } from "../coinlib-common";
-import { publicKeyToAddress } from "./helpers";
-import { SINGLESIG_ADDRESS_TYPE } from "./constants";
+import { BitcoinjsKeyPair } from "./types.js";
+import { BitcoinjsNetwork } from "../coinlib-bitcoin/index.js";
+import { HDNode, deriveHDNode, isValidXpub, isValidXprv, validateHdKey } from "../coinlib-common/index.js";
+import { publicKeyToAddress } from "./helpers.js";
+import { SINGLESIG_ADDRESS_TYPE } from "./constants.js";
 
 export type { HDNode };
 export { deriveHDNode, isValidXprv, isValidXpub, validateHdKey };

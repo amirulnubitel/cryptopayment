@@ -1,14 +1,14 @@
 import * as t from "io-ts";
-import { extendCodec, Logger } from "../ts-common";
-import { NetworkTypeT, SupportedCoinPaymentsSymbol } from "../coinlib-common";
-import { TronPaymentsConfig, BaseTronPaymentsConfig, TronPaymentsUtils } from "../coinlib-tron";
-import { RipplePaymentsConfig, BaseRipplePaymentsConfig, RipplePaymentsUtils } from "../coinlib-ripple";
-import { StellarPaymentsConfig, BaseStellarPaymentsConfig, StellarPaymentsUtils } from "../coinlib-stellar";
-import { BitcoinPaymentsConfig, BaseBitcoinPaymentsConfig, BitcoinPaymentsUtils } from "../coinlib-bitcoin";
-import { EthereumPaymentsConfig, BaseEthereumPaymentsConfig, EthereumPaymentsUtils } from "../coinlib-ethereum";
-import { LitecoinPaymentsConfig, BaseLitecoinPaymentsConfig, LitecoinPaymentsUtils } from "../coinlib-litecoin";
-import { BitcoinCashPaymentsConfig, BaseBitcoinCashPaymentsConfig, BitcoinCashPaymentsUtils } from "../coinlib-bitcoin-cash";
-import { DogePaymentsConfig, BaseDogePaymentsConfig, DogePaymentsUtils } from "../coinlib-doge";
+import { extendCodec, Logger } from "../ts-common/index.js";
+import { NetworkTypeT, SupportedCoinPaymentsSymbol } from "../coinlib-common/index.js";
+import { TronPaymentsConfig, BaseTronPaymentsConfig, TronPaymentsUtils } from "../coinlib-tron/index.js";
+import { RipplePaymentsConfig, BaseRipplePaymentsConfig, RipplePaymentsUtils } from "../coinlib-ripple/index.js";
+import { StellarPaymentsConfig, BaseStellarPaymentsConfig, StellarPaymentsUtils } from "../coinlib-stellar/index.js";
+import { BitcoinPaymentsConfig, BaseBitcoinPaymentsConfig, BitcoinPaymentsUtils } from "../coinlib-bitcoin/index.js";
+import { EthereumPaymentsConfig, BaseEthereumPaymentsConfig, EthereumPaymentsUtils } from "../coinlib-ethereum/index.js";
+import { LitecoinPaymentsConfig, BaseLitecoinPaymentsConfig, LitecoinPaymentsUtils } from "../coinlib-litecoin/index.js";
+import { BitcoinCashPaymentsConfig, BaseBitcoinCashPaymentsConfig, BitcoinCashPaymentsUtils } from "../coinlib-bitcoin-cash/index.js";
+import { DogePaymentsConfig, BaseDogePaymentsConfig, DogePaymentsUtils } from "../coinlib-doge/index.js";
 
 export { SupportedCoinPaymentsSymbol };
 

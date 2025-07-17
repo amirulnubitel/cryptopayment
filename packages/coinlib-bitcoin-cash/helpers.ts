@@ -1,5 +1,5 @@
-import { createUnitConverters, NetworkType } from "../coinlib-common";
-import { bitcoinish, publicKeyToBuffer, AddressType } from "../coinlib-bitcoin";
+import { createUnitConverters, NetworkType } from "../coinlib-common/index.js";
+import { bitcoinish, publicKeyToBuffer, AddressType } from "../coinlib-bitcoin/index.js";
 import * as bitcoincash from "bitcoinjs-lib";
 import { ECPairFactory } from "ecpair";
 import * as ecc from "tiny-secp256k1";
@@ -7,10 +7,10 @@ import * as ecc from "tiny-secp256k1";
 const ECPair = ECPairFactory(ecc);
 import bchaddrjs from "bchaddrjs";
 
-import { BitcoinjsKeyPair, BitcoinCashAddressFormat } from "./types";
-import { DECIMAL_PLACES, DEFAULT_ADDRESS_FORMAT, NETWORKS, BITCOINCASH_SUPPORTED_ADDRESS_TYPES } from "./constants";
+import { BitcoinjsKeyPair, BitcoinCashAddressFormat } from "./types.js";
+import { DECIMAL_PLACES, DEFAULT_ADDRESS_FORMAT, NETWORKS, BITCOINCASH_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
 
-export { publicKeyToString, publicKeyToBuffer } from "../coinlib-bitcoin";
+export { publicKeyToString, publicKeyToBuffer } from "../coinlib-bitcoin/index.js";
 
 const { toMainDenominationBigNumber, toMainDenominationString, toMainDenominationNumber, toBaseDenominationBigNumber, toBaseDenominationString, toBaseDenominationNumber } = createUnitConverters(DECIMAL_PLACES);
 

@@ -1,5 +1,5 @@
-import { NetworkType, bip32, hexToBuff } from "../coinlib-common";
-import { ETHEREUM_COINTYPES, ETHEREUM_SUPPORTED_ADDRESS_TYPES } from "./constants";
+import { NetworkType, bip32, hexToBuff } from "../coinlib-common/index.js";
+import { ETHEREUM_COINTYPES, ETHEREUM_SUPPORTED_ADDRESS_TYPES } from "./constants.js";
 
 export function isSupportedAddressType(addressType: string): boolean {
 	return ETHEREUM_SUPPORTED_ADDRESS_TYPES.map((at) => at.toString()).includes(addressType);

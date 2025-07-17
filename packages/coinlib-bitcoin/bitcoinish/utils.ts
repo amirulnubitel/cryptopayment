@@ -1,12 +1,12 @@
-import { NetworkType, UtxoInfo, AutoFeeLevels, FeeRate, FeeRateType, BigNumber, bip32MagicNumberToPrefix } from "../../coinlib-common";
+import { NetworkType, UtxoInfo, AutoFeeLevels, FeeRate, FeeRateType, BigNumber, bip32MagicNumberToPrefix } from "../../coinlib-common/index.js";
 import { BlockbookBitcoin } from "blockbook-client";
-import { isString, Logger, isMatchingError, toBigNumber, assertType } from "../../ts-common";
+import { isString, Logger, isMatchingError, toBigNumber, assertType } from "../../ts-common/index.js";
 // import request from 'request-promise-native'
 import fetch from "node-fetch";
 import promiseRetry from "promise-retry";
 import crypto from "crypto";
 
-import { AddressType, AddressTypeT, BlockbookConnectedConfig, BlockbookServerAPI, MultisigAddressType, SinglesigAddressType } from "./types";
+import { AddressType, AddressTypeT, BlockbookConnectedConfig, BlockbookServerAPI, MultisigAddressType, SinglesigAddressType } from "./types.js";
 
 export { bip32MagicNumberToPrefix };
 

@@ -1,11 +1,11 @@
 import * as t from "io-ts";
-import { BaseConfig, BaseUnsignedTransaction, BaseSignedTransaction, FeeRate, BaseTransactionInfo, BaseBroadcastResult, UtxoInfo, KeyPairsConfigParam } from "../coinlib-common";
-import { extendCodec, enumCodec, requiredOptionalCodec, instanceofCodec } from "../ts-common";
-import { bitcoinish, AddressType } from "../coinlib-bitcoin";
+import { BaseConfig, BaseUnsignedTransaction, BaseSignedTransaction, FeeRate, BaseTransactionInfo, BaseBroadcastResult, UtxoInfo, KeyPairsConfigParam } from "../coinlib-common/index.js";
+import { extendCodec, enumCodec, requiredOptionalCodec, instanceofCodec } from "../ts-common/index.js";
+import { bitcoinish, AddressType } from "../coinlib-bitcoin/index.js";
 import { PsbtInput } from "bip174/src/lib/interfaces";
 import { TransactionInput } from "bitcoinjs-lib/src/psbt";
 
-export type { BitcoinjsKeyPair } from "../coinlib-bitcoin";
+export type { BitcoinjsKeyPair } from "../coinlib-bitcoin/index.js";
 
 export enum BitcoinCashAddressFormat {
 	Cash = "cashaddr",
