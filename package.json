@@ -76,7 +76,8 @@
 		"express:dev": "cd packages/coinlib-express && npm run dev",
 		"express:start": "cd packages/coinlib-express && npm start",
 		"example:express": "node --loader ts-node/esm examples/express-server.ts",
-		"wallet:generate": "npx tsx test/wallet-generator.ts"
+		"wallet:generate": "npx tsx test/wallet-generator.ts",
+		"balance:generate": "npx tsx test/balance-checker.ts"
 	},
 	"engines": {
 		"node": ">=14.0.0"
