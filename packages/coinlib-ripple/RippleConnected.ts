@@ -3,7 +3,7 @@ import { RippleAPI } from "ripple-lib";
 import { Logger, assertType, DelegateLogger, isString } from "../ts-common/index.js";
 import promiseRetry from "promise-retry";
 import { BaseRippleConfig, RippleServerAPI } from "./types.js";
-import { PACKAGE_NAME, DEFAULT_NETWORK, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, MAX_API_CALL_RETRIES, RETRYABLE_ERRORS, CONNECTION_ERRORS } from "./constants.js";
+import { PACKAGE_NAME, DEFAULT_NETWORK, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, DEFAULT_TESTNET_SERVER_SINGLE, DEFAULT_MAINNET_SERVER_SINGLE, MAX_API_CALL_RETRIES, RETRYABLE_ERRORS, CONNECTION_ERRORS, getAvailableServers } from "./constants.js";
 
 export abstract class RippleConnected {
 	networkType: NetworkType;
@@ -29,7 +29,9 @@ export abstract class RippleConnected {
 			};
 		}
 		if (typeof server === "undefined") {
-			server = network === NetworkType.Testnet ? DEFAULT_TESTNET_SERVER : DEFAULT_MAINNET_SERVER;
+			// Use the first server from the array as default, with fallback logic handled elsewhere
+			const serverArray = network === NetworkType.Testnet ? DEFAULT_TESTNET_SERVER : DEFAULT_MAINNET_SERVER;
+			server = Array.isArray(serverArray) ? serverArray[0] : serverArray;
 		}
 		if (isString(server)) {
 			const api = new RippleServerAPI({
@@ -72,28 +74,72 @@ export abstract class RippleConnected {
 	}
 
 	async _retryDced<T>(fn: () => Promise<T>): Promise<T> {
-		return promiseRetry(
-			(retry, attempt) => {
-				return fn().catch(async (e) => {
-					const eName = e ? e.constructor.name : "";
-					if (RETRYABLE_ERRORS.includes(eName)) {
-						if (CONNECTION_ERRORS.includes(eName)) {
-							this.logger.log("Connection error during rippleApi call, attempting to reconnect then " + `retrying ${MAX_API_CALL_RETRIES - attempt} more times`, e.toString());
-							if (this.api.isConnected()) {
-								await this.api.disconnect();
-							}
-							await this.api.connect();
-						} else {
-							this.logger.log(`Retryable error during rippleApi call, retrying ${MAX_API_CALL_RETRIES - attempt} more times`, e.toString());
-						}
-						retry(e);
-					}
-					throw e;
+		const availableServers = getAvailableServers(this.networkType);
+		let lastError: any;
+
+		// Try each available server
+		for (let serverIndex = 0; serverIndex < availableServers.length; serverIndex++) {
+			const currentServer = availableServers[serverIndex];
+
+			// Switch to new server if not the first attempt
+			if (serverIndex > 0) {
+				this.logger.log(`Switching to backup server: ${currentServer}`);
+				if (this.api.isConnected()) {
+					await this.api.disconnect();
+				}
+				// Create new API instance with different server
+				const newApi = new RippleServerAPI({ server: currentServer });
+				newApi.on("error", (errorCode, errorMessage) => {
+					this.logger.warn(`ripple api error ${errorCode}: ${errorMessage}`);
 				});
-			},
-			{
-				retries: MAX_API_CALL_RETRIES,
+				newApi.on("connected", () => {
+					this.logger.debug("ripple api connected");
+				});
+				newApi.on("disconnected", (code) => {
+					this.logger.warn(`ripple api disconnected, code: ${code}`);
+				});
+				this.api = newApi;
+				this.server = currentServer;
 			}
-		);
+
+			// Try current server with retry logic
+			try {
+				return await promiseRetry(
+					(retry, attempt) => {
+						return fn().catch(async (e) => {
+							const eName = e ? e.constructor.name : "";
+							if (RETRYABLE_ERRORS.includes(eName)) {
+								if (CONNECTION_ERRORS.includes(eName)) {
+									this.logger.log(`Connection error on server ${currentServer}, attempt ${attempt}/${MAX_API_CALL_RETRIES}: ${e.toString()}`);
+									if (this.api.isConnected()) {
+										await this.api.disconnect();
+									}
+									await this.api.connect();
+								} else {
+									this.logger.log(`Retryable error on server ${currentServer}, attempt ${attempt}/${MAX_API_CALL_RETRIES}: ${e.toString()}`);
+								}
+								retry(e);
+							}
+							throw e;
+						});
+					},
+					{
+						retries: MAX_API_CALL_RETRIES,
+					}
+				);
+			} catch (error) {
+				lastError = error;
+				const eName = error ? error.constructor.name : "";
+				if (CONNECTION_ERRORS.includes(eName) && serverIndex < availableServers.length - 1) {
+					this.logger.log(`Server ${currentServer} failed, trying next server...`);
+					continue;
+				}
+				// If it's not a connection error or we're at the last server, throw the error
+				throw error;
+			}
+		}
+
+		// If we get here, all servers failed
+		throw lastError || new Error("All Ripple servers failed");
 	}
 }

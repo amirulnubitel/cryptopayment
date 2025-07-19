@@ -29,8 +29,20 @@ export const RETRYABLE_ERRORS = [...CONNECTION_ERRORS, "TimeoutError", "The serv
 export const MAX_API_CALL_RETRIES = 2;
 
 export const DEFAULT_NETWORK = NetworkType.Mainnet;
-export const DEFAULT_MAINNET_SERVER = "wss://s1.ripple.com";
-export const DEFAULT_TESTNET_SERVER = "wss://s.altnet.rippletest.net:51233";
+export const DEFAULT_MAINNET_SERVER = ["wss://s1.ripple.com", "wss://s2.ripple.com", "wss://xrplcluster.com", "wss://xrpl.ws"];
+export const DEFAULT_TESTNET_SERVER = ["wss://s.altnet.rippletest.net:51233", "wss://s.devnet.rippletest.net:51233", "wss://testnet.xrpl-labs.com"];
+
+// Keep single server constants for backward compatibility
+export const DEFAULT_MAINNET_SERVER_SINGLE = "wss://s1.ripple.com";
+export const DEFAULT_TESTNET_SERVER_SINGLE = "wss://s.altnet.rippletest.net:51233";
+
+/**
+ * Get available servers for a network with fallback support
+ */
+export function getAvailableServers(network: NetworkType): string[] {
+	const serverArray = network === NetworkType.Testnet ? DEFAULT_TESTNET_SERVER : DEFAULT_MAINNET_SERVER;
+	return Array.isArray(serverArray) ? serverArray : [serverArray];
+}
 
 export const DEFAULT_FEE_LEVEL: AutoFeeLevels = FeeLevel.Medium;
 

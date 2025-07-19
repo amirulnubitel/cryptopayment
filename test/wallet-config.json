@@ -58,6 +58,6 @@
 		"jsonFileName": "test-wallets.json",
 		"colorOutput": true
 	},
-	"customMnemonic": null,
+	"customMnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
 	"customSeed": null
 }
