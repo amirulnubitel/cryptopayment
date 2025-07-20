@@ -63,6 +63,7 @@
 		"tx:check": "npx tsx test/transaction-checker.ts",
 		"tx:history": "npx tsx test/transaction-history-tester.ts",
 		"fee:estimate": "npx tsx test/fee-rate-tester.ts",
+		"create:transaction": "npx tsx test/create-broadcast-transaction.ts",
 		"ripple:test": "npx tsx test/ripple-connection-tester.ts"
 	},
 	"engines": {
