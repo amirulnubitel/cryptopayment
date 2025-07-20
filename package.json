@@ -80,6 +80,7 @@
 		"balance:check": "npx tsx test/balance-checker.ts",
 		"tx:check": "npx tsx test/transaction-checker.ts",
 		"tx:history": "npx tsx test/transaction-history-tester.ts",
+		"fee:estimate": "npx tsx test/fee-rate-tester.ts",
 		"ripple:test": "npx tsx test/ripple-connection-tester.ts"
 	},
 	"engines": {
@@ -118,6 +119,8 @@
 		"promise-retry": "^2.0.1",
 		"ripple-lib": "^1.10.1",
 		"stellar-hd-wallet": "^1.0.2",
+		"swagger-jsdoc": "^6.2.8",
+		"swagger-ui-express": "^5.0.1",
 		"tiny-secp256k1": "^2.2.4",
 		"tronweb": "^6.0.3",
 		"web3": "^4.16.0",
@@ -138,6 +141,8 @@
 		"@types/node": "^24.0.14",
 		"@types/node-fetch": "^2.6.12",
 		"@types/promise-retry": "^1.1.6",
+		"@types/swagger-jsdoc": "^6.0.4",
+		"@types/swagger-ui-express": "^4.1.8",
 		"@types/web3": "^1.2.2",
 		"@typescript-eslint/eslint-plugin": "^8.37.0",
 		"@typescript-eslint/parser": "^8.37.0",
