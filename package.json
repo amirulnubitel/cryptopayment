@@ -1,6 +1,6 @@
 {
 	"name": "coinlib-sdk",
-	"version": "1.0.4",
+	"version": "1.0.5",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
 	"main": "dist/cjs/coinlib/index.js",
@@ -77,7 +77,8 @@
 		"express:start": "cd packages/coinlib-express && npm start",
 		"example:express": "node --loader ts-node/esm examples/express-server.ts",
 		"wallet:generate": "npx tsx test/wallet-generator.ts",
-		"balance:generate": "npx tsx test/balance-checker.ts",
+		"balance:check": "npx tsx test/balance-checker.ts",
+		"tx:check": "npx tsx test/transaction-checker.ts",
 		"ripple:test": "npx tsx test/ripple-connection-tester.ts"
 	},
 	"engines": {

@@ -82,6 +82,33 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 		return contract;
 	}
 
+	/**
+	 * Recursively converts BigInt values to strings to avoid JSON serialization issues
+	 */
+	private serializeBigIntValues(obj: any): any {
+		if (obj === null || obj === undefined) {
+			return obj;
+		}
+
+		if (typeof obj === "bigint") {
+			return obj.toString();
+		}
+
+		if (Array.isArray(obj)) {
+			return obj.map((item) => this.serializeBigIntValues(item));
+		}
+
+		if (typeof obj === "object") {
+			const result: any = {};
+			for (const [key, value] of Object.entries(obj)) {
+				result[key] = this.serializeBigIntValues(value);
+			}
+			return result;
+		}
+
+		return obj;
+	}
+
 	async getCurrentBlockNumber(): Promise<number> {
 		const blockNumber = await this._retryDced(() => this.eth.getBlockNumber());
 		return Number(blockNumber); // Convert bigint to number for compatibility
@@ -244,7 +271,10 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 
 	async getGasPrice(): Promise<string> {
 		try {
-			const wei = new BigNumber(await this._retryDced(() => this.eth.getGasPrice()));
+			const gasPrice = await this._retryDced(() => this.eth.getGasPrice());
+			// Convert BigInt to string before passing to BigNumber
+			const gasPriceStr = typeof gasPrice === "bigint" ? gasPrice.toString() : gasPrice;
+			const wei = new BigNumber(gasPriceStr);
 			if (wei.isNaN()) {
 				// this.logger.warn('Retrieved invalid NaN gas price from web3')
 				return "";
@@ -271,7 +301,7 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 	}
 
 	async standardizeBlock(block: Block) {
-		const blockTime = block.timestamp ? new Date(isNumber(block.timestamp) ? block.timestamp * 1000 : block.timestamp) : null;
+		const blockTime = block.timestamp ? new Date(isNumber(block.timestamp) ? block.timestamp * 1000 : typeof block.timestamp === "bigint" ? Number(block.timestamp) * 1000 : block.timestamp) : null;
 
 		let transactionHashes: string[] = [];
 		let standardizedTransactions: EthereumStandardizedTransaction[] = [];
@@ -302,11 +332,11 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 
 		const blockInfo: BlockInfo = {
 			id: block.hash,
-			height: block.number,
+			height: typeof block.number === "bigint" ? Number(block.number) : block.number,
 			previousId: block.parentHash,
 			time: blockTime!,
 			raw: {
-				...block,
+				...this.serializeBigIntValues(block),
 				transactions: standardizedTransactions,
 				transactionHashes,
 				dataProvider: NetworkDataProviders.Web3,
@@ -338,7 +368,7 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 				name: tokenInfo.tokenName,
 				token: tokenTransfer.address,
 				type: "ERC20",
-				value: new BigNumber(tokenTransfer.data).toString(),
+				value: new BigNumber(String(tokenTransfer.data)).toString(),
 				from: fromAddress as string,
 				to: toAddress as string,
 			});
@@ -358,13 +388,13 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 			currentBlockNumber: number;
 		}
 	): Promise<EthereumStandardizedTransaction> {
-		const gasUsed = txReceipt?.gasUsed ?? 0;
+		const gasUsed = txReceipt?.gasUsed ? (typeof txReceipt.gasUsed === "bigint" ? Number(txReceipt.gasUsed) : txReceipt.gasUsed) : 0;
 		const status = txReceipt?.status ?? false;
 		let contractAddress = txReceipt?.contractAddress ?? undefined;
 
 		if (!tx.from) {
 			// this.logger.warn(`Missing tx.from in tx ${tx.hash}`, tx, txReceipt)
-			// throw new Error(`Missing tx.from in tx ${tx.hash}`)
+			throw new Error(`Missing tx.from in tx ${tx.hash}`);
 		}
 
 		let to = tx.to ?? contractAddress;
@@ -376,25 +406,25 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 			from: tx.from,
 			to,
 			blockHash: tx.blockHash!,
-			blockHeight: tx.blockNumber!,
+			blockHeight: typeof tx.blockNumber === "bigint" ? Number(tx.blockNumber) : tx.blockNumber!,
 			blockTime,
-			nonce: tx.nonce,
+			nonce: typeof tx.nonce === "bigint" ? Number(tx.nonce) : tx.nonce,
 			txHash: tx.hash,
-			value: tx.value,
+			value: typeof tx.value === "bigint" ? tx.value.toString() : tx.value,
 			gasUsed,
-			gasPrice: tx.gasPrice,
-			confirmations: tx.blockNumber ? Math.max(currentBlockNumber - tx.blockNumber + 1, 0) : 0,
+			gasPrice: typeof tx.gasPrice === "bigint" ? tx.gasPrice.toString() : tx.gasPrice,
+			confirmations: tx.blockNumber ? Math.max(currentBlockNumber - Number(tx.blockNumber) + 1, 0) : 0,
 			contractAddress,
 			status,
 			currentBlockNumber,
 			dataProvider: NetworkDataProviders.Web3,
 			receipt: {
-				...(txReceipt ?? {}),
+				...this.serializeBigIntValues(txReceipt ?? {}),
 				gasUsed: String(gasUsed),
 				status,
 				logs: txReceipt?.logs ?? [],
 			},
-			raw: tx,
+			raw: this.serializeBigIntValues(tx),
 			tokenTransfers: await this.getTokenTransfers(txReceipt),
 		};
 

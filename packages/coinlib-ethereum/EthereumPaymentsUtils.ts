@@ -426,7 +426,9 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 			// throw new Error('tx is neither ERC20 token transfer nor sweep')
 		}
 
-		const fee = this.toMainDenomination(new BigNumber(erc20Tx.gasPrice).multipliedBy(erc20Tx.gasUsed));
+		const gasPriceStr = String(erc20Tx.gasPrice);
+		const gasUsedStr = String(erc20Tx.gasUsed);
+		const fee = this.toMainDenomination(new BigNumber(gasPriceStr).multipliedBy(gasUsedStr));
 
 		const result: EthereumTransactionInfo = {
 			id: txHash,
@@ -461,7 +463,9 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 		}
 		const tx = await this.networkData.getTransaction(txid);
 
-		const fee = this.toMainDenomination(new BigNumber(tx.gasPrice).multipliedBy(tx.gasUsed));
+		const gasPriceStr = String(tx.gasPrice);
+		const gasUsedStr = String(tx.gasUsed);
+		const fee = this.toMainDenomination(new BigNumber(gasPriceStr).multipliedBy(gasUsedStr));
 		const fromAddress = this.standardizeAddress(tx.from);
 		const toAddress = this.standardizeAddress(tx.to ?? tx.contractAddress);
 		const { status, isExecuted, isConfirmed } = this.getConfirmationStatus(tx);

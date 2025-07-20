@@ -1,0 +1,51 @@
+{
+	"network": "mainnet",
+	"transactions": [
+		{
+			"coin": "BTC",
+			"txid": "c62d28a95b5d7aeefb3c4e198da4ac1ea66271b55fe87fa30cc5ed52da8063dd",
+			"description": "Real Bitcoin transaction"
+		},
+		{
+			"coin": "ETH",
+			"txid": "0x1fda6dcf6cbf730b58c0762ebcec9ca33d77789a7a00033b2604f4dd6429a9e5",
+			"description": "Real Ethereum transaction"
+		},
+		{
+			"coin": "XRP",
+			"txid": "F4AB442A6D4CBB935D66E1DA7309A5FC71C7143ED4049053EC14E3875B0CF9BF",
+			"description": "Real Ripple transaction"
+		},
+		{
+			"coin": "XLM",
+			"txid": "beee9146d20dc66050533c9bd6e3995ea00b95f322b8d2fd9f16803faeed9a0f",
+			"description": "Real Stellar transaction"
+		},
+		{
+			"coin": "TRX",
+			"txid": "8b3d9ea94f98dc461797010ea61f7e0db998a897bbd7468b65227705fa806bd8",
+			"description": "Real Tron transaction (works on both networks)"
+		},
+		{
+			"coin": "LTC",
+			"txid": "dde93900a1630b48edc046c9a49b4f9d73c13e3419c20a0c8938fda76ba35902",
+			"description": "Real Litecoin transaction"
+		},
+		{
+			"coin": "BCH",
+			"txid": "bfeaed068569d346f94925a6bdf83d51a0a246fd11e7d481987509408e1c05ff",
+			"description": "Real Bitcoin Cash transaction"
+		},
+		{
+			"coin": "DOGE",
+			"txid": "05b5ea518373545d96e90968d76d89ca24dfae97303f693a350ad15ba6f023d0",
+			"description": "Real Dogecoin transaction"
+		}
+	],
+	"outputOptions": {
+		"showDetails": true,
+		"showRawData": false,
+		"exportToJSON": true,
+		"jsonFileName": "transaction-check-results.json"
+	}
+}
