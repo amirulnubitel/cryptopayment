@@ -1,20 +1,17 @@
 /**
- * Integration example showing how to connect the Express module
- * with the actual coinlib payment factories
+ * Integration example showing how to use the coinlib payment factories
+ * for building cryptocurrency payment applications
  */
 
 // This would be the actual integration when the dependencies are installed
 // import { BitcoinPaymentsFactory } from '../packages/coinlib-bitcoin';
 // import { EthereumPaymentsFactory } from '../packages/coinlib-ethereum';
-// import { CryptoPaymentServer } from '../packages/coinlib-express/src';
 
 export class CoinlibIntegration {
-	// Example of how to integrate the Express server with actual coinlib factories
+	// Example of how to integrate payment factories for building crypto applications
 
-	static async createIntegratedServer() {
+	static async createIntegratedService() {
 		const config = {
-			port: 3000,
-			logLevel: "dev" as const,
 			networks: {
 				bitcoin: {
 					testnet: true,
@@ -30,30 +27,27 @@ export class CoinlibIntegration {
 
 		// In the actual implementation, you would:
 		// 1. Initialize payment factories for each supported cryptocurrency
-		// 2. Pass them to the Express routes
-		// 3. Use them in the route handlers to perform actual blockchain operations
+		// 2. Use them to build payment applications or services
+		// 3. Use them to perform actual blockchain operations
 
 		// Example initialization (commented out since dependencies aren't installed yet):
 		/*
     const bitcoinFactory = new BitcoinPaymentsFactory();
     const ethereumFactory = new EthereumPaymentsFactory();
     
-    const server = new CryptoPaymentServer({
-      ...config,
-      paymentFactories: {
-        bitcoin: bitcoinFactory,
-        ethereum: ethereumFactory
-      }
-    });
+    const paymentFactories = {
+      bitcoin: bitcoinFactory,
+      ethereum: ethereumFactory
+    };
     
-    return server;
+    return paymentFactories;
     */
 
-		console.log("🔧 Integration example - this shows how to connect coinlib with Express");
+		console.log("🔧 Integration example - this shows how to use coinlib payment factories");
 		console.log("📝 When ready, uncomment the code above to enable full functionality");
 	}
 
-	// Example of how routes would integrate with actual coinlib operations
+	// Example of how payment factories integrate with actual coinlib operations
 	static async exampleWalletCreation(coinSymbol: string, options: any) {
 		// This would be the actual implementation:
 		/*
@@ -102,4 +96,4 @@ export class CoinlibIntegration {
 }
 
 // Usage example
-CoinlibIntegration.createIntegratedServer();
+CoinlibIntegration.createIntegratedService();

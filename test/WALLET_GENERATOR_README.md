@@ -204,7 +204,6 @@ npm run build
 
 -  [Complete Generation Guide](TEST_WALLET_GENERATION_GUIDE.md)
 -  [API Documentation](packages/coinlib/README.md)
--  [Express Server](packages/coinlib-express/README.md)
 
 ## 🤝 Contributing
 
