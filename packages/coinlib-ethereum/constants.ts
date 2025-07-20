@@ -67,7 +67,8 @@ export const FULL_ERC20_TOKEN_METHODS_ABI = JSON.parse(
 
 export const BALANCE_ACTIVITY_EVENT = "activity";
 
-export const DEFAULT_TESTNET_SERVER = process.env.ETHEREUM_TESTNET_SERVER_URL ? process.env.ETHEREUM_TESTNET_SERVER_URL.split(",") : [];
+export const DEFAULT_TESTNET_SERVER = process.env.ETHEREUM_TESTNET_SERVER_URL ? process.env.ETHEREUM_TESTNET_SERVER_URL.split(",") : ["https://rpc.sepolia.dev", "https://rpc.holesky.eth.gateway.fm"];
+export const DEFAULT_MAINNET_SERVER = process.env.ETHEREUM_MAINNET_SERVER_URL ? process.env.ETHEREUM_MAINNET_SERVER_URL.split(",") : ["https://eth1.trezor.io", "https://eth2.trezor.io"];
 
 export const ETHEREUM_COINTYPES = {
 	[NetworkType.Mainnet]: "60",

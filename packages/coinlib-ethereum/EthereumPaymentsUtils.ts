@@ -1,11 +1,11 @@
-import { PaymentsUtils, Payport, AutoFeeLevels, FeeRate, FeeRateType, NetworkType, BalanceResult, TransactionStatus, BlockInfo, BigNumber, buffToHex, hexToBuff, strip0x, prepend0x } from "../coinlib-common/index.js";
+import { PaymentsUtils, Payport, AutoFeeLevels, FeeRate, FeeRateType, NetworkType, BalanceResult, TransactionStatus, BlockInfo, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber, buffToHex, hexToBuff, strip0x, prepend0x } from "../coinlib-common/index.js";
 import { Logger, DelegateLogger, assertType, isNull, Numeric, isNumber } from "../ts-common/index.js";
 import { BlockbookEthereum } from "blockbook-client";
 import InputDataDecoder from "ethereum-input-data-decoder";
 import Web3 from "web3";
 import Contract from "web3-eth-contract";
 
-import { PACKAGE_NAME, DEFAULT_ADDRESS_FORMAT, MIN_SWEEPABLE_WEI, TOKEN_METHODS_ABI, TOKEN_WALLET_ABI, TOKEN_WALLET_ABI_LEGACY, FULL_ERC20_TOKEN_METHODS_ABI, DEFAULT_MAINNET_CONSTANTS, DEFAULT_TESTNET_CONSTANTS, DEFAULT_DECIMALS } from "./constants.js";
+import { PACKAGE_NAME, DEFAULT_ADDRESS_FORMAT, MIN_SWEEPABLE_WEI, TOKEN_WALLET_ABI, TOKEN_WALLET_ABI_LEGACY, FULL_ERC20_TOKEN_METHODS_ABI, DEFAULT_MAINNET_CONSTANTS, DEFAULT_TESTNET_CONSTANTS, DEFAULT_MAINNET_SERVER, DEFAULT_TESTNET_SERVER, DEFAULT_DECIMALS } from "./constants.js";
 import { EthereumAddressFormat, EthereumAddressFormatT, EthereumPaymentsUtilsConfig, EthereumStandardizedTransaction, EthereumStandardizedReceipt, EthereumTransactionInfo, NetworkConstants } from "./types.js";
 import { isValidXprv, isValidXpub } from "./bip44.js";
 import { NetworkData } from "./NetworkData.js";
@@ -80,10 +80,7 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 
 		const networkNameEnv = this.networkConstants.networkName.toUpperCase().replace(/[- ]/, "_");
 		const fullNode = config.fullNode ?? process.env[`${networkNameEnv}_FULL_NODE`]; // ie ETHEREUM_MAINNET_FULL_NODE
-		const blockbookNode =
-			config.blockbookNode ??
-			process.env[`${networkNameEnv}_BLOCKBOOK_NODE`]?.split(",") ?? // ie ETHEREUM_MAINNET_BLOCKBOOK_NODE
-			null;
+		const blockbookNode = config.blockbookNode ?? this.networkType === NetworkType.Mainnet ? DEFAULT_MAINNET_SERVER : DEFAULT_TESTNET_SERVER;
 
 		this.networkData = new NetworkData({
 			web3Config: {
@@ -499,6 +496,157 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 
 	async getBlock(id?: string | number): Promise<BlockInfo> {
 		return this.networkData.getBlock(id ?? "latest");
+	}
+
+	async getTransactionHistory(address: string, options: GetTransactionHistoryOptions = {}): Promise<TransactionHistoryResult> {
+		if (!this.isValidAddress(address)) {
+			throw new Error(`Invalid ${this.coinSymbol} address: ${address}`);
+		}
+
+		const { page = 1, limit = 20, startDate, endDate, direction = "all" } = options;
+
+		try {
+			// Get address details with transactions from blockbook
+			const addressDetails = await this.networkData.getAddressDetails(address, {
+				details: "txs",
+				page: page,
+				pageSize: limit,
+			});
+
+			let transactions = (addressDetails as any).transactions || [];
+
+			// Filter by date if provided
+			if (startDate || endDate) {
+				const startTime = startDate ? new Date(startDate).getTime() / 1000 : 0;
+				const endTime = endDate ? new Date(endDate).getTime() / 1000 : Number.MAX_SAFE_INTEGER;
+
+				transactions = transactions.filter((tx: any) => {
+					const txTime = tx.blockTime || 0;
+					return txTime >= startTime && txTime <= endTime;
+				});
+			}
+
+			// Convert to standard format
+			const transactionItems: TransactionHistoryItem[] = [];
+			const currentBlockNumber = await this.getCurrentBlockNumber();
+
+			for (const tx of transactions) {
+				try {
+					// Standardize each transaction
+					const standardizedTx = this.networkData.blockBookService.standardizeTransaction(tx, { currentBlockNumber });
+
+					let transactionItem: TransactionHistoryItem;
+
+					if (this.tokenAddress) {
+						// Handle ERC20 token transfers
+						transactionItem = await this._processERC20Transaction(tx, address, direction);
+					} else {
+						// Handle ETH transactions
+						transactionItem = this._processETHTransaction(tx, address, direction);
+					}
+
+					// Filter by direction if specified and transaction meets criteria
+					if (transactionItem) {
+						transactionItems.push(transactionItem);
+					}
+				} catch (error) {
+					// Skip transactions that can't be processed
+					this.logger.debug(`Skipping transaction ${tx.txid}: ${error}`);
+				}
+			}
+
+			// Apply direction filtering
+			const filteredTransactions = transactionItems.filter((item) => {
+				if (direction === "all") return true;
+
+				const isSent = item.fromAddress === address;
+				const isReceived = item.toAddress === address;
+
+				if (direction === "sent") return isSent;
+				if (direction === "received") return isReceived;
+
+				return true;
+			});
+
+			const totalTransactions = addressDetails.txs || 0;
+			const totalPages = Math.ceil(totalTransactions / limit);
+
+			return {
+				transactions: filteredTransactions,
+				page,
+				limit,
+				total: totalTransactions,
+				totalPages,
+			};
+		} catch (error) {
+			throw new Error(`Failed to get transaction history for ${this.coinSymbol} address ${address}: ${error instanceof Error ? error.message : "Unknown error"}`);
+		}
+	}
+
+	private _processETHTransaction(tx: any, address: string, direction: string): TransactionHistoryItem {
+		// Extract addresses from transaction structure
+		const fromAddress = tx.vin?.[0]?.addresses?.[0] || tx.from || null;
+		const toAddress = tx.vout?.[0]?.addresses?.[0] || tx.to || null;
+
+		// Calculate amount in main denomination (ETH)
+		const amount = this.toMainDenomination(tx.value || "0");
+		const fee = this.toMainDenomination(new BigNumber(tx.ethereumSpecific?.gasUsed || "0").multipliedBy(tx.ethereumSpecific?.gasPrice || "0"));
+
+		return {
+			id: tx.txid,
+			amount,
+			fee,
+			fromAddress: fromAddress ? this.standardizeAddress(fromAddress) : null,
+			toAddress: toAddress ? this.standardizeAddress(toAddress) : null,
+			timestamp: tx.blockTime ? new Date(tx.blockTime * 1000) : null,
+			confirmations: tx.confirmations || 0,
+			isConfirmed: (tx.confirmations || 0) >= 1,
+			status: this._getTransactionStatus(tx),
+		};
+	}
+
+	private async _processERC20Transaction(tx: any, address: string, direction: string): Promise<TransactionHistoryItem> {
+		// Look for ERC20 token transfers in the transaction
+		const tokenTransfers = tx.tokenTransfers || [];
+		const relevantTransfer = tokenTransfers.find((transfer: any) => transfer.token?.toLowerCase() === this.tokenAddress?.toLowerCase() && (transfer.from?.toLowerCase() === address.toLowerCase() || transfer.to?.toLowerCase() === address.toLowerCase()));
+
+		if (!relevantTransfer) {
+			throw new Error(`No relevant ERC20 transfer found for token ${this.tokenAddress}`);
+		}
+
+		// Use token-specific decimals if available
+		const tokenDecimals = relevantTransfer.decimals || this.coinDecimals;
+		const customUnitConverter = this.getCustomUnitConverter(tokenDecimals);
+
+		const amount = customUnitConverter.toMainDenominationString(relevantTransfer.value || "0");
+
+		// Fee is still paid in ETH
+		const fee = this.toMainDenominationNative(new BigNumber(tx.ethereumSpecific?.gasUsed || "0").multipliedBy(tx.ethereumSpecific?.gasPrice || "0"));
+
+		return {
+			id: tx.txid,
+			amount,
+			fee,
+			fromAddress: relevantTransfer.from ? this.standardizeAddress(relevantTransfer.from) : null,
+			toAddress: relevantTransfer.to ? this.standardizeAddress(relevantTransfer.to) : null,
+			timestamp: tx.blockTime ? new Date(tx.blockTime * 1000) : null,
+			confirmations: tx.confirmations || 0,
+			isConfirmed: (tx.confirmations || 0) >= 1,
+			status: this._getTransactionStatus(tx),
+		};
+	}
+
+	private _getTransactionStatus(tx: any): "pending" | "confirmed" | "failed" {
+		if ((tx.confirmations || 0) === 0) {
+			return "pending";
+		}
+
+		// Check if transaction failed (status 0 in ethereumSpecific)
+		if (tx.ethereumSpecific?.status === "0" || tx.ethereumSpecific?.status === 0) {
+			return "failed";
+		}
+
+		return "confirmed";
 	}
 
 	isSupportedAddressType(addressType: string): boolean {

@@ -1,4 +1,22 @@
-import { PaymentsUtils, Payport, createUnitConverters, AutoFeeLevels, FeeRate, UtxoInfo, BalanceResult, TransactionStatus, TransactionOutput, BlockInfo, GetFeeRecommendationOptions, GetTransactionInfoOptions, BigNumber, NetworkType } from "../../coinlib-common/index.js";
+import {
+	PaymentsUtils,
+	Payport,
+	createUnitConverters,
+	AutoFeeLevels,
+	FeeRate,
+	UtxoInfo,
+	BalanceResult,
+	TransactionStatus,
+	TransactionOutput,
+	BlockInfo,
+	GetFeeRecommendationOptions,
+	GetTransactionInfoOptions,
+	GetTransactionHistoryOptions,
+	TransactionHistoryResult,
+	TransactionHistoryItem,
+	BigNumber,
+	NetworkType,
+} from "../../coinlib-common/index.js";
 import { isNil, assertType, Numeric, isUndefined } from "../../ts-common/index.js";
 import { GetBlockOptions } from "blockbook-client";
 
@@ -326,6 +344,128 @@ export abstract class BitcoinishPaymentsUtils extends BlockbookConnected impleme
 			externalOutputs,
 			weight,
 		};
+	}
+
+	async getTransactionHistory(address: string, options: GetTransactionHistoryOptions = {}): Promise<TransactionHistoryResult> {
+		if (!this.isValidAddress(address)) {
+			throw new Error(`Invalid ${this.coinSymbol} address: ${address}`);
+		}
+
+		const { page = 1, limit = 20, startDate, endDate, direction = "all" } = options;
+
+		try {
+			// Get address transactions from blockbook
+			const addressInfo = await this._retryDced(() =>
+				this.getApi().getAddressDetails(address, {
+					page,
+					pageSize: limit,
+					details: "txs",
+				})
+			);
+
+			let transactions: any[] = Array.isArray(addressInfo.transactions) ? addressInfo.transactions : typeof addressInfo.transactions === "number" ? [] : [];
+
+			// Filter by date if provided
+			if (startDate || endDate) {
+				const startTime = startDate ? new Date(startDate).getTime() / 1000 : 0;
+				const endTime = endDate ? new Date(endDate).getTime() / 1000 : Number.MAX_SAFE_INTEGER;
+
+				transactions = transactions.filter((tx) => {
+					const txTime = tx.blockTime || 0;
+					return txTime >= startTime && txTime <= endTime;
+				});
+			}
+
+			// Filter by direction if specified
+			if (direction !== "all") {
+				transactions = transactions.filter((tx) => {
+					const isSent: boolean = tx.vin.some((vin: { addresses?: string[] }) => vin.addresses?.includes(address));
+					const isReceived: boolean = tx.vout.some((vout: { addresses?: string[] }) => vout.addresses?.includes(address));
+
+					if (direction === "sent") return isSent && !isReceived;
+					if (direction === "received") return isReceived && !isSent;
+					return true; // direction === "all"
+				});
+			}
+
+			// Convert to standard format
+			const transactionItems: TransactionHistoryItem[] = transactions.map((tx) => {
+				const isSent: boolean = tx.vin.some((vin: { addresses?: string[] }) => vin.addresses?.includes(address));
+				const isReceived: boolean = tx.vout.some((vout: { addresses?: string[] }) => vout.addresses?.includes(address));
+
+				// Calculate amount for this address
+				let amount = "0";
+				let fromAddress: string | null = null;
+				let toAddress: string | null = null;
+
+				if (isSent) {
+					// Calculate sent amount (inputs from this address minus change back to this address)
+					interface Vin {
+						addresses?: string[];
+						value?: string;
+					}
+
+					interface Vout {
+						addresses?: string[];
+						value?: string;
+					}
+
+					const inputAmount: BigNumber = (tx.vin as Vin[]).filter((vin) => vin.addresses?.includes(address)).reduce((sum, vin) => sum.plus(vin.value || "0"), new BigNumber(0));
+
+					interface Vout {
+						addresses?: string[];
+						value?: string;
+					}
+					const changeAmount: BigNumber = (tx.vout as Vout[]).filter((vout) => vout.addresses?.includes(address)).reduce((sum, vout) => sum.plus(vout.value || "0"), new BigNumber(0));
+
+					amount = this.toMainDenominationString(inputAmount.minus(changeAmount));
+					fromAddress = address;
+					// Get first external output address as toAddress
+					interface Vout {
+						addresses?: string[];
+						value?: string;
+					}
+					const externalOutput: Vout | undefined = (tx.vout as Vout[]).find((vout) => !vout.addresses?.includes(address));
+					toAddress = externalOutput?.addresses?.[0] || null;
+				} else if (isReceived) {
+					// Calculate received amount
+					interface Vout {
+						addresses?: string[];
+						value?: string;
+					}
+					const receivedAmount: BigNumber = (tx.vout as Vout[]).filter((vout) => vout.addresses?.includes(address)).reduce((sum, vout) => sum.plus(vout.value || "0"), new BigNumber(0));
+
+					amount = this.toMainDenominationString(receivedAmount);
+					toAddress = address;
+					// Get first input address as fromAddress
+					fromAddress = tx.vin[0]?.addresses?.[0] || null;
+				}
+
+				return {
+					id: tx.txid,
+					amount,
+					fee: this.toMainDenominationString(tx.fees || "0"),
+					fromAddress,
+					toAddress,
+					timestamp: tx.blockTime ? new Date(tx.blockTime * 1000) : null,
+					confirmations: tx.confirmations || 0,
+					isConfirmed: (tx.confirmations || 0) > 0,
+					status: (tx.confirmations || 0) > 0 ? ("confirmed" as const) : ("pending" as const),
+				};
+			});
+
+			const totalPages = Math.ceil((addressInfo.txs || 0) / limit);
+
+			return {
+				transactions: transactionItems,
+				page,
+				limit,
+				total: addressInfo.txs || 0,
+				totalPages,
+			};
+		} catch (error) {
+			throw new Error(`Failed to get transaction history for ${this.coinSymbol} address ${address}: ${error instanceof Error ? error.message : "Unknown error"}`);
+		}
 	}
 
 	abstract isSupportedAddressType(addressType: string): boolean;

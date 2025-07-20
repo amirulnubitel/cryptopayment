@@ -79,6 +79,7 @@
 		"wallet:generate": "npx tsx test/wallet-generator.ts",
 		"balance:check": "npx tsx test/balance-checker.ts",
 		"tx:check": "npx tsx test/transaction-checker.ts",
+		"tx:history": "npx tsx test/transaction-history-tester.ts",
 		"ripple:test": "npx tsx test/ripple-connection-tester.ts"
 	},
 	"engines": {

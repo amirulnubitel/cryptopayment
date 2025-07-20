@@ -1,5 +1,5 @@
 import { Numeric } from "../ts-common/index.js";
-import { Payport, MaybePromise, AutoFeeLevels, FeeRate, NetworkType, UtxoInfo, BalanceResult, BaseTransactionInfo, BlockInfo, GetFeeRecommendationOptions, GetTransactionInfoOptions } from "./types.js";
+import { Payport, MaybePromise, AutoFeeLevels, FeeRate, NetworkType, UtxoInfo, BalanceResult, BaseTransactionInfo, BlockInfo, GetFeeRecommendationOptions, GetTransactionInfoOptions, GetTransactionHistoryOptions, TransactionHistoryResult } from "./types.js";
 
 export interface PaymentsUtils {
 	readonly networkType: NetworkType;
@@ -96,6 +96,16 @@ export interface PaymentsUtils {
 	 * @throws Error if transaction is not found
 	 */
 	getTransactionInfo<O extends GetTransactionInfoOptions>(txId: string, options: O): Promise<BaseTransactionInfo>;
+
+	/**
+	 * Get transaction history for an address.
+	 *
+	 * @param address - The address to get transaction history for
+	 * @param options - Additional options such as pagination and filtering
+	 * @returns Transaction history with pagination info
+	 * @throws Error if address is invalid or API error occurs
+	 */
+	getTransactionHistory(address: string, options?: GetTransactionHistoryOptions): Promise<TransactionHistoryResult>;
 
 	getBlock(id?: string | number): Promise<BlockInfo>;
 

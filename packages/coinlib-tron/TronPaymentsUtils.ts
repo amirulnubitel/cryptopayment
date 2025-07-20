@@ -1,4 +1,4 @@
-import { PaymentsUtils, NetworkType, Payport, AutoFeeLevels, FeeRate, FeeRateType, BalanceResult, TransactionStatus, BlockInfo, BigNumber } from "../coinlib-common/index.js";
+import { PaymentsUtils, NetworkType, Payport, AutoFeeLevels, FeeRate, FeeRateType, BalanceResult, TransactionStatus, BlockInfo, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber } from "../coinlib-common/index.js";
 import { Logger, DelegateLogger, isNil, assertType, Numeric, isUndefined } from "../ts-common/index.js";
 import { TronWeb, Transaction as TronTransaction } from "tronweb";
 
@@ -257,5 +257,313 @@ export class TronPaymentsUtils implements PaymentsUtils {
 	deriveUniPubKeyForPath(seed: Buffer, derivationPath: string): string {
 		const uniPubKey: string = deriveUniPubKeyForPath(seed, derivationPath);
 		return uniPubKey;
+	}
+
+	async getTransactionHistory(address: string, options: GetTransactionHistoryOptions = {}): Promise<TransactionHistoryResult> {
+		if (!this.isValidAddress(address)) {
+			throw new Error(`Invalid ${this.coinSymbol} address: ${address}`);
+		}
+
+		const { page = 1, limit = 20, startDate, endDate, direction = "all" } = options;
+
+		// Validate pagination parameters
+		if (page < 1) {
+			throw new Error("Page number must be greater than 0");
+		}
+		if (limit < 1 || limit > 200) {
+			throw new Error("Limit must be between 1 and 200");
+		}
+
+		try {
+			// TronGrid API endpoints for transaction history
+			const baseUrl = this.fullNode.replace(/\/$/, ""); // Remove trailing slash
+			const allTransactions: TransactionHistoryItem[] = [];
+
+			// Convert dates to timestamps if provided
+			let minTimestamp: number | undefined;
+			let maxTimestamp: number | undefined;
+
+			if (startDate) {
+				const startTime = new Date(startDate);
+				if (isNaN(startTime.getTime())) {
+					throw new Error("Invalid startDate format");
+				}
+				minTimestamp = startTime.getTime();
+			}
+
+			if (endDate) {
+				const endTime = new Date(endDate);
+				if (isNaN(endTime.getTime())) {
+					throw new Error("Invalid endDate format");
+				}
+				maxTimestamp = endTime.getTime();
+			}
+
+			// Fetch TRX transfers
+			await this._fetchTrxTransfers(baseUrl, address, allTransactions, direction, minTimestamp, maxTimestamp);
+
+			// Fetch TRC-20 token transfers
+			await this._fetchTrc20Transfers(baseUrl, address, allTransactions, direction, minTimestamp, maxTimestamp);
+
+			// Sort transactions by timestamp (most recent first)
+			allTransactions.sort((a, b) => {
+				if (!a.timestamp && !b.timestamp) return 0;
+				if (!a.timestamp) return 1;
+				if (!b.timestamp) return -1;
+				return b.timestamp.getTime() - a.timestamp.getTime();
+			});
+
+			// Apply pagination
+			const total = allTransactions.length;
+			const totalPages = Math.ceil(total / limit);
+			const startIndex = (page - 1) * limit;
+			const endIndex = startIndex + limit;
+			const paginatedTransactions = allTransactions.slice(startIndex, endIndex);
+
+			this.logger.debug(`Returning ${paginatedTransactions.length} transactions for page ${page}/${totalPages} for address ${address}`);
+
+			return {
+				transactions: paginatedTransactions,
+				page,
+				limit,
+				total,
+				totalPages,
+			};
+		} catch (error) {
+			this.logger.error(`Failed to get transaction history for ${this.coinSymbol} address ${address}:`, error);
+
+			// Re-throw known errors
+			if (error instanceof Error && error.message.includes("Invalid")) {
+				throw error;
+			}
+
+			throw new Error(`Failed to get transaction history for ${this.coinSymbol} address ${address}: ${error instanceof Error ? error.message : "Unknown error"}`);
+		}
+	}
+
+	/**
+	 * Fetch TRX transfers using TronGrid API
+	 */
+	private async _fetchTrxTransfers(baseUrl: string, address: string, allTransactions: TransactionHistoryItem[], direction: string, minTimestamp?: number, maxTimestamp?: number): Promise<void> {
+		try {
+			// Build query parameters
+			const params = new URLSearchParams({
+				limit: "200", // Maximum allowed by TronGrid
+				order_by: "block_timestamp,desc",
+			});
+
+			if (minTimestamp) {
+				params.append("min_timestamp", minTimestamp.toString());
+			}
+			if (maxTimestamp) {
+				params.append("max_timestamp", maxTimestamp.toString());
+			}
+
+			// Fetch sent transactions
+			if (direction === "all" || direction === "sent") {
+				const sentUrl = `${baseUrl}/v1/accounts/${address}/transactions?${params}`;
+				const sentResponse = await this._makeHttpRequest(sentUrl);
+
+				if (sentResponse.data && Array.isArray(sentResponse.data)) {
+					for (const tx of sentResponse.data) {
+						const transaction = await this._processTrxTransaction(tx, address, "sent");
+						if (transaction) {
+							allTransactions.push(transaction);
+						}
+					}
+				}
+			}
+
+			// Fetch received transactions using transfers endpoint
+			if (direction === "all" || direction === "received") {
+				const receivedUrl = `${baseUrl}/v1/accounts/${address}/transactions/trc20?${params}`;
+				const receivedResponse = await this._makeHttpRequest(receivedUrl);
+
+				if (receivedResponse.data && Array.isArray(receivedResponse.data)) {
+					for (const tx of receivedResponse.data) {
+						const transaction = await this._processTrxTransaction(tx, address, "received");
+						if (transaction) {
+							allTransactions.push(transaction);
+						}
+					}
+				}
+			}
+		} catch (error) {
+			this.logger.warn(`Failed to fetch TRX transfers for address ${address}:`, error);
+		}
+	}
+
+	/**
+	 * Fetch TRC-20 token transfers using TronGrid API
+	 */
+	private async _fetchTrc20Transfers(baseUrl: string, address: string, allTransactions: TransactionHistoryItem[], direction: string, minTimestamp?: number, maxTimestamp?: number): Promise<void> {
+		try {
+			// Build query parameters
+			const params = new URLSearchParams({
+				limit: "200",
+				order_by: "block_timestamp,desc",
+			});
+
+			if (minTimestamp) {
+				params.append("min_timestamp", minTimestamp.toString());
+			}
+			if (maxTimestamp) {
+				params.append("max_timestamp", maxTimestamp.toString());
+			}
+
+			const trc20Url = `${baseUrl}/v1/accounts/${address}/transactions/trc20?${params}`;
+			const response = await this._makeHttpRequest(trc20Url);
+
+			if (response.data && Array.isArray(response.data)) {
+				for (const tx of response.data) {
+					// Filter by direction
+					const isSent = tx.from === address;
+					const isReceived = tx.to === address;
+
+					if (direction === "sent" && !isSent) continue;
+					if (direction === "received" && !isReceived) continue;
+
+					const transaction = await this._processTrc20Transaction(tx, address);
+					if (transaction) {
+						allTransactions.push(transaction);
+					}
+				}
+			}
+		} catch (error) {
+			this.logger.warn(`Failed to fetch TRC-20 transfers for address ${address}:`, error);
+		}
+	}
+
+	/**
+	 * Process TRX transaction data
+	 */
+	private async _processTrxTransaction(tx: any, address: string, direction: string): Promise<TransactionHistoryItem | null> {
+		try {
+			// Extract transaction details
+			const txId = tx.txID;
+			const timestamp = tx.block_timestamp ? new Date(tx.block_timestamp) : null;
+
+			// Get contract info
+			const contract = tx.raw_data?.contract?.[0];
+			if (!contract || contract.type !== "TransferContract") {
+				return null; // Skip non-transfer transactions
+			}
+
+			const contractParam = contract.parameter?.value;
+			if (!contractParam) {
+				return null;
+			}
+
+			const fromAddress = this.tronweb.address.fromHex(contractParam.owner_address);
+			const toAddress = this.tronweb.address.fromHex(contractParam.to_address);
+			const amountSun = contractParam.amount || 0;
+			const amount = this.toMainDenomination(amountSun);
+
+			// Determine if this is sent or received from perspective of queried address
+			const isSent = fromAddress === address;
+			const isReceived = toAddress === address;
+
+			// Skip if transaction doesn't involve the address
+			if (!isSent && !isReceived) {
+				return null;
+			}
+
+			// Get current block for confirmation calculation
+			const currentBlock = await this.getCurrentBlockNumber();
+			const blockNumber = tx.blockNumber || 0;
+			const confirmations = currentBlock && blockNumber ? Math.max(0, currentBlock - blockNumber) : 0;
+
+			// Determine status
+			const contractRet = tx.ret?.[0]?.contractRet;
+			let status: "pending" | "confirmed" | "failed" = "pending";
+
+			if (blockNumber > 0) {
+				status = contractRet === "SUCCESS" ? "confirmed" : "failed";
+			}
+
+			return {
+				id: txId,
+				amount,
+				fee: tx.fee ? this.toMainDenomination(tx.fee) : "0",
+				fromAddress,
+				toAddress,
+				timestamp,
+				confirmations,
+				isConfirmed: blockNumber > 0 && contractRet === "SUCCESS",
+				status,
+			};
+		} catch (error) {
+			this.logger.warn(`Failed to process TRX transaction:`, error);
+			return null;
+		}
+	}
+
+	/**
+	 * Process TRC-20 token transaction data
+	 */
+	private async _processTrc20Transaction(tx: any, address: string): Promise<TransactionHistoryItem | null> {
+		try {
+			const txId = tx.transaction_id;
+			const timestamp = tx.block_timestamp ? new Date(tx.block_timestamp) : null;
+			const fromAddress = tx.from;
+			const toAddress = tx.to;
+			const tokenAddress = tx.token_info?.address;
+			const tokenSymbol = tx.token_info?.symbol || "Unknown";
+			const tokenDecimals = tx.token_info?.decimals || 0;
+
+			// Convert token amount to proper decimal representation
+			const rawAmount = tx.value || "0";
+			const amount = new BigNumber(rawAmount).dividedBy(new BigNumber(10).pow(tokenDecimals)).toString();
+
+			// Get confirmation details
+			const currentBlock = await this.getCurrentBlockNumber();
+			const blockNumber = tx.block_number || 0;
+			const confirmations = currentBlock && blockNumber ? Math.max(0, currentBlock - blockNumber) : 0;
+
+			// Determine status based on block confirmation
+			const status: "pending" | "confirmed" | "failed" = blockNumber > 0 ? "confirmed" : "pending";
+
+			return {
+				id: txId,
+				amount,
+				fee: "0", // TRC-20 transfers don't have direct fees visible
+				fromAddress,
+				toAddress,
+				timestamp,
+				confirmations,
+				isConfirmed: blockNumber > 0,
+				status,
+			};
+		} catch (error) {
+			this.logger.warn(`Failed to process TRC-20 transaction:`, error);
+			return null;
+		}
+	}
+
+	/**
+	 * Make HTTP request to TronGrid API
+	 */
+	private async _makeHttpRequest(url: string): Promise<any> {
+		try {
+			// Use fetch API or implement HTTP client
+			const response = await fetch(url, {
+				method: "GET",
+				headers: {
+					Accept: "application/json",
+					"Content-Type": "application/json",
+				},
+			});
+
+			if (!response.ok) {
+				throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+			}
+
+			return await response.json();
+		} catch (error) {
+			if (error instanceof Error) {
+				throw new Error(`TronGrid API request failed: ${error.message}`);
+			}
+			throw new Error("TronGrid API request failed: Unknown error");
+		}
 	}
 }

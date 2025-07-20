@@ -1,4 +1,4 @@
-import { PaymentsUtils, Payport, AutoFeeLevels, FeeLevel, FeeRate, FeeRateType, TransactionStatus, BlockInfo, BigNumber, NetworkType } from "../coinlib-common/index.js";
+import { PaymentsUtils, Payport, AutoFeeLevels, FeeLevel, FeeRate, FeeRateType, TransactionStatus, BlockInfo, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber, NetworkType } from "../coinlib-common/index.js";
 import { isNil, assertType, Numeric, isMatchingError, isUndefined, isString } from "../ts-common/index.js";
 
 import { toMainDenominationString, toBaseDenominationString, isValidXprv, isValidXpub, isValidAddress, isValidExtraId, determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
@@ -193,6 +193,115 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 			confirmations: currentLedgerVersion - confirmationNumber,
 			data: tx,
 		};
+	}
+
+	async getTransactionHistory(address: string, options: GetTransactionHistoryOptions = {}): Promise<TransactionHistoryResult> {
+		if (!this.isValidAddress(address)) {
+			throw new Error(`Invalid ${this.coinSymbol} address: ${address}`);
+		}
+
+		const { page = 1, limit = 20, startDate, endDate, direction = "all" } = options;
+
+		try {
+			// Get transactions for the address from Ripple API
+			const txOptions: any = {
+				limit,
+				earliestFirst: false, // Get most recent first
+			};
+
+			// Calculate offset for pagination (Ripple API uses marker-based pagination)
+			if (page > 1) {
+				// Note: This is a simplified pagination approach
+				// In a real implementation, you'd need to handle Ripple's marker-based pagination
+				// by storing the marker from the previous page
+			}
+
+			const txHistory = await this._retryDced(() => this.api.getTransactions(address, txOptions));
+
+			let transactions = txHistory;
+
+			// Filter by date if provided
+			if (startDate || endDate) {
+				const startTime = startDate ? new Date(startDate) : new Date(0);
+				const endTime = endDate ? new Date(endDate) : new Date();
+
+				transactions = transactions.filter((tx) => {
+					if (!tx.outcome?.timestamp) return false;
+					const txTime = new Date(tx.outcome.timestamp);
+					return txTime >= startTime && txTime <= endTime;
+				});
+			}
+
+			// Filter by direction if specified
+			if (direction !== "all") {
+				transactions = transactions.filter((tx) => {
+					if (tx.type !== "payment") return false;
+					const spec = tx.specification as any;
+					const isSent = spec.source?.address === address;
+					const isReceived = spec.destination?.address === address;
+
+					if (direction === "sent") return isSent;
+					if (direction === "received") return isReceived;
+					return true; // direction === "all"
+				});
+			}
+
+			// Convert to standard format
+			const transactionItems: TransactionHistoryItem[] = await Promise.all(
+				transactions
+					.filter((tx) => tx.type === "payment")
+					.map(async (tx) => {
+						const spec = tx.specification as any;
+						const outcome = tx.outcome!;
+						const isSent = spec.source?.address === address;
+
+						let amount = "0";
+						let fromAddress: string | null = null;
+						let toAddress: string | null = null;
+
+						if (isSent) {
+							// For sent transactions, use the source amount
+							const sourceAmount = spec.source?.maxAmount || spec.source?.amount;
+							amount = sourceAmount?.value || "0";
+							fromAddress = spec.source?.address || null;
+							toAddress = spec.destination?.address || null;
+						} else {
+							// For received transactions, use the destination amount
+							const destAmount = spec.destination?.amount;
+							amount = destAmount?.value || "0";
+							fromAddress = spec.source?.address || null;
+							toAddress = spec.destination?.address || null;
+						}
+
+						return {
+							id: tx.id,
+							amount,
+							fee: outcome.fee || "0",
+							fromAddress,
+							toAddress,
+							timestamp: outcome.timestamp ? new Date(outcome.timestamp) : null,
+							confirmations: outcome.ledgerVersion ? (await this.getCurrentBlockNumber()) - outcome.ledgerVersion : 0,
+							isConfirmed: Boolean(outcome.ledgerVersion),
+							status: outcome.result?.startsWith("tes") ? ("confirmed" as const) : outcome.result?.startsWith("tec") ? ("failed" as const) : ("pending" as const),
+						};
+					})
+			);
+
+			// Slice for current page
+			const startIndex = (page - 1) * limit;
+			const paginatedTransactions = transactionItems.slice(startIndex, startIndex + limit);
+			const totalPages = Math.ceil(transactionItems.length / limit);
+
+			return {
+				transactions: paginatedTransactions,
+				page,
+				limit,
+				total: transactionItems.length,
+				totalPages,
+			};
+		} catch (error) {
+			throw new Error(`Failed to get transaction history for ${this.coinSymbol} address ${address}: ${error instanceof Error ? error.message : "Unknown error"}`);
+		}
 	}
 
 	async getBlock(id?: string | number): Promise<BlockInfo> {

@@ -456,4 +456,44 @@ export const GetFeeRecommendationOptions = t.partial(
 );
 export type GetFeeRecommendationOptions = t.TypeOf<typeof GetFeeRecommendationOptions>;
 
+export const GetTransactionHistoryOptions = t.partial(
+	{
+		page: t.number, // Page number for pagination (1-based)
+		limit: t.number, // Number of transactions per page
+		startDate: t.string, // ISO date string for filtering
+		endDate: t.string, // ISO date string for filtering
+		direction: t.union([t.literal("sent"), t.literal("received"), t.literal("all")]), // Transaction direction filter
+	},
+	"GetTransactionHistoryOptions"
+);
+export type GetTransactionHistoryOptions = t.TypeOf<typeof GetTransactionHistoryOptions>;
+
+export const TransactionHistoryItem = t.type(
+	{
+		id: t.string, // Transaction ID
+		amount: t.string, // Transaction amount in main denomination
+		fee: t.string, // Transaction fee in main denomination
+		fromAddress: nullable(t.string), // Sender address
+		toAddress: nullable(t.string), // Receiver address
+		timestamp: nullable(DateT), // Transaction timestamp
+		confirmations: t.number, // Number of confirmations
+		isConfirmed: t.boolean, // Whether transaction is confirmed
+		status: t.union([t.literal("pending"), t.literal("confirmed"), t.literal("failed")]), // Transaction status
+	},
+	"TransactionHistoryItem"
+);
+export type TransactionHistoryItem = t.TypeOf<typeof TransactionHistoryItem>;
+
+export const TransactionHistoryResult = t.type(
+	{
+		transactions: t.array(TransactionHistoryItem),
+		page: t.number,
+		limit: t.number,
+		total: t.number,
+		totalPages: t.number,
+	},
+	"TransactionHistoryResult"
+);
+export type TransactionHistoryResult = t.TypeOf<typeof TransactionHistoryResult>;
+
 export type FunctionPropertyNames<T> = { [K in keyof T]: T[K] extends Function ? K : never }[keyof T];

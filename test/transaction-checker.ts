@@ -33,34 +33,6 @@ interface TransactionCheckConfig {
 	};
 }
 
-// Default configuration with sample transaction IDs
-const DEFAULT_CONFIG: TransactionCheckConfig = {
-	network: "testnet",
-	transactions: [
-		{
-			coin: "BTC",
-			txid: "8ac60eb9575db5b2d987e29f301b5b819ea83a5c6579d282d189cc04b8e151ef", // Example testnet BTC tx
-			description: "Sample Bitcoin testnet transaction",
-		},
-		{
-			coin: "ETH",
-			txid: "0x742d35cc6442b4e1fb5e5e52e2b8eec51b4912a8ad8be1a6e8bb8f0e3c4e09ab", // Example testnet ETH tx
-			description: "Sample Ethereum testnet transaction",
-		},
-		{
-			coin: "XRP",
-			txid: "3389E9F74E09ACEF0ADD54F91FCA4C2C8EB9C4CB0A00E8EE6C59B8D6CB7E8E5A", // Example XRP tx
-			description: "Sample Ripple transaction",
-		},
-	],
-	outputOptions: {
-		showDetails: true,
-		showRawData: false,
-		exportToJSON: true,
-		jsonFileName: "transaction-check-results.json",
-	},
-};
-
 // Load configuration from transaction-config.json
 const configPath = path.join(__dirname, "transaction-config.json");
 let config: TransactionCheckConfig;
@@ -68,19 +40,54 @@ let config: TransactionCheckConfig;
 try {
 	if (fs.existsSync(configPath)) {
 		const userConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
-		config = { ...DEFAULT_CONFIG, ...userConfig };
+		config = userConfig;
 		console.log(`📁 Loaded configuration from: transaction-config.json`);
 	} else {
-		// Create default config file
-		fs.writeFileSync(configPath, JSON.stringify(DEFAULT_CONFIG, null, 2));
-		config = DEFAULT_CONFIG;
+		// Create default config file with basic structure
+		config = {
+			network: "testnet",
+			transactions: [
+				{
+					coin: "BTC",
+					txid: "8ac60eb9575db5b2d987e29f301b5b819ea83a5c6579d282d189cc04b8e151ef", // Example testnet BTC tx
+					description: "Sample Bitcoin testnet transaction",
+				},
+				{
+					coin: "ETH",
+					txid: "0x742d35cc6442b4e1fb5e5e52e2b8eec51b4912a8ad8be1a6e8bb8f0e3c4e09ab", // Example testnet ETH tx
+					description: "Sample Ethereum testnet transaction",
+				},
+				{
+					coin: "XRP",
+					txid: "3389E9F74E09ACEF0ADD54F91FCA4C2C8EB9C4CB0A00E8EE6C59B8D6CB7E8E5A", // Example XRP tx
+					description: "Sample Ripple transaction",
+				},
+			],
+			outputOptions: {
+				showDetails: true,
+				showRawData: false,
+				exportToJSON: true,
+				jsonFileName: "transaction-check-results.json",
+			},
+		};
+
+		fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
 		console.log(`📁 Created default configuration file: transaction-config.json`);
 		console.log(`✏️  Edit transaction-config.json to add your transaction IDs`);
 	}
 } catch (error) {
-	console.error("❌ Error loading configuration:", error.message);
-	console.error("Using default configuration...");
-	config = DEFAULT_CONFIG;
+	console.error("❌ Error loading configuration:", (error as Error).message);
+	console.error("Using minimal default configuration...");
+	config = {
+		network: "testnet",
+		transactions: [],
+		outputOptions: {
+			showDetails: true,
+			showRawData: false,
+			exportToJSON: true,
+			jsonFileName: "transaction-check-results.json",
+		},
+	};
 }
 
 interface TransactionResult {

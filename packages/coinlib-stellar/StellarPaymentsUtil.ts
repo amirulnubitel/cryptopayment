@@ -1,4 +1,4 @@
-import { AutoFeeLevels, BalanceResult, FeeLevel, FeeRate, FeeRateType, PaymentsUtils, Payport, TransactionStatus, BigNumber, NetworkType } from "../coinlib-common/index.js";
+import { AutoFeeLevels, BalanceResult, FeeLevel, FeeRate, FeeRateType, PaymentsUtils, Payport, TransactionStatus, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber, NetworkType } from "../coinlib-common/index.js";
 import { isNil, assertType, Numeric, isMatchingError } from "../ts-common/index.js";
 import * as Stellar from "@stellar/stellar-sdk";
 
@@ -201,6 +201,89 @@ export class StellarPaymentsUtils extends StellarConnected implements PaymentsUt
 			confirmations,
 			data: tx,
 		};
+	}
+
+	async getTransactionHistory(address: string, options: GetTransactionHistoryOptions = {}): Promise<TransactionHistoryResult> {
+		if (!this.isValidAddress(address)) {
+			throw new Error(`Invalid ${this.coinSymbol} address: ${address}`);
+		}
+
+		const { page = 1, limit = 20, startDate, endDate, direction = "all" } = options;
+
+		try {
+			// Get transactions for the address from Stellar API
+			const api = this.getApi();
+			let txBuilder = api.transactions().forAccount(address).order("desc");
+
+			// Apply limit
+			txBuilder = txBuilder.limit(limit * page); // Get enough records for pagination
+
+			const txResult = await this._retryDced(() => txBuilder.call());
+			let transactions = txResult.records;
+
+			// Filter by date if provided
+			if (startDate || endDate) {
+				const startTime = startDate ? new Date(startDate) : new Date(0);
+				const endTime = endDate ? new Date(endDate) : new Date();
+
+				transactions = transactions.filter((tx) => {
+					const txTime = new Date(tx.created_at);
+					return txTime >= startTime && txTime <= endTime;
+				});
+			}
+
+			// Convert to standard format and filter by direction
+			const transactionItems: TransactionHistoryItem[] = [];
+
+			for (const tx of transactions) {
+				try {
+					// Normalize the transaction to extract payment operations
+					const { amount, fee, fromAddress, toAddress } = await this._normalizeTxOperation(tx);
+
+					// Filter by direction if specified
+					if (direction !== "all") {
+						const isSent = fromAddress === address;
+						const isReceived = toAddress === address;
+
+						if (direction === "sent" && !isSent) continue;
+						if (direction === "received" && !isReceived) continue;
+					}
+
+					const currentLedger = await this.getLatestBlock();
+					const confirmations = currentLedger.sequence - tx.ledger_attr;
+
+					transactionItems.push({
+						id: tx.id,
+						amount: amount.toString(),
+						fee: fee.toString(),
+						fromAddress,
+						toAddress,
+						timestamp: new Date(tx.created_at),
+						confirmations,
+						isConfirmed: Boolean(tx.ledger_attr),
+						status: (tx as any).successful ? ("confirmed" as const) : ("failed" as const),
+					});
+				} catch (error) {
+					// Skip transactions that can't be normalized (e.g., non-payment operations)
+					this.logger.debug(`Skipping transaction ${tx.id}: ${error}`);
+				}
+			}
+
+			// Apply pagination to the filtered results
+			const startIndex = (page - 1) * limit;
+			const paginatedTransactions = transactionItems.slice(startIndex, startIndex + limit);
+			const totalPages = Math.ceil(transactionItems.length / limit);
+
+			return {
+				transactions: paginatedTransactions,
+				page,
+				limit,
+				total: transactionItems.length,
+				totalPages,
+			};
+		} catch (error) {
+			throw new Error(`Failed to get transaction history for ${this.coinSymbol} address ${address}: ${error instanceof Error ? error.message : "Unknown error"}`);
+		}
 	}
 
 	isSupportedAddressType(addressType: string): boolean {
