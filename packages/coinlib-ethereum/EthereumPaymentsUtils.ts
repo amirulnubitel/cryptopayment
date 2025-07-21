@@ -78,8 +78,7 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 		this.coinSymbol = config.symbol ?? this.nativeCoinSymbol;
 		this.coinDecimals = config.decimals ?? this.nativeCoinDecimals;
 
-		const networkNameEnv = this.networkConstants.networkName.toUpperCase().replace(/[- ]/, "_");
-		const fullNode = config.fullNode ?? process.env[`${networkNameEnv}_FULL_NODE`]; // ie ETHEREUM_MAINNET_FULL_NODE
+		const fullNode = config.fullNode ?? this.networkType === NetworkType.Testnet ? DEFAULT_TESTNET_SERVER[0] : "";
 		const blockbookNode = config.blockbookNode ?? this.networkType === NetworkType.Mainnet ? DEFAULT_MAINNET_SERVER : DEFAULT_TESTNET_SERVER;
 
 		this.networkData = new NetworkData({
@@ -273,6 +272,10 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 
 	async getAddressNextSequenceNumber(address: string) {
 		return this.networkData.getNextNonce(address);
+	}
+
+	async getAddressNextSequenceNumberFresh(address: string) {
+		return (this.networkData as any).getNextNonceFresh?.(address) ?? this.networkData.getNextNonce(address);
 	}
 
 	async getAddressUtxos() {

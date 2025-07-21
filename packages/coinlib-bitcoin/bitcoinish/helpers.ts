@@ -25,7 +25,7 @@ export function standardizeAddress(address: string, network: BitcoinjsNetwork): 
 	return address;
 }
 
-export function isValidPublicKey(publicKey: string | Buffer, network: BitcoinjsNetwork): boolean {
+export function isValidPublicKey(publicKey: string | Buffer | Uint8Array, network: BitcoinjsNetwork): boolean {
 	try {
 		ecpair.fromPublicKey(publicKeyToBuffer(publicKey), { network });
 		return true;
@@ -47,12 +47,19 @@ export function isValidPrivateKey(privateKey: string, network: BitcoinjsNetwork)
 	}
 }
 
-export function publicKeyToBuffer(publicKey: string | Buffer): Buffer {
-	return isString(publicKey) ? Buffer.from(publicKey, "hex") : publicKey;
+export function publicKeyToBuffer(publicKey: string | Buffer | Uint8Array): Buffer {
+	if (isString(publicKey)) {
+		return Buffer.from(publicKey, "hex");
+	}
+	// Convert Uint8Array to Buffer if needed
+	if (publicKey instanceof Uint8Array && !(publicKey instanceof Buffer)) {
+		return Buffer.from(publicKey);
+	}
+	return publicKey as Buffer;
 }
 
-export function publicKeyToString(publicKey: string | Buffer): string {
-	return isString(publicKey) ? publicKey : publicKey.toString("hex");
+export function publicKeyToString(publicKey: string | Buffer | Uint8Array): string {
+	return isString(publicKey) ? publicKey : Buffer.from(publicKey).toString("hex");
 }
 
 export function getMultisigPaymentScript(network: BitcoinjsNetwork, addressType: MultisigAddressType, pubkeys: Buffer[], m: number): bitcoin.payments.Payment {
@@ -92,7 +99,7 @@ export function getSinglesigPaymentScript(network: BitcoinjsNetwork, addressType
 	}
 }
 
-export function publicKeyToAddress(publicKey: string | Buffer, network: BitcoinjsNetwork, addressType: SinglesigAddressType): string {
+export function publicKeyToAddress(publicKey: string | Buffer | Uint8Array, network: BitcoinjsNetwork, addressType: SinglesigAddressType): string {
 	const pubkey = publicKeyToBuffer(publicKey);
 	const script = getSinglesigPaymentScript(network, addressType, pubkey);
 	const { address } = script;
@@ -102,7 +109,7 @@ export function publicKeyToAddress(publicKey: string | Buffer, network: Bitcoinj
 	return address;
 }
 
-export function publicKeyToKeyPair(publicKey: string | Buffer, network: BitcoinjsNetwork): BitcoinjsKeyPair {
+export function publicKeyToKeyPair(publicKey: string | Buffer | Uint8Array, network: BitcoinjsNetwork): BitcoinjsKeyPair {
 	return ecpair.fromPublicKey(publicKeyToBuffer(publicKey), { network }) as unknown as BitcoinjsKeyPair;
 }
 
@@ -115,9 +122,11 @@ export function privateKeyToAddress(privateKey: string, network: BitcoinjsNetwor
 	return publicKeyToAddress(keyPair.publicKey, network, addressType);
 }
 
-function keypairValidator(publicKey: Buffer, hash: Buffer, signature: Buffer): boolean {
+function keypairValidator(publicKey: Buffer, hash: Buffer, signature: Buffer | Uint8Array): boolean {
 	const keypair = ecpair.fromPublicKey(publicKey);
-	return keypair.verify(hash, signature);
+	// Convert Uint8Array to Buffer if needed
+	const signatureBuffer = signature instanceof Uint8Array && !(signature instanceof Buffer) ? Buffer.from(signature) : (signature as Buffer);
+	return keypair.verify(hash, signatureBuffer);
 }
 
 export function validateAndFinalizeSignedTx(tx: BitcoinishSignedTransaction | BitcoinishUnsignedTransaction, psbt: bitcoin.Psbt): BitcoinishSignedTransaction {

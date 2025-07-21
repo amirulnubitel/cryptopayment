@@ -155,7 +155,7 @@ async function testFeeRateRecommendation() {
 	// We need a seed for initialization, but we won't use wallet functionality
 	const coinPayments = new CoinPayments({
 		network,
-		seed: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", // Standard test mnemonic
+		seed: "expand cotton side explain height property coil quality honey inhale demise now", // Standard test mnemonic
 	});
 
 	const results: Array<{

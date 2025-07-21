@@ -42,7 +42,7 @@ async function testRippleConnections() {
 	try {
 		const coinPayments = new CoinPayments({
 			network,
-			seed: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+			seed: "expand cotton side explain height property coil quality honey inhale demise now",
 		});
 
 		if (coinPayments.isNetworkSupported("XRP")) {
@@ -74,7 +74,7 @@ async function testRippleConnections() {
 		try {
 			const coinPayments = new CoinPayments({
 				network,
-				seed: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+				seed: "expand cotton side explain height property coil quality honey inhale demise now",
 				XRP: { server: serverUrl },
 			});
 

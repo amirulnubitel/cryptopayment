@@ -39,10 +39,13 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 		} else if (isNull(this.server)) {
 			this.web3 = new Web3();
 		} else if (this.server.startsWith("http")) {
-			provider = new Web3.providers.HttpProvider(this.server, config.providerOptions);
+			provider = new Web3.providers.HttpProvider(this.server, {
+				...config.providerOptions,
+				timeout: 120000,
+			});
 			this.web3 = new Web3(provider);
 		} else if (this.server.startsWith("ws")) {
-			provider = new Web3.providers.WebsocketProvider(this.server, config.providerOptions);
+			provider = new Web3.providers.WebsocketProvider(this.server, { ...config.providerOptions, ...config.providerOptions, timeout: 120000 });
 			this.web3 = new Web3(provider);
 		} else {
 			throw new Error(`Invalid ethereum payments fullNode, must start with http or ws: ${this.server}`);
@@ -267,6 +270,21 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 	async getNextNonce(address: string): Promise<number> {
 		const nonce = await this._retryDced(() => this.eth.getTransactionCount(address, "pending"));
 		return Number(nonce); // Convert bigint to number for compatibility
+	}
+
+	/**
+	 * Force refresh the nonce from the blockchain, bypassing any potential caching.
+	 * Useful when dealing with "nonce too low" errors to get the most up-to-date nonce.
+	 */
+	async getNextNonceFresh(address: string): Promise<number> {
+		// Use "latest" instead of "pending" to get the definitive blockchain state
+		// then add 1 for the next available nonce
+		const latestNonce = await this._retryDced(() => this.eth.getTransactionCount(address, "latest"));
+		const pendingNonce = await this._retryDced(() => this.eth.getTransactionCount(address, "pending"));
+
+		// Return the higher of the two to handle both confirmed and pending transactions
+		const highestNonce = Number(latestNonce) > Number(pendingNonce) ? Number(latestNonce) : Number(pendingNonce);
+		return highestNonce;
 	}
 
 	async getGasPrice(): Promise<string> {

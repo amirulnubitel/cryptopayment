@@ -132,7 +132,7 @@ async function testTransactionHistory() {
 	// Initialize CoinPayments
 	const coinPayments = new CoinPayments({
 		network,
-		seed: "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about", // Dummy seed for read-only operations
+		seed: "expand cotton side explain height property coil quality honey inhale demise now", // Dummy seed for read-only operations
 	});
 
 	const results: TransactionHistoryResult[] = [];

@@ -21,7 +21,7 @@ export function standardizeAddress(address: string, networkType: NetworkType): s
 	return bitcoinish.standardizeAddress(address, NETWORKS[networkType]);
 }
 
-export function isValidPublicKey(publicKey: string | Buffer, networkType: NetworkType): boolean {
+export function isValidPublicKey(publicKey: string | Buffer | Uint8Array, networkType: NetworkType): boolean {
 	return bitcoinish.isValidPublicKey(publicKey, NETWORKS[networkType]);
 }
 

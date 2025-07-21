@@ -58,7 +58,7 @@ export function standardizeAddress(address: string, networkType: NetworkType, fo
 	return null;
 }
 
-export function isValidPublicKey(publicKey: string | Buffer, networkType: NetworkType): boolean {
+export function isValidPublicKey(publicKey: string | Buffer | Uint8Array, networkType: NetworkType): boolean {
 	try {
 		ECPair.fromPublicKey(publicKeyToBuffer(publicKey), { network: NETWORKS[networkType] });
 		return true;

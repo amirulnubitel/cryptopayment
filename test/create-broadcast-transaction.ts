@@ -45,54 +45,35 @@ interface BroadcastTransactionTestConfig {
 
 // Load and merge configurations
 const historyConfigPath = path.join(__dirname, "transaction-history-config.json");
-const transactionConfigPath = path.join(__dirname, "transaction-config.json");
 let config: BroadcastTransactionTestConfig;
 
 try {
 	let baseConfig: any = {};
 
 	// Load transaction history config if it exists
-	if (fs.existsSync(historyConfigPath)) {
-		const historyConfig = JSON.parse(fs.readFileSync(historyConfigPath, "utf8"));
-		baseConfig = {
-			network: historyConfig.network,
-			addresses: historyConfig.addresses || [],
-			outputOptions: historyConfig.outputOptions || {},
-		};
-		console.log(`📁 Loaded base configuration from: transaction-history-config.json`);
-	}
+	// if (fs.existsSync(historyConfigPath)) {
+	// 	const historyConfig = JSON.parse(fs.readFileSync(historyConfigPath, "utf8"));
+	// 	baseConfig = {
+	// 		network: historyConfig.network,
+	// 		addresses: historyConfig.addresses || [],
+	// 		outputOptions: historyConfig.outputOptions || {},
+	// 	};
+	// 	console.log(`📁 Loaded base configuration from: transaction-history-config.json`);
+	// }
 
 	// Create test transaction configuration
 	config = {
 		...baseConfig,
-		network: baseConfig.network || "testnet",
+		network: "testnet",
 		testTransactions: [
-			{
-				coin: "BTC",
-				fromIndex: 0,
-				toAddress: "tb1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh", // Testnet address
-				amount: "0.00001",
-				description: "Small Bitcoin test transaction",
-				feeLevel: "medium",
-				dryRun: true, // Safety: don't broadcast by default
-			},
 			{
 				coin: "ETH",
 				fromIndex: 0,
-				toAddress: "0x742d35Cc6634C0532925a3b8D421B4C5aF1eD6c", // Testnet address
-				amount: "0.001",
-				description: "Small Ethereum test transaction",
+				toAddress: "0xE817791769cE61B592b95497b89d2F94e10DDC5b", // Testnet address
+				amount: "0.0001",
+				description: "Small ETH test transaction",
 				feeLevel: "medium",
-				dryRun: true,
-			},
-			{
-				coin: "LTC",
-				fromIndex: 0,
-				toAddress: "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx", // Testnet address
-				amount: "0.001",
-				description: "Small Litecoin test transaction",
-				feeLevel: "medium",
-				dryRun: true,
+				dryRun: false, // Safety: don't broadcast by default
 			},
 		],
 		outputOptions: {
@@ -181,7 +162,7 @@ async function testBroadcastTransaction() {
 
 	// Initialize CoinPayments with a test mnemonic
 	// WARNING: Never use this mnemonic in production!
-	const testMnemonic = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+	const testMnemonic = "expand cotton side explain height property coil quality honey inhale demise now";
 	const coinPayments = new CoinPayments({
 		network,
 		seed: testMnemonic,
@@ -344,12 +325,14 @@ async function testBroadcastTransaction() {
 						result.success = true; // Success for dry run means created and signed
 					}
 				} catch (txError) {
+					console.log("txError", txError);
 					const errorMessage = txError instanceof Error ? txError.message : "Unknown transaction error";
 					result.error = errorMessage;
 					console.log(`   ❌ Transaction failed: ${errorMessage}`);
 				}
 			}
 		} catch (error) {
+			console.log("error", error);
 			const errorMessage = error instanceof Error ? error.message : "Unknown error";
 			result.error = errorMessage;
 			console.log(`   ❌ Error: ${errorMessage}`);

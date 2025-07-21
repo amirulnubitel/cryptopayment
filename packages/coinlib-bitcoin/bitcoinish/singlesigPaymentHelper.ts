@@ -18,6 +18,27 @@ export interface SinglesigBitcoinishPayments extends BitcoinishPayments<BaseConf
 	buildPsbt(paymentTx: BitcoinishPaymentTx, fromIndex?: number): Promise<bitcoin.Psbt>;
 }
 
+// Helper function to ensure keyPair methods return Buffers instead of Uint8Arrays
+function normalizeKeyPairForPsbt(keyPair: BitcoinjsKeyPair): BitcoinjsKeyPair {
+	const originalSign = keyPair.sign?.bind(keyPair);
+
+	const normalizedKeyPair: BitcoinjsKeyPair = {
+		...keyPair,
+		publicKey: keyPair.publicKey instanceof Uint8Array && !(keyPair.publicKey instanceof Buffer) ? Buffer.from(keyPair.publicKey) : keyPair.publicKey,
+		privateKey: keyPair.privateKey && keyPair.privateKey instanceof Uint8Array && !(keyPair.privateKey instanceof Buffer) ? Buffer.from(keyPair.privateKey) : keyPair.privateKey,
+	};
+
+	if (originalSign) {
+		normalizedKeyPair.sign = (hash: Buffer, lowR?: boolean) => {
+			const signature = originalSign(hash, lowR);
+			// Ensure signature is always a Buffer
+			return signature instanceof Uint8Array && !(signature instanceof Buffer) ? Buffer.from(signature) : signature;
+		};
+	}
+
+	return normalizedKeyPair;
+}
+
 /** Backwards compatible multisig transaction signing for non-multi input txs */
 function signMultisigTransactionLegacy(tx: BitcoinishUnsignedTransaction, psbt: bitcoin.Psbt, multisigData: BaseMultisigData, context: SinglesigBitcoinishPayments): BitcoinishSignedTransaction {
 	if (tx.fromIndex === null) throw new Error("Cannot sign legacy multisig transaction without fromIndex");
@@ -38,7 +59,10 @@ function signMultisigTransactionLegacy(tx: BitcoinishUnsignedTransaction, psbt: 
 	}
 	context.validatePsbt(tx, psbt);
 
-	psbt.signAllInputs(keyPair);
+	// Ensure keyPair properties and methods return Buffers for bitcoinjs-lib compatibility
+	const normalizedKeyPair = normalizeKeyPairForPsbt(keyPair);
+
+	psbt.signAllInputs(normalizedKeyPair);
 
 	const updatedMultisigTx = {
 		...multisigData,
@@ -76,8 +100,11 @@ function signMultisigTransactionMultiInput(tx: BitcoinishUnsignedTransaction, ps
 			throw new Error(`Mismatched publicKey for keyPair ${accountId}/${tx.fromIndex} - ` + `multisigData has ${signerPublicKey} but keyPair has ${publicKeyString}`);
 		}
 
+		// Ensure keyPair properties and methods return Buffers for bitcoinjs-lib compatibility
+		const normalizedKeyPair = normalizeKeyPairForPsbt(keyPair);
+
 		for (const inputIndex of inputIndices) {
-			psbt.signInput(inputIndex, keyPair);
+			psbt.signInput(inputIndex, normalizedKeyPair);
 			inputsSigned++;
 			context.logger.debug(`Signed tx input #${inputIndex} for address ${address}`);
 		}
@@ -127,7 +154,11 @@ export async function signTransaction(tx: BitcoinishUnsignedTransaction, context
 			throw new Error("Uxto needs to have signer provided");
 		}
 		const keyPair = context.getKeyPair(tx.data.inputs[i].signer!);
-		psbt.signInput(i, keyPair);
+
+		// Ensure keyPair properties and methods return Buffers for bitcoinjs-lib compatibility
+		const normalizedKeyPair = normalizeKeyPairForPsbt(keyPair);
+
+		psbt.signInput(i, normalizedKeyPair);
 	}
 
 	return validateAndFinalizeSignedTx(tx, psbt);

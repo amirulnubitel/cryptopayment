@@ -191,16 +191,72 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 		return this.getAddressNextSequenceNumber(resolvedPayport.address);
 	}
 
+	/**
+	 * Get the next sequence number (nonce) with fresh blockchain data.
+	 * Useful for recovering from "nonce too low" errors.
+	 */
+	async getNextSequenceNumberFresh(payport: ResolveablePayport) {
+		const resolvedPayport = await this.resolvePayport(payport);
+		return this.getAddressNextSequenceNumberFresh(resolvedPayport.address);
+	}
+
 	async createTransaction(from: number, to: ResolveablePayport, amountEth: string, options: EthereumTransactionOptions = {}): Promise<EthereumUnsignedTransaction> {
 		// this.logger.debug('createTransaction', from, to, amountEth)
 
 		return this.createTransactionObject(from, to, amountEth, options);
 	}
 
-	async createServiceTransaction(from: number = this.depositKeyIndex, options: EthereumTransactionOptions = {}): Promise<EthereumUnsignedTransaction> {
-		// this.logger.debug('createDepositTransaction', from)
+	/**
+	 * Create a transaction with automatic nonce conflict resolution.
+	 * If a nonce collision is detected, it will automatically retry with a fresh nonce.
+	 */
+	async createTransactionWithNonceRecovery(from: number, to: ResolveablePayport, amountEth: string, options: EthereumTransactionOptions = {}): Promise<EthereumUnsignedTransaction> {
+		try {
+			return await this.createTransactionObject(from, to, amountEth, options);
+		} catch (error) {
+			// If there's a potential nonce issue and no explicit sequenceNumber was provided,
+			// try once more with a fresh nonce
+			if (!options.sequenceNumber && error instanceof Error && (error.message.includes("nonce") || error.message.includes("sequence"))) {
+				console.warn(`Retrying transaction creation with fresh nonce due to: ${error.message}`);
 
+				// Get fresh nonce and retry
+				const fromPayport = await this.getPayport(from);
+				const freshNonce = await this.getNextSequenceNumberFresh(fromPayport);
+
+				const retryOptions = {
+					...options,
+					sequenceNumber: freshNonce.toString(),
+				};
+
+				return await this.createTransactionObject(from, to, amountEth, retryOptions);
+			}
+			throw error;
+		}
+	}
+
+	async createServiceTransaction(from: number = this.depositKeyIndex, options: EthereumTransactionOptions = {}): Promise<EthereumUnsignedTransaction> {
 		return this.createTransactionObject(from, undefined, "", options);
+	}
+
+	async createServiceTransactionWithNonceRecovery(from: number = this.depositKeyIndex, options: EthereumTransactionOptions = {}): Promise<EthereumUnsignedTransaction> {
+		try {
+			return await this.createTransactionObject(from, undefined, "", options);
+		} catch (error) {
+			if (!options.sequenceNumber && error instanceof Error && (error.message.includes("nonce") || error.message.includes("sequence"))) {
+				console.warn(`Retrying service transaction creation with fresh nonce due to: ${error.message}`);
+
+				const fromPayport = await this.getPayport(from);
+				const freshNonce = await this.getNextSequenceNumberFresh(fromPayport);
+
+				const retryOptions = {
+					...options,
+					sequenceNumber: freshNonce.toString(),
+				};
+
+				return await this.createTransactionObject(from, undefined, "", retryOptions);
+			}
+			throw error;
+		}
 	}
 
 	async createJoinedTransaction(): Promise<null> {
@@ -208,9 +264,28 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 	}
 
 	async createSweepTransaction(from: number | string, to: ResolveablePayport, options: EthereumTransactionOptions = {}): Promise<EthereumUnsignedTransaction> {
-		// this.logger.debug('createSweepTransaction', from, to)
-
 		return this.createTransactionObject(from as number, to, "max", options);
+	}
+
+	async createSweepTransactionWithNonceRecovery(from: number | string, to: ResolveablePayport, options: EthereumTransactionOptions = {}): Promise<EthereumUnsignedTransaction> {
+		try {
+			return await this.createTransactionObject(from as number, to, "max", options);
+		} catch (error) {
+			if (!options.sequenceNumber && error instanceof Error && (error.message.includes("nonce") || error.message.includes("sequence"))) {
+				console.warn(`Retrying sweep transaction creation with fresh nonce due to: ${error.message}`);
+
+				const fromPayport = await this.getPayport(from as number);
+				const freshNonce = await this.getNextSequenceNumberFresh(fromPayport);
+
+				const retryOptions = {
+					...options,
+					sequenceNumber: freshNonce.toString(),
+				};
+
+				return await this.createTransactionObject(from as number, to, "max", retryOptions);
+			}
+			throw error;
+		}
 	}
 
 	async createMultiOutputTransaction(from: number, to: PayportOutput[], options: TransactionOptions = {}): Promise<null> {
@@ -226,34 +301,46 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 		const privateKeyBuffer = hexToBuff(fromPrivateKey);
 
 		const { to, value, gas, gasPrice, nonce, data } = unsignedTx.data;
+
+		// Helper function to properly format hex values with even length
+		const formatHex = (val: string | undefined): string => {
+			if (!val || val === "0x0" || val === "0") return "0x0";
+			const cleanVal = val.replace(/^0x/i, "");
+			const hexVal = BigInt("0x" + cleanVal).toString(16);
+			// Ensure even length hex string
+			return "0x" + (hexVal.length % 2 ? "0" + hexVal : hexVal);
+		};
+
 		const txData: any = {
-			// Use any to bypass @ethereumjs/tx API changes
-			to,
-			value,
-			gasLimit: gas,
-			gasPrice,
-			nonce,
-			data,
+			to: to || undefined, // Don't include empty string addresses
+			value: formatHex(value),
+			gasLimit: formatHex(gas) || "0x5208", // Default to 21000 gas for simple transfer
+			gasPrice: formatHex(gasPrice) || "0x3b9aca00", // Default gas price (1 gwei)
+			nonce: formatHex(nonce),
+			data: data || "0x",
 		};
 
 		const tx = new (EthereumTx.LegacyTx as any)(txData, { common: this.ejsCommon }).sign(privateKeyBuffer);
 
 		if (!tx.verifySignature()) {
-			// this.logger.log(
-			//   'Failed to verify signTransaction signature. unsignedTx =', unsignedTx, 'tx.toJSON =', tx.toJSON())
-			// throw new Error('Failed to verify signTransaction signature')
+			throw new Error("Failed to verify signTransaction signature");
 		}
+
+		const serializedTx = tx.serialize();
+
+		// Convert Uint8Array to Buffer if necessary
+		const txBuffer = Buffer.isBuffer(serializedTx) ? serializedTx : Buffer.from(serializedTx);
+		const txHex = buffToHex(txBuffer);
 
 		const result: EthereumSignedTransaction = {
 			...unsignedTx,
-			id: buffToHex(tx.hash()),
+			id: buffToHex(Buffer.from(tx.hash())),
 			status: TransactionStatus.Signed,
 			data: {
 				...tx.toJSON(),
-				hex: buffToHex(tx.serialize()),
+				hex: txHex,
 			},
 		};
-		// this.logger.debug('signTransaction result', result)
 		return result;
 	}
 
@@ -261,44 +348,50 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 		return this._retryDced(
 			() =>
 				new Promise((resolve, reject) => {
-					let done = false;
-					const errorHandler = (e: Error) => {
-						if (!done) {
-							done = true;
-							reject(e);
-						}
-					};
-					const successHandler = (hash: string) => {
-						if (!done) {
-							done = true;
-							resolve(hash);
-						}
-					};
+					// Ensure the transaction hex is properly formatted
+					const cleanTxHex = txHex.startsWith("0x") ? txHex : `0x${txHex}`;
+
+					// Validate hex format and even length before sending
+					if (!/^0x[0-9a-fA-F]*$/.test(cleanTxHex)) {
+						reject(new Error("Invalid transaction hex format"));
+						return;
+					}
+
+					// Check for even length (excluding 0x prefix)
+					const hexData = cleanTxHex.slice(2);
+					if (hexData.length % 2 !== 0) {
+						reject(new Error("Transaction hex must have even length"));
+						return;
+					}
+
+					// Use sendSignedTransaction to broadcast raw signed transaction data
 					this.eth
-						.sendSignedTransaction(txHex)
-						.on("transactionHash", successHandler)
-						.on("error", errorHandler)
-						.then((r) => successHandler(String(r.transactionHash)))
-						.catch(errorHandler);
+						.sendSignedTransaction(cleanTxHex)
+						.then((receipt) => {
+							resolve(buffToHex(Buffer.from(receipt.transactionHash)));
+						})
+						.catch((error: Error) => {
+							reject(error);
+						});
 				})
 		);
 	}
 
 	async broadcastTransaction(tx: EthereumSignedTransaction): Promise<EthereumBroadcastResult> {
 		if (tx.status !== TransactionStatus.Signed) {
-			// throw new Error(`Tx ${tx.id} has not status ${TransactionStatus.Signed}`)
+			throw new Error(`Tx ${tx.id} has not status ${TransactionStatus.Signed}`);
 		}
 
 		try {
 			if (this.config.blockbookNode) {
 				const url = `${this.config.blockbookNode}/api/sendtx/${tx.data.hex}`;
 				fetch(url)
-					.then()
-					.catch(() => {});
-				// .then((res) => this.logger.log(`Successful secondary broadcast to blockbook ethereum ${res.result}`))
-				// .catch((e) =>
-				//   this.logger.log(`Failed secondary broadcast to blockbook ethereum ${tx.id}: ${url} - ${e}`),
-				// )
+					.then((res) => res.json())
+					.then((data) => console.log(`Successful secondary broadcast to blockbook ethereum ${(data as any).result}`))
+					.catch((e) => {
+						const error = e as Error;
+						console.log(`Failed secondary broadcast to blockbook ethereum ${tx.id}: ${url} - ${error.message}`);
+					});
 			}
 			const txId = await this.sendTransactionWithoutConfirmation(tx.data.hex);
 			return {
@@ -307,18 +400,103 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 		} catch (e) {
 			const error = e as Error;
 			if (isMatchingError(error, ["already known"])) {
-				// this.logger.log(`Ethereum broadcast tx already known ${tx.id}`)
+				console.log(`Ethereum broadcast tx already known ${tx.id}`);
 				return {
-					id: tx.id,
+					id: tx.id || "",
 				};
 			}
-			// this.logger.warn(`Ethereum broadcast tx unsuccessful ${tx.id}: ${e.message}`)
 			if (isMatchingError(error, ["nonce too low"])) {
-				// throw new PaymentsError(PaymentsErrorCode.TxSequenceCollision, e.message)
+				// Get current blockchain nonce to provide helpful context
+				let currentNonce: number | null = null;
+				try {
+					const nonce = await this.getAddressNextSequenceNumber(tx.fromAddress);
+					currentNonce = typeof nonce === "string" ? parseInt(nonce, 10) : nonce;
+				} catch (nonceError) {
+					// If we can't get the current nonce, that's okay, just use the original error
+				}
+
+				const txNonce = tx.sequenceNumber;
+				const errorMessage = currentNonce !== null ? `Transaction nonce ${txNonce} is too low. Current blockchain nonce is ${currentNonce}. Please recreate the transaction with the correct nonce.` : `Transaction nonce ${txNonce} is too low. ${error.message}`;
+
+				throw new PaymentsError(PaymentsErrorCode.TxSequenceCollision, errorMessage);
 			}
-			// throw new Error(`Ethereum broadcast tx unsuccessful: ${tx.id} ${e.message}`)
-			return { id: "" };
+			throw new Error(`Ethereum broadcast tx unsuccessful: ${error.message}`);
 		}
+	}
+
+	/**
+	 * Broadcast transaction with automatic retry on nonce collision.
+	 * If a "nonce too low" error occurs, this method can help by providing detailed error information.
+	 */
+	async broadcastTransactionWithRetry(tx: EthereumSignedTransaction, maxRetries: number = 1): Promise<EthereumBroadcastResult> {
+		let lastError: Error | null = null;
+
+		for (let attempt = 0; attempt <= maxRetries; attempt++) {
+			try {
+				return await this.broadcastTransaction(tx);
+			} catch (error) {
+				lastError = error as Error;
+
+				// Only retry on nonce collision and if we have attempts left
+				if (attempt < maxRetries && error instanceof PaymentsError && error.code === PaymentsErrorCode.TxSequenceCollision) {
+					console.warn(`Broadcast attempt ${attempt + 1} failed with nonce collision. Transaction may need to be recreated with fresh nonce.`);
+					continue;
+				}
+
+				// Re-throw if it's not a nonce collision or we've exhausted retries
+				throw error;
+			}
+		}
+
+		// This should never be reached, but TypeScript requires it
+		throw lastError || new Error("Broadcast failed after retries");
+	}
+
+	/**
+	 * Comprehensive transaction flow with nonce collision recovery.
+	 * Creates, signs, and broadcasts a transaction with automatic retry on nonce issues.
+	 */
+	async createSignAndBroadcastTransaction(
+		from: number,
+		to: ResolveablePayport,
+		amountEth: string,
+		options: EthereumTransactionOptions = {}
+	): Promise<{
+		unsignedTx: EthereumUnsignedTransaction;
+		signedTx: EthereumSignedTransaction;
+		broadcastResult: EthereumBroadcastResult;
+	}> {
+		let unsignedTx: EthereumUnsignedTransaction;
+
+		try {
+			// Try normal creation first
+			unsignedTx = await this.createTransactionWithNonceRecovery(from, to, amountEth, options);
+		} catch (error) {
+			console.error(`Failed to create transaction: ${(error as Error).message}`);
+			throw error;
+		}
+
+		let signedTx: EthereumSignedTransaction;
+		try {
+			signedTx = await this.signTransaction(unsignedTx);
+		} catch (error) {
+			console.error(`Failed to sign transaction: ${(error as Error).message}`);
+			throw error;
+		}
+
+		let broadcastResult: EthereumBroadcastResult;
+		try {
+			broadcastResult = await this.broadcastTransactionWithRetry(signedTx);
+		} catch (error) {
+			console.error(`Failed to broadcast transaction: ${(error as Error).message}`);
+			throw error;
+		}
+
+		return {
+			unsignedTx,
+			signedTx,
+			broadcastResult,
+		};
 	}
 
 	/** Helper for determining what gas limit should be used when creating tx. Prefer provided option over estimate. */
@@ -368,46 +546,28 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 		let amountWei: BigNumber = new BigNumber(0);
 
 		if (balanceWei.eq(0)) {
-			// throw new PaymentsError(
-			//   PaymentsErrorCode.TxInsufficientBalance,
-			//   `${fromPayport.address} No balance available (${balanceNative})`,
-			// )
+			throw new PaymentsError(PaymentsErrorCode.TxInsufficientBalance, `${fromPayport.address} No balance available (${balanceNative})`);
 		}
 
 		if (sweepFlag) {
 			amountWei = balanceWei.minus(feeWei);
 			if (balanceWei.isLessThan(feeWei)) {
-				// throw new PaymentsError(
-				//   PaymentsErrorCode.TxFeeTooHigh,
-				//   `${fromPayport.address} Insufficient balance (${balanceNative}) to pay sweep fee of ${feeMain}`,
-				// )
+				throw new PaymentsError(PaymentsErrorCode.TxFeeTooHigh, `${fromPayport.address} Insufficient balance (${balanceNative}) to pay sweep fee of ${feeMain}`);
 			}
 			if (feeWei.gt(maxFeePercent.times(balanceWei))) {
-				// throw new PaymentsError(
-				//   PaymentsErrorCode.TxFeeTooHigh,
-				//   `${fromPayport.address} Sweep fee (${feeMain}) exceeds max fee percent (${maxFeePercent}%) of address balance (${balanceNative})`,
-				// )
+				throw new PaymentsError(PaymentsErrorCode.TxFeeTooHigh, `${fromPayport.address} Sweep fee (${feeMain}) exceeds max fee percent (${maxFeePercent}%) of address balance (${balanceNative})`);
 			}
 		} else if (!sweepFlag && !serviceFlag) {
 			amountWei = this.toBaseDenominationBigNumberNative(amountNative);
 			if (amountWei.plus(feeWei).isGreaterThan(balanceWei)) {
-				// throw new PaymentsError(
-				//   PaymentsErrorCode.TxInsufficientBalance,
-				//   `${fromPayport.address} Insufficient balance (${balanceNative}) to send ${amountNative} including fee of ${feeOption.feeMain}`,
-				// )
+				throw new PaymentsError(PaymentsErrorCode.TxInsufficientBalance, `${fromPayport.address} Insufficient balance (${balanceNative}) to send ${amountNative} including fee of ${feeOption.feeMain}`);
 			}
 			if (feeWei.gt(maxFeePercent.times(amountWei))) {
-				// throw new PaymentsError(
-				//   PaymentsErrorCode.TxFeeTooHigh,
-				//   `${fromPayport.address} Sweep fee (${feeMain}) exceeds max fee percent (${maxFeePercent}%) of send amount (${amountNative})`,
-				// )
+				throw new PaymentsError(PaymentsErrorCode.TxFeeTooHigh, `${fromPayport.address} Sweep fee (${feeMain}) exceeds max fee percent (${maxFeePercent}%) of send amount (${amountNative})`);
 			}
 		} else {
 			if (balanceWei.isLessThan(feeWei)) {
-				// throw new PaymentsError(
-				//   PaymentsErrorCode.TxFeeTooHigh,
-				//   `${fromPayport.address} Insufficient balance (${balanceNative}) to pay contract deploy fee of ${feeOption.feeMain}`,
-				// )
+				throw new PaymentsError(PaymentsErrorCode.TxFeeTooHigh, `${fromPayport.address} Insufficient balance (${balanceNative}) to pay contract deploy fee of ${feeOption.feeMain}`);
 			}
 		}
 
