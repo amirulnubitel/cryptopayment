@@ -71,23 +71,6 @@ packages/
 └── coinlib-doge/           # Dogecoin implementation
 ```
 
-## REST API Endpoints
-
-This library provides programmatic access to all cryptocurrency operations. You can build your own REST API or web application using the core library functions.
-
-## Example Usage
-
-```bash
-# Example using the core library to create wallets and check balances
-# See examples/ directory for complete implementation examples
-```
-
-## Dependencies
-
-### Core Blockchain Libraries
-
-## Dependencies
-
 ### Core Blockchain Libraries
 
 -  `@ethereumjs/common` - Ethereum common utilities
