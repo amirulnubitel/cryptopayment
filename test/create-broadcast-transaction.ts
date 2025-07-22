@@ -28,6 +28,7 @@ interface BroadcastTransactionTestConfig {
 		description?: string;
 		feeLevel?: "low" | "medium" | "high";
 		dryRun?: boolean; // If true, only create and sign but don't broadcast
+		tagId?: string; // For Ripple (XRP) destination tag
 	}>;
 	addresses: Array<{
 		coin: string;
@@ -64,16 +65,17 @@ try {
 	// Create test transaction configuration
 	config = {
 		...baseConfig,
-		network: "testnet",
+		network: "mainnet",
 		testTransactions: [
 			{
-				coin: "ETH",
+				coin: "XRP",
 				fromIndex: 0,
-				toAddress: "0xE817791769cE61B592b95497b89d2F94e10DDC5b", // Testnet address
-				amount: "0.0001",
-				description: "Small ETH test transaction",
+				toAddress: "rsRy14FvipgqudiGmptJBhr1RtpsgfzKMM", // Testnet address
+				amount: "0.779976",
+				description: "Small XRP test transaction with destination tag",
 				feeLevel: "medium",
 				dryRun: false, // Safety: don't broadcast by default
+				tagId: "1233886108", // Destination tag for XRP
 			},
 		],
 		outputOptions: {
@@ -117,6 +119,7 @@ interface BroadcastTransactionResult {
 	amount: string;
 	feeLevel?: string;
 	description?: string;
+	tagId?: string; // For Ripple (XRP) destination tag
 	dryRun: boolean;
 	success: boolean;
 	networkSupported: boolean;
@@ -182,6 +185,9 @@ async function testBroadcastTransaction() {
 		console.log(`   Amount: ${txTest.amount} ${txTest.coin}`);
 		console.log(`   Fee Level: ${txTest.feeLevel || "medium"}`);
 		console.log(`   Mode: ${txTest.dryRun ? "DRY RUN (no broadcast)" : "LIVE (will broadcast)"}`);
+		if (txTest.tagId) {
+			console.log(`   Tag ID: ${txTest.tagId} (for ${txTest.coin})`);
+		}
 		if (txTest.description) {
 			console.log(`   Description: ${txTest.description}`);
 		}
@@ -193,6 +199,7 @@ async function testBroadcastTransaction() {
 			amount: txTest.amount,
 			feeLevel: txTest.feeLevel,
 			description: txTest.description,
+			tagId: txTest.tagId,
 			dryRun: txTest.dryRun || false,
 			success: false,
 			networkSupported: false,
@@ -258,7 +265,17 @@ async function testBroadcastTransaction() {
 						createOptions.feeLevel = txTest.feeLevel;
 					}
 
-					const unsignedTx = await payments.createTransaction(txTest.fromIndex, txTest.toAddress, txTest.amount, createOptions);
+					// For Ripple (XRP), handle destination tag by creating a Payport with extraId
+					let toPayportOrAddress: any = txTest.toAddress;
+					if (txTest.coin.toUpperCase() === "XRP" && txTest.tagId) {
+						toPayportOrAddress = {
+							address: txTest.toAddress,
+							extraId: txTest.tagId,
+						};
+						console.log(`   🏷️  Using destination tag: ${txTest.tagId} for XRP transaction`);
+					}
+
+					const unsignedTx = await payments.createTransaction(txTest.fromIndex, toPayportOrAddress, txTest.amount, createOptions);
 
 					result.steps.created = true;
 					result.unsignedTransaction = {

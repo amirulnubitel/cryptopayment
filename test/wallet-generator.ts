@@ -80,23 +80,17 @@ async function quickStartGenerator() {
 						// Try to get private key if enabled in config
 						if (config.outputOptions.showPrivateKeys) {
 							try {
-								// Different coins have different private key methods
-								if (typeof (payments as any).getPrivateKey === "function") {
-									privateKey = await (payments as any).getPrivateKey(i);
-								} else if (typeof (payments as any).getKeyPair === "function") {
-									const keyPair = (payments as any).getKeyPair(i);
-									if (keyPair && typeof keyPair.toWIF === "function") {
-										privateKey = keyPair.toWIF();
-									} else if (keyPair && keyPair.privateKey) {
-										privateKey = keyPair.privateKey.toString("hex");
-									}
-								}
+								privateKey = await extractPrivateKey(payments, i, coinConfig.symbol);
 							} catch (privErr) {
 								console.log(`   Private key ${i}: ❌ ${privErr instanceof Error ? privErr.message : "Error getting private key"}`);
 							}
 						}
 
 						console.log(`   Address ${i}: ${payport.address}`);
+						// Show destination tag for XRP addresses if present
+						if (payport.extraId && coinConfig.symbol === "XRP") {
+							console.log(`   Destination Tag ${i}: ${payport.extraId}`);
+						}
 						if (config.outputOptions.showPrivateKeys && privateKey) {
 							console.log(`   Private Key ${i}: ${privateKey.substring(0, 8)}...${privateKey.substring(privateKey.length - 8)}`);
 						}
@@ -105,6 +99,7 @@ async function quickStartGenerator() {
 							coin: coinConfig.symbol,
 							name: coinConfig.name,
 							address: payport.address,
+							...(payport.extraId && { extraId: payport.extraId }),
 							...(config.outputOptions.showPrivateKeys && privateKey && { privateKey }),
 							index: i,
 							network: config.network,
@@ -191,36 +186,12 @@ async function privateKeyWalletGenerator() {
 
 						// Extract private key using different methods based on coin type
 						try {
-							if (typeof (payments as any).getPrivateKey === "function") {
-								privateKey = await (payments as any).getPrivateKey(i);
-							} else if (typeof (payments as any).getKeyPair === "function") {
-								const keyPair = (payments as any).getKeyPair(i);
-								if (keyPair) {
-									// Try to get WIF format for Bitcoin-like coins
-									if (typeof keyPair.toWIF === "function") {
-										wif = keyPair.toWIF();
-										privateKey = wif || privateKey;
-									}
+							privateKey = await extractPrivateKey(payments, i, coinConfig.symbol);
 
-									// Get hex private key if available
-									if (keyPair.privateKey) {
-										if (Buffer.isBuffer(keyPair.privateKey)) {
-											privateKey = privateKey || keyPair.privateKey.toString("hex");
-										} else {
-											privateKey = privateKey || keyPair.privateKey;
-										}
-									}
-
-									// Get public key if available
-									if (keyPair.publicKey) {
-										if (Buffer.isBuffer(keyPair.publicKey)) {
-											publicKey = keyPair.publicKey.toString("hex");
-										} else {
-											publicKey = keyPair.publicKey;
-										}
-									}
-								}
-							}
+							// Also try to extract additional key information
+							const keyData = await extractKeyData(payments, i, coinConfig.symbol);
+							if (keyData.publicKey) publicKey = keyData.publicKey;
+							if (keyData.wif) wif = keyData.wif;
 						} catch (privErr) {
 							console.log(`   Private key ${i}: ❌ ${privErr instanceof Error ? privErr.message : "Error getting private key"}`);
 							continue;
@@ -232,6 +203,10 @@ async function privateKeyWalletGenerator() {
 						}
 
 						console.log(`   Address ${i}: ${payport.address}`);
+						// Show destination tag for XRP addresses if present
+						if (payport.extraId && coinConfig.symbol === "XRP") {
+							console.log(`   Destination Tag ${i}: ${payport.extraId}`);
+						}
 						console.log(`   Private Key ${i}: ${privateKey.substring(0, 12)}...${privateKey.substring(privateKey.length - 12)}`);
 						if (publicKey) {
 							console.log(`   Public Key ${i}: ${publicKey.substring(0, 12)}...${publicKey.substring(publicKey.length - 12)}`);
@@ -244,6 +219,7 @@ async function privateKeyWalletGenerator() {
 							coin: coinConfig.symbol,
 							name: coinConfig.name,
 							address: payport.address,
+							...(payport.extraId && { extraId: payport.extraId }),
 							privateKey,
 							...(publicKey && { publicKey }),
 							...(wif && wif !== privateKey && { wif }),
@@ -300,6 +276,201 @@ function getCoinEmoji(symbol: string): string {
 		DOGE: "🐕",
 	};
 	return emojis[symbol] || "💰";
+}
+
+/**
+ * Extract private key from different payment implementations
+ */
+async function extractPrivateKey(payments: any, index: number, coinSymbol: string): Promise<string> {
+	// Method 1: Direct getPrivateKey method (HD wallets)
+	if (typeof payments.getPrivateKey === "function") {
+		try {
+			return await payments.getPrivateKey(index);
+		} catch (e) {
+			// Continue to next method
+		}
+	}
+
+	// Method 2: KeyPair method (KeyPair wallets)
+	if (typeof payments.getKeyPair === "function") {
+		try {
+			const keyPair = payments.getKeyPair(index);
+			if (keyPair) {
+				// Try WIF format first (Bitcoin-like coins)
+				if (typeof keyPair.toWIF === "function") {
+					try {
+						return keyPair.toWIF();
+					} catch (e) {
+						// WIF failed, try hex
+					}
+				}
+
+				// Try hex private key
+				if (keyPair.privateKey) {
+					if (Buffer.isBuffer(keyPair.privateKey)) {
+						return keyPair.privateKey.toString("hex");
+					} else if (typeof keyPair.privateKey === "string") {
+						return keyPair.privateKey;
+					}
+				}
+			}
+		} catch (e) {
+			// Continue to next method
+		}
+	}
+
+	// Method 3: Check if payment instance has private keys stored directly
+	if (payments.privateKeys && payments.privateKeys[index]) {
+		const privateKey = payments.privateKeys[index];
+		if (typeof privateKey === "string") {
+			return privateKey;
+		}
+	}
+
+	// Method 4: XRP/Ripple specific - proper HD derivation
+	if (coinSymbol === "XRP") {
+		try {
+			// Check if it's HD wallet with proper derivation
+			if (payments.xprv) {
+				// Use dynamic import with proper relative path
+				const rippleBip44 = await import("../packages/coinlib-ripple/bip44.js");
+				const signatory = rippleBip44.deriveSignatory(payments.xprv, index);
+				if (signatory && signatory.secret) {
+					if (typeof signatory.secret === "string") {
+						return signatory.secret;
+					} else if (signatory.secret.privateKey) {
+						return signatory.secret.privateKey;
+					}
+				}
+			} else {
+				// Fallback to signatory method (for non-HD implementations)
+				if (typeof payments.getHotSignatory === "function" && index === 0) {
+					const hotSignatory = payments.getHotSignatory();
+					if (hotSignatory && hotSignatory.secret) {
+						if (typeof hotSignatory.secret === "string") {
+							return hotSignatory.secret;
+						} else if (hotSignatory.secret.privateKey) {
+							return hotSignatory.secret.privateKey;
+						}
+					}
+				}
+				if (typeof payments.getDepositSignatory === "function" && index === 1) {
+					const depositSignatory = payments.getDepositSignatory();
+					if (depositSignatory && depositSignatory.secret) {
+						if (typeof depositSignatory.secret === "string") {
+							return depositSignatory.secret;
+						} else if (depositSignatory.secret.privateKey) {
+							return depositSignatory.secret.privateKey;
+						}
+					}
+				}
+			}
+		} catch (e) {
+			console.log(`   XRP specific extraction error: ${e instanceof Error ? e.message : "Unknown error"}`);
+		}
+	}
+
+	// Method 5: Stellar specific (similar pattern to XRP)
+	if (coinSymbol === "XLM") {
+		try {
+			if (payments.hotSignatory && index === 0) {
+				return payments.hotSignatory.secret;
+			}
+			if (payments.depositSignatory && index === 1) {
+				return payments.depositSignatory.secret;
+			}
+		} catch (e) {
+			// Continue
+		}
+	}
+
+	// Method 6: Tron specific
+	if (coinSymbol === "TRX") {
+		try {
+			if (typeof payments.getPrivateKey === "function") {
+				return await payments.getPrivateKey(index);
+			}
+		} catch (e) {
+			// Continue
+		}
+	}
+
+	throw new Error(`Unable to extract private key for ${coinSymbol} at index ${index}`);
+}
+
+/**
+ * Extract additional key data (public key, WIF) from payment implementations
+ */
+async function extractKeyData(
+	payments: any,
+	index: number,
+	coinSymbol: string
+): Promise<{
+	publicKey?: string;
+	wif?: string;
+}> {
+	const result: { publicKey?: string; wif?: string } = {};
+
+	// Try to get key pair for additional data
+	if (typeof payments.getKeyPair === "function") {
+		try {
+			const keyPair = payments.getKeyPair(index);
+			if (keyPair) {
+				// Public key
+				if (keyPair.publicKey) {
+					if (Buffer.isBuffer(keyPair.publicKey)) {
+						result.publicKey = keyPair.publicKey.toString("hex");
+					} else if (typeof keyPair.publicKey === "string") {
+						result.publicKey = keyPair.publicKey;
+					}
+				}
+
+				// WIF (for Bitcoin-like coins)
+				if (typeof keyPair.toWIF === "function") {
+					try {
+						result.wif = keyPair.toWIF();
+					} catch (e) {
+						// WIF not available
+					}
+				}
+			}
+		} catch (e) {
+			// Continue
+		}
+	}
+
+	// For XRP, try to get public key from HD derivation or signatory
+	if (coinSymbol === "XRP") {
+		try {
+			// Check if it's HD wallet with proper derivation
+			if (payments.xprv) {
+				// Use dynamic import with proper relative path
+				const rippleBip44 = await import("../packages/coinlib-ripple/bip44.js");
+				const signatory = rippleBip44.deriveSignatory(payments.xprv, index);
+				if (signatory && signatory.secret && typeof signatory.secret === "object" && signatory.secret.publicKey) {
+					result.publicKey = signatory.secret.publicKey;
+				}
+			} else {
+				// Fallback to signatory method (for non-HD implementations)
+				if (typeof payments.getHotSignatory === "function" && index === 0) {
+					const hotSignatory = payments.getHotSignatory();
+					if (hotSignatory && hotSignatory.secret && typeof hotSignatory.secret === "object" && hotSignatory.secret.publicKey) {
+						result.publicKey = hotSignatory.secret.publicKey;
+					}
+				}
+				if (typeof payments.getDepositSignatory === "function" && index === 1) {
+					const depositSignatory = payments.getDepositSignatory();
+					if (depositSignatory && depositSignatory.secret && typeof depositSignatory.secret === "object" && depositSignatory.secret.publicKey) {
+						result.publicKey = depositSignatory.secret.publicKey;
+					}
+				}
+			}
+		} catch (e) {
+			// Continue
+		}
+	}
+
+	return result;
 }
 
 // Run if called directly

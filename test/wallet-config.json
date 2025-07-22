@@ -2,10 +2,52 @@
 	"network": "mainnet",
 	"supportedCoins": [
 		{
+			"symbol": "BTC",
+			"name": "Bitcoin",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
 			"symbol": "ETH",
 			"name": "Ethereum",
 			"enabled": true,
-			"addressesToGenerate": 2
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "XRP",
+			"name": "Ripple",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "XLM",
+			"name": "Stellar",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "TRX",
+			"name": "Tron",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "LTC",
+			"name": "Litecoin",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "BCH",
+			"name": "Bitcoin Cash",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "DOGE",
+			"name": "Dogecoin",
+			"enabled": true,
+			"addressesToGenerate": 1
 		}
 	],
 	"outputOptions": {
