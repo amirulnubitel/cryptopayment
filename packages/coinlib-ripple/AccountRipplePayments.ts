@@ -2,6 +2,7 @@ import { AccountRipplePaymentsConfig, RippleSignatory, RippleAccountConfig, Ripp
 import { BaseRipplePayments } from "./BaseRipplePayments.js";
 import { assertType } from "../ts-common/index.js";
 import { isValidAddress } from "./helpers.js";
+import * as rippleKeypairs from "ripple-keypairs";
 
 export class AccountRipplePayments extends BaseRipplePayments<AccountRipplePaymentsConfig> {
 	readOnly: boolean = false;
@@ -20,7 +21,7 @@ export class AccountRipplePayments extends BaseRipplePayments<AccountRipplePayme
 			if (!accountConfig.privateKey) {
 				this.readOnly = true;
 			}
-			const address = this.api.deriveAddress(accountConfig.publicKey);
+			const address = rippleKeypairs.deriveAddress(accountConfig.publicKey);
 			return {
 				address,
 				secret: accountConfig,

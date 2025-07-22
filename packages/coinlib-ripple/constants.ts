@@ -6,7 +6,7 @@ export const PACKAGE_NAME = "ripple-payments";
 export const COIN_SYMBOL = "XRP";
 export const COIN_NAME = "Ripple"; // Yes, I know 'XRP' is the coin name too, but that's just confusing
 export const DECIMAL_PLACES = 6;
-export const MIN_BALANCE = 20;
+export const MIN_BALANCE = 1;
 export const DEFAULT_CREATE_TRANSACTION_OPTIONS: RippleCreateTransactionOptions = {};
 export const DEFAULT_MAX_LEDGER_VERSION_OFFSET = 1000; // ~60min
 
@@ -31,10 +31,6 @@ export const MAX_API_CALL_RETRIES = 2;
 export const DEFAULT_NETWORK = NetworkType.Mainnet;
 export const DEFAULT_MAINNET_SERVER = ["wss://s1.ripple.com", "wss://s2.ripple.com", "wss://xrplcluster.com", "wss://xrpl.ws"];
 export const DEFAULT_TESTNET_SERVER = ["wss://s.altnet.rippletest.net:51233", "wss://s.devnet.rippletest.net:51233", "wss://testnet.xrpl-labs.com"];
-
-// Keep single server constants for backward compatibility
-export const DEFAULT_MAINNET_SERVER_SINGLE = "wss://s1.ripple.com";
-export const DEFAULT_TESTNET_SERVER_SINGLE = "wss://s.altnet.rippletest.net:51233";
 
 /**
  * Get available servers for a network with fallback support

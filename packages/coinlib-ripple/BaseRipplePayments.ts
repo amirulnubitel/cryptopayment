@@ -18,6 +18,9 @@ import {
 	CreateTransactionOptions,
 	BigNumber,
 } from "../coinlib-common/index.js";
+import * as rippleKeypairs from "ripple-keypairs";
+import { computeBinaryTransactionHash } from "ripple-lib/dist/npm/common/hashes";
+import * as rippleBinaryCodec from "ripple-binary-codec";
 import { assertType, isNil, Numeric, isUndefined } from "../ts-common/index.js";
 import { Prepare } from "ripple-lib/dist/npm/transaction/types";
 import { Adjustment } from "ripple-lib/dist/npm/common/types/objects";
@@ -370,23 +373,210 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 		}
 		this.logger.debug("signTransaction", unsignedTx.data);
 		const { txJSON } = unsignedTx.data as Prepare;
-		let secret;
 		const hotSignatory = this.getHotSignatory();
 		const depositSignatory = this.getDepositSignatory();
+		let signatorySecret: string | any;
+
 		if (unsignedTx.fromAddress === hotSignatory.address) {
-			secret = hotSignatory.secret;
+			signatorySecret = hotSignatory.secret;
 		} else if (unsignedTx.fromAddress === depositSignatory.address) {
-			secret = depositSignatory.secret;
+			signatorySecret = depositSignatory.secret;
 		} else {
 			throw new Error(`Cannot sign ripple transaction from address ${unsignedTx.fromAddress}`);
 		}
-		const signResult = this.api.sign(txJSON, secret);
-		return {
-			...unsignedTx,
-			id: signResult.id,
-			data: signResult,
-			status: TransactionStatus.Signed,
-		};
+
+		try {
+			let signResult: any;
+
+			// Handle different secret formats and try manual signing with ripple-keypairs
+			if (typeof signatorySecret === "string") {
+				// It's already a seed string - try ripple-lib first
+				try {
+					signResult = this.api.sign(txJSON, signatorySecret);
+				} catch (e) {
+					this.logger.warn("ripple-lib signing failed, trying manual approach:", e);
+					// Try manual signing with ripple-keypairs
+					const keypair = rippleKeypairs.deriveKeypair(signatorySecret);
+
+					// Ensure txJSON is an object
+					const txObject = typeof txJSON === "string" ? JSON.parse(txJSON) : txJSON;
+
+					// Create transaction copy for signing (with SigningPubKey set BEFORE encoding)
+					const txToSign = {
+						...txObject,
+						SigningPubKey: keypair.publicKey,
+					};
+
+					// Use ripple-binary-codec to encode the transaction for signing
+					const signingData = rippleBinaryCodec.encodeForSigning(txToSign);
+					const signature = rippleKeypairs.sign(signingData, keypair.privateKey);
+
+					// Create the final signed transaction
+					const signedTxJSON = {
+						...txToSign,
+						TxnSignature: signature,
+					};
+
+					// Encode the complete signed transaction
+					const signedTx = rippleBinaryCodec.encode(signedTxJSON);
+
+					signResult = {
+						id: computeBinaryTransactionHash(signedTx),
+						signedTransaction: signedTx,
+					};
+				}
+			} else if (signatorySecret && typeof signatorySecret === "object") {
+				if (signatorySecret.privateKey && signatorySecret.publicKey) {
+					// Legacy keypair format - use ripple-keypairs directly
+					this.logger.debug("Using ripple-keypairs for manual signing with legacy keypair format");
+
+					try {
+						// Clean the private key format
+						let privateKeyHex = signatorySecret.privateKey.replace(/^0x/, "");
+
+						// Ensure the private key is properly formatted (64 characters, lowercase)
+						if (privateKeyHex.length < 64) {
+							privateKeyHex = privateKeyHex.padStart(64, "0");
+						}
+						privateKeyHex = privateKeyHex.toLowerCase();
+
+						this.logger.debug("Private key length:", privateKeyHex.length, "First 8 chars:", privateKeyHex.substring(0, 8));
+
+						// Ensure txJSON is an object
+						const txObject = typeof txJSON === "string" ? JSON.parse(txJSON) : txJSON;
+
+						// Create transaction copy for signing (with SigningPubKey set BEFORE encoding)
+						const txToSign = {
+							...txObject,
+							SigningPubKey: signatorySecret.publicKey,
+						};
+
+						// Use ripple-binary-codec to encode the transaction for signing
+						const signingData = rippleBinaryCodec.encodeForSigning(txToSign);
+
+						this.logger.debug("Transaction encoded for signing:", signingData.substring(0, 100) + "...");
+
+						// Use ripple-keypairs to sign the encoded transaction
+						const signature = rippleKeypairs.sign(signingData, privateKeyHex);
+
+						// Create the signed transaction by adding signature to the transaction
+						const signedTxJSON = {
+							...txToSign,
+							TxnSignature: signature,
+						};
+
+						// Encode the complete signed transaction
+						const signedTx = rippleBinaryCodec.encode(signedTxJSON);
+						const txId = computeBinaryTransactionHash(signedTx);
+
+						signResult = {
+							id: txId,
+							signedTransaction: signedTx,
+						};
+
+						this.logger.debug("Successfully signed transaction with ripple-keypairs");
+					} catch (e) {
+						this.logger.error("Manual signing with ripple-keypairs failed:", e);
+
+						// Try alternative approach - generate a seed from the private key
+						try {
+							this.logger.debug("Trying alternative approach with seed generation");
+
+							const privateKeyBuffer = Buffer.from(signatorySecret.privateKey.replace(/^0x/, ""), "hex");
+							const entropy = privateKeyBuffer.slice(0, 16);
+							const seed = rippleKeypairs.generateSeed({ entropy });
+
+							this.logger.debug("Generated seed from private key");
+
+							// Try signing with the generated seed
+							const keypair = rippleKeypairs.deriveKeypair(seed);
+
+							// Ensure txJSON is an object
+							const txObject = typeof txJSON === "string" ? JSON.parse(txJSON) : txJSON;
+
+							// Create transaction copy for signing (with SigningPubKey set BEFORE encoding)
+							const txToSign = {
+								...txObject,
+								SigningPubKey: keypair.publicKey,
+							};
+
+							// Use ripple-binary-codec to encode the transaction for signing
+							const signingData = rippleBinaryCodec.encodeForSigning(txToSign);
+							const signature = rippleKeypairs.sign(signingData, keypair.privateKey);
+
+							// Create the signed transaction by adding signature to the transaction
+							const signedTxJSON = {
+								...txToSign,
+								TxnSignature: signature,
+							};
+
+							// Encode the complete signed transaction
+							const signedTx = rippleBinaryCodec.encode(signedTxJSON);
+							const txId = computeBinaryTransactionHash(signedTx);
+
+							signResult = {
+								id: txId,
+								signedTransaction: signedTx,
+							};
+
+							this.logger.debug("Successfully signed with generated seed approach");
+						} catch (seedError) {
+							this.logger.error("Alternative signing approach also failed:", seedError);
+							throw new Error(`Failed to sign transaction manually: ${e}`);
+						}
+					}
+				} else if (signatorySecret.secret) {
+					// RippleSecretPair format - try ripple-lib first, then manual
+					try {
+						signResult = this.api.sign(txJSON, signatorySecret.secret);
+					} catch (e) {
+						this.logger.warn("ripple-lib signing failed, trying manual approach:", e);
+						const keypair = rippleKeypairs.deriveKeypair(signatorySecret.secret);
+
+						// Ensure txJSON is an object
+						const txObject = typeof txJSON === "string" ? JSON.parse(txJSON) : txJSON;
+
+						// Create transaction copy for signing (with SigningPubKey set BEFORE encoding)
+						const txToSign = {
+							...txObject,
+							SigningPubKey: keypair.publicKey,
+						};
+
+						// Use ripple-binary-codec to encode the transaction for signing
+						const signingData = rippleBinaryCodec.encodeForSigning(txToSign);
+						const signature = rippleKeypairs.sign(signingData, keypair.privateKey);
+
+						// Create the signed transaction by adding signature to the transaction
+						const signedTxJSON = {
+							...txToSign,
+							TxnSignature: signature,
+						};
+
+						// Encode the complete signed transaction
+						const signedTx = rippleBinaryCodec.encode(signedTxJSON);
+
+						signResult = {
+							id: computeBinaryTransactionHash(signedTx),
+							signedTransaction: signedTx,
+						};
+					}
+				} else {
+					throw new Error(`Invalid secret object format for address ${unsignedTx.fromAddress}`);
+				}
+			} else {
+				throw new Error(`Invalid secret format for address ${unsignedTx.fromAddress}`);
+			}
+
+			return {
+				...unsignedTx,
+				id: signResult.id,
+				data: signResult,
+				status: TransactionStatus.Signed,
+			};
+		} catch (error) {
+			this.logger.error("All signing methods failed:", error);
+			throw new Error(`Failed to sign transaction: ${error}`);
+		}
 	}
 
 	async broadcastTransaction(signedTx: RippleSignedTransaction): Promise<RippleBroadcastResult> {

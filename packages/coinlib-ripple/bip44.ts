@@ -19,12 +19,38 @@ export function deriveSignatory(hdKey: string, index: number): RippleSignatory {
 	const privateKey = derived.isNeutered() ? "" : hdNodeToPrivateKey(derived);
 	const publicKey = hdNodeToPublicKey(derived);
 	const address = publicKeyToAddress(publicKey);
+
+	// Create a proper seed from the private key for ripple-lib compatibility
+	let secret: string | { privateKey: string; publicKey: string };
+
+	if (privateKey && !derived.isNeutered()) {
+		// Generate a seed from the derived key's private key using ripple-keypairs
+		try {
+			// Use the private key as entropy to generate a seed that ripple-lib can use
+			const privateKeyBuffer = Buffer.from(privateKey, "hex");
+
+			// Use the first 16 bytes as entropy for seed generation
+			const entropy = privateKeyBuffer.slice(0, 16);
+
+			// Import ripple-keypairs here to avoid circular dependencies
+			const rippleKeypairs = require("ripple-keypairs");
+			const seed = rippleKeypairs.generateSeed({ entropy });
+			secret = seed;
+		} catch (e) {
+			// Fallback to the keypair format if seed generation fails
+			secret = {
+				privateKey,
+				publicKey,
+			};
+		}
+	} else {
+		// Read-only case
+		secret = "";
+	}
+
 	return {
 		address,
-		secret: {
-			privateKey,
-			publicKey,
-		},
+		secret,
 	};
 }
 

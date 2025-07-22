@@ -39,13 +39,10 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 		} else if (isNull(this.server)) {
 			this.web3 = new Web3();
 		} else if (this.server.startsWith("http")) {
-			provider = new Web3.providers.HttpProvider(this.server, {
-				...config.providerOptions,
-				timeout: 120000,
-			});
+			provider = new Web3.providers.HttpProvider(this.server, config.providerOptions);
 			this.web3 = new Web3(provider);
 		} else if (this.server.startsWith("ws")) {
-			provider = new Web3.providers.WebsocketProvider(this.server, { ...config.providerOptions, ...config.providerOptions, timeout: 120000 });
+			provider = new Web3.providers.WebsocketProvider(this.server, config.providerOptions);
 			this.web3 = new Web3(provider);
 		} else {
 			throw new Error(`Invalid ethereum payments fullNode, must start with http or ws: ${this.server}`);
@@ -69,19 +66,20 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 
 		this.eth = this.web3.eth;
 
-		// Set timeouts to -1 so sendRawTransaction doesn't poll or wait for confirmation
-		this.eth.transactionPollingTimeout = -1;
-		this.eth.transactionBlockTimeout = -1;
-		// Set this to 1 so that transactions are considered "confirmed" after 1, not 24 blocks
-		this.eth.transactionConfirmationBlocks = -1;
+		// Configure transaction timeouts for Web3.js v4
+		// Use reasonable timeout values instead of -1 which causes issues
+		this.eth.transactionPollingTimeout = 10000; // 10 seconds
+		this.eth.transactionBlockTimeout = 120; // 120 blocks
+		this.eth.transactionConfirmationBlocks = 1; // Require 1 confirmation
 	}
 
 	protected newContract(...args: ConstructorParameters<typeof Contract>) {
 		const contract = new Contract(...args);
 		contract.setProvider(this.eth.currentProvider);
-		contract.transactionPollingTimeout = -1;
-		contract.transactionBlockTimeout = -1;
-		contract.transactionConfirmationBlocks = -1;
+		// Use reasonable timeout values for contracts
+		contract.transactionPollingTimeout = 10000; // 10 seconds
+		contract.transactionBlockTimeout = 120; // 120 blocks
+		contract.transactionConfirmationBlocks = 1; // Require 1 confirmation
 		return contract;
 	}
 

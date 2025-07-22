@@ -3,7 +3,11 @@ import { RippleAPI } from "ripple-lib";
 import { Logger, assertType, DelegateLogger, isString } from "../ts-common/index.js";
 import promiseRetry from "promise-retry";
 import { BaseRippleConfig, RippleServerAPI } from "./types.js";
-import { PACKAGE_NAME, DEFAULT_NETWORK, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, DEFAULT_TESTNET_SERVER_SINGLE, DEFAULT_MAINNET_SERVER_SINGLE, MAX_API_CALL_RETRIES, RETRYABLE_ERRORS, CONNECTION_ERRORS, getAvailableServers } from "./constants.js";
+import { PACKAGE_NAME, DEFAULT_NETWORK, DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER, MAX_API_CALL_RETRIES, RETRYABLE_ERRORS, CONNECTION_ERRORS, getAvailableServers } from "./constants.js";
+import * as rippleKeypairs from "ripple-keypairs";
+
+// Make ripple-keypairs globally available for ripple-lib
+(global as any).rippleKeypairs = rippleKeypairs;
 
 export abstract class RippleConnected {
 	networkType: NetworkType;

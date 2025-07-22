@@ -364,17 +364,113 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 						return;
 					}
 
-					// Use sendSignedTransaction to broadcast raw signed transaction data
-					this.eth
-						.sendSignedTransaction(cleanTxHex)
-						.then((receipt) => {
-							resolve(buffToHex(Buffer.from(receipt.transactionHash)));
-						})
-						.catch((error: Error) => {
-							reject(error);
-						});
+					// Use sendSignedTransaction with proper error handling for Web3.js v4
+					try {
+						const promiEvent = this.eth.sendSignedTransaction(cleanTxHex);
+
+						// Handle the 'transactionHash' event to get the hash immediately
+						// without waiting for confirmation
+						promiEvent
+							.once("transactionHash", (hash: string) => {
+								resolve(hash);
+							})
+							.catch((reason: unknown) => {
+								const error = reason instanceof Error ? reason : new Error(String(reason));
+								// Check if this is a timeout error but we already got the hash
+								if (error.message.includes("TransactionPollingTimeoutError") || error.message.includes("not mined within")) {
+									// If we already resolved with the hash, this is expected behavior
+									console.warn(`Transaction broadcast timeout (expected): ${error.message}`);
+									return;
+								}
+								reject(error);
+							});
+
+						// Fallback: if no transactionHash event is emitted, use the promise directly
+						// but handle timeout errors gracefully
+						promiEvent
+							.then((receipt: any) => {
+								if (receipt && receipt.transactionHash) {
+									resolve(receipt.transactionHash);
+								}
+							})
+							.catch((reason: unknown) => {
+								const error = reason instanceof Error ? reason : new Error(String(reason));
+								// Only reject if we haven't already resolved with the hash
+								if (error.message.includes("TransactionPollingTimeoutError") || error.message.includes("not mined within")) {
+									// For timeout errors, try to extract the hash from error details
+									const hashMatch = error.message.match(/0x[a-fA-F0-9]{64}/);
+									if (hashMatch) {
+										resolve(hashMatch[0]);
+										return;
+									}
+									// If no hash found, this is a real timeout error
+									reject(new Error(`Transaction broadcast timed out: ${error.message}`));
+								} else {
+									reject(error);
+								}
+							});
+					} catch (syncError) {
+						reject(syncError);
+					}
 				})
 		);
+	}
+
+	/**
+	 * Alternative broadcast method that uses the provider directly to avoid Web3.js timeout issues
+	 */
+	private async sendTransactionRaw(txHex: string): Promise<string> {
+		const cleanTxHex = txHex.startsWith("0x") ? txHex : `0x${txHex}`;
+
+		// Validate hex format
+		if (!/^0x[0-9a-fA-F]*$/.test(cleanTxHex)) {
+			throw new Error("Invalid transaction hex format");
+		}
+
+		// Check for even length (excluding 0x prefix)
+		const hexData = cleanTxHex.slice(2);
+		if (hexData.length % 2 !== 0) {
+			throw new Error("Transaction hex must have even length");
+		}
+
+		try {
+			// Use the provider directly to send the raw transaction
+			const provider = this.eth.currentProvider;
+
+			if (provider && typeof (provider as any).request === "function") {
+				// For modern providers (like MetaMask, HTTP providers with request method)
+				const result = await (provider as any).request({
+					method: "eth_sendRawTransaction",
+					params: [cleanTxHex],
+				});
+				return result;
+			} else if (provider && typeof (provider as any).send === "function") {
+				// For older providers with send method
+				return new Promise((resolve, reject) => {
+					(provider as any).send(
+						{
+							jsonrpc: "2.0",
+							id: Date.now(),
+							method: "eth_sendRawTransaction",
+							params: [cleanTxHex],
+						},
+						(error: any, result: any) => {
+							if (error) {
+								reject(error);
+							} else if (result.error) {
+								reject(new Error(result.error.message || "Transaction failed"));
+							} else {
+								resolve(result.result);
+							}
+						}
+					);
+				});
+			} else {
+				throw new Error("Provider does not support direct transaction sending");
+			}
+		} catch (error) {
+			throw new Error(`Failed to send raw transaction: ${(error as Error).message}`);
+		}
 	}
 
 	async broadcastTransaction(tx: EthereumSignedTransaction): Promise<EthereumBroadcastResult> {
@@ -393,7 +489,27 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 						console.log(`Failed secondary broadcast to blockbook ethereum ${tx.id}: ${url} - ${error.message}`);
 					});
 			}
-			const txId = await this.sendTransactionWithoutConfirmation(tx.data.hex);
+
+			let txId: string;
+			try {
+				// Try the primary broadcast method first
+				txId = await this.sendTransactionWithoutConfirmation(tx.data.hex);
+			} catch (primaryError) {
+				// If primary method fails with timeout error, try the raw method
+				if ((primaryError as Error).message.includes("TransactionPollingTimeoutError") || (primaryError as Error).message.includes("not mined within") || (primaryError as Error).message.includes("timeout")) {
+					console.warn("Primary broadcast method timed out, trying raw method...");
+					try {
+						txId = await this.sendTransactionRaw(tx.data.hex);
+						console.log("Successfully broadcast using raw method");
+					} catch (rawError) {
+						console.error("Raw method also failed, throwing original error");
+						throw primaryError; // Throw the original error for better context
+					}
+				} else {
+					throw primaryError; // Re-throw non-timeout errors immediately
+				}
+			}
+
 			return {
 				id: txId,
 			};
@@ -450,6 +566,56 @@ export abstract class BaseEthereumPayments<Config extends BaseEthereumPaymentsCo
 
 		// This should never be reached, but TypeScript requires it
 		throw lastError || new Error("Broadcast failed after retries");
+	}
+
+	/**
+	 * Enhanced broadcast method specifically designed to handle Web3.js timeout issues
+	 */
+	async broadcastTransactionSafe(tx: EthereumSignedTransaction): Promise<EthereumBroadcastResult> {
+		if (tx.status !== TransactionStatus.Signed) {
+			throw new Error(`Tx ${tx.id} has not status ${TransactionStatus.Signed}`);
+		}
+
+		console.log("🚀 Broadcasting transaction with enhanced error handling...");
+
+		try {
+			// Try the enhanced broadcast first
+			const result = await this.broadcastTransaction(tx);
+			console.log("✅ Transaction broadcast successful");
+			return result;
+		} catch (error) {
+			console.warn("⚠️ Primary broadcast failed, analyzing error...");
+
+			const errorMessage = (error as Error).message;
+
+			// Handle specific Web3.js v4 timeout errors
+			if (errorMessage.includes("TransactionPollingTimeoutError") || errorMessage.includes("not mined within") || errorMessage.includes("timeout")) {
+				console.log("🔄 Detected timeout error, attempting direct broadcast...");
+
+				try {
+					const txId = await this.sendTransactionRaw(tx.data.hex);
+					console.log("✅ Direct broadcast successful");
+					return { id: txId };
+				} catch (rawError) {
+					console.error("❌ Direct broadcast also failed");
+					throw new Error(`Broadcast failed with timeout. Original: ${errorMessage}, Raw: ${(rawError as Error).message}`);
+				}
+			}
+
+			// Handle nonce collision errors with better context
+			if (errorMessage.includes("nonce too low")) {
+				try {
+					const currentNonce = await this.getAddressNextSequenceNumber(tx.fromAddress);
+					const enhancedMessage = `Nonce collision: Transaction nonce ${tx.sequenceNumber} is too low. Current nonce: ${currentNonce}. Please recreate transaction with correct nonce.`;
+					throw new PaymentsError(PaymentsErrorCode.TxSequenceCollision, enhancedMessage);
+				} catch (nonceError) {
+					throw new PaymentsError(PaymentsErrorCode.TxSequenceCollision, errorMessage);
+				}
+			}
+
+			// Re-throw other errors as-is
+			throw error;
+		}
 	}
 
 	/**
