@@ -17,7 +17,7 @@ import {
 	determinePathForIndex,
 	deriveUniPubKeyForPath,
 } from "./helpers.js";
-import { COIN_NAME, COIN_SYMBOL, DECIMAL_PLACES, DEFAULT_EVENT_SERVER, DEFAULT_FULL_NODE, DEFAULT_SOLIDITY_NODE, MIN_BALANCE_SUN, MIN_BALANCE_TRX, PACKAGE_NAME } from "./constants.js";
+import { COIN_NAME, COIN_SYMBOL, DECIMAL_PLACES, NETWORK_ENDPOINTS, MIN_BALANCE_SUN, MIN_BALANCE_TRX, PACKAGE_NAME } from "./constants.js";
 import { BaseTronPaymentsConfig, TronTransactionInfo } from "./types.js";
 import { retryIfDisconnected, toError } from "./utils.js";
 import _ from "lodash";
@@ -38,9 +38,9 @@ export class TronPaymentsUtils implements PaymentsUtils {
 		assertType(BaseTronPaymentsConfig, config);
 		this.networkType = config.network || NetworkType.Mainnet;
 		this.logger = new DelegateLogger(config.logger, PACKAGE_NAME);
-		this.fullNode = config.fullNode || DEFAULT_FULL_NODE;
-		this.solidityNode = config.solidityNode || DEFAULT_SOLIDITY_NODE;
-		this.eventServer = config.eventServer || DEFAULT_EVENT_SERVER;
+		this.fullNode = config.fullNode || NETWORK_ENDPOINTS[this.networkType].fullNode;
+		this.solidityNode = config.solidityNode || NETWORK_ENDPOINTS[this.networkType].solidityNode;
+		this.eventServer = config.eventServer || NETWORK_ENDPOINTS[this.networkType].eventServer;
 		this.tronweb = new TronWeb(this.fullNode, this.solidityNode, this.eventServer);
 	}
 

@@ -10,9 +10,33 @@ export const DECIMAL_PLACES = 6;
 export const MIN_BALANCE_SUN = 100000;
 export const MIN_BALANCE_TRX = 0.1;
 
-export const DEFAULT_FULL_NODE = process.env.TRX_FULL_NODE_URL || "https://api.shasta.trongrid.io";
-export const DEFAULT_SOLIDITY_NODE = process.env.TRX_SOLIDITY_NODE_URL || "https://api.shasta.trongrid.io";
-export const DEFAULT_EVENT_SERVER = process.env.TRX_EVENT_SERVER_URL || "https://api.shasta.trongrid.io";
+// Mainnet endpoints
+export const MAINNET_FULL_NODE = process.env.TRX_MAINNET_FULL_NODE_URL || "https://api.trongrid.io";
+export const MAINNET_SOLIDITY_NODE = process.env.TRX_MAINNET_SOLIDITY_NODE_URL || "https://api.trongrid.io";
+export const MAINNET_EVENT_SERVER = process.env.TRX_MAINNET_EVENT_SERVER_URL || "https://api.trongrid.io";
+
+// Testnet endpoints (Shasta)
+export const TESTNET_FULL_NODE = process.env.TRX_TESTNET_FULL_NODE_URL || "https://api.shasta.trongrid.io";
+export const TESTNET_SOLIDITY_NODE = process.env.TRX_TESTNET_SOLIDITY_NODE_URL || "https://api.shasta.trongrid.io";
+export const TESTNET_EVENT_SERVER = process.env.TRX_TESTNET_EVENT_SERVER_URL || "https://api.shasta.trongrid.io";
+
+// Network configuration mapping
+export const NETWORK_ENDPOINTS = {
+	[NetworkType.Mainnet]: {
+		fullNode: MAINNET_FULL_NODE,
+		solidityNode: MAINNET_SOLIDITY_NODE,
+		eventServer: MAINNET_EVENT_SERVER,
+	},
+	[NetworkType.Testnet]: {
+		fullNode: TESTNET_FULL_NODE,
+		solidityNode: TESTNET_SOLIDITY_NODE,
+		eventServer: TESTNET_EVENT_SERVER,
+	},
+};
+export const DEFAULT_FULL_NODE = NETWORK_ENDPOINTS[NetworkType.Mainnet].fullNode;
+export const DEFAULT_SOLIDITY_NODE = NETWORK_ENDPOINTS[NetworkType.Mainnet].solidityNode;
+export const DEFAULT_EVENT_SERVER = NETWORK_ENDPOINTS[NetworkType.Mainnet].eventServer;
+
 export const DEFAULT_FEE_LEVEL = FeeLevel.Medium;
 
 export const TX_EXPIRATION_EXTENSION_SECONDS = 59 * 60; // + 1 = 60 mins
