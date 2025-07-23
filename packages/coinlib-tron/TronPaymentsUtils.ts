@@ -211,10 +211,10 @@ export class TronPaymentsUtils implements PaymentsUtils {
 				isExecuted,
 				isConfirmed,
 				confirmations,
-				confirmationId: block ? String(block) : null,
+				confirmationId: currentBlock.blockID,
 				confirmationTimestamp,
 				currentBlockNumber,
-				confirmationNumber: currentBlock.blockID,
+				confirmationNumber: block || undefined,
 				status,
 				data: {
 					...tx,
