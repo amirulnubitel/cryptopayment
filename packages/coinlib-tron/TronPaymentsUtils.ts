@@ -213,6 +213,8 @@ export class TronPaymentsUtils implements PaymentsUtils {
 				confirmations,
 				confirmationId: block ? String(block) : null,
 				confirmationTimestamp,
+				currentBlockNumber,
+				confirmationNumber: currentBlock.blockID,
 				status,
 				data: {
 					...tx,
