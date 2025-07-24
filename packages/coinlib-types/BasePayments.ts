@@ -2,6 +2,19 @@ import { Numeric } from "../ts-common/index.js";
 import { BalanceResult, BaseUnsignedTransaction, BaseSignedTransaction, BaseTransactionInfo, BaseBroadcastResult, CreateTransactionOptions, FeeOption, ResolvedFeeOption, BaseConfig, Payport, FromTo, ResolveablePayport, UtxoInfo, PayportOutput } from "./types.js";
 import { PaymentsUtils } from "./PaymentsUtils.js";
 
+// Type definitions for key management
+export interface CryptographicKeyPair {
+	publicKey: Buffer | Uint8Array | string;
+	privateKey?: Buffer | Uint8Array | string;
+	toWIF?(): string;
+	sign?(hash: Buffer): Buffer;
+}
+
+export interface CryptographicSignatory {
+	address: string;
+	secret: string | CryptographicKeyPair | { privateKey: string; publicKey: string };
+}
+
 /**
  * An interface that provides the necessary tools for accepting and sending payments for a currency.
  */
@@ -156,3 +169,63 @@ export interface BasePayments<Config extends BaseConfig, UnsignedTransaction ext
 }
 
 export type AnyPayments<C extends object = any> = BasePayments<C, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, BaseTransactionInfo>;
+
+/**
+ * Extended payments interface that includes key management methods.
+ * This interface combines the base payments functionality with key management operations.
+ */
+export interface PaymentsInterface<Config extends BaseConfig = BaseConfig> extends BasePayments<Config, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, BaseTransactionInfo> {
+	/**
+	 * Get the private key for a given index.
+	 * Used by Ethereum, Tron, and other account-based cryptocurrencies.
+	 *
+	 * @param index - The index of the account/address
+	 * @returns Promise resolving to the private key as a string
+	 */
+	getPrivateKey?(index: number): Promise<string> | string;
+
+	/**
+	 * Get the key pair (public and private key) for a given index.
+	 * Used by Bitcoin-like UTXO cryptocurrencies (Bitcoin, Bitcoin Cash, Dogecoin, Litecoin).
+	 *
+	 * @param index - The index of the key pair
+	 * @returns The key pair object containing public and private keys
+	 */
+	getKeyPair?(index: number): CryptographicKeyPair;
+
+	/**
+	 * Get the hot signatory (hot wallet credentials).
+	 * Used by Ripple and Stellar for multi-account setups.
+	 *
+	 * @returns The hot signatory object containing address and secret
+	 */
+	getHotSignatory?(): CryptographicSignatory;
+
+	/**
+	 * Get the deposit signatory (deposit wallet credentials).
+	 * Used by Ripple and Stellar for multi-account setups.
+	 *
+	 * @returns The deposit signatory object containing address and secret
+	 */
+	getDepositSignatory?(): CryptographicSignatory;
+}
+
+/**
+ * Convenience type aliases for different types of payment interfaces
+ */
+
+/** Payments interface with private key management (Ethereum, Tron) */
+export interface PrivateKeyPaymentsInterface<Config extends BaseConfig = BaseConfig> extends PaymentsInterface<Config> {
+	getPrivateKey(index: number): Promise<string> | string;
+}
+
+/** Payments interface with key pair management (Bitcoin-like) */
+export interface KeyPairPaymentsInterface<Config extends BaseConfig = BaseConfig> extends PaymentsInterface<Config> {
+	getKeyPair(index: number): CryptographicKeyPair;
+}
+
+/** Payments interface with signatory management (Ripple, Stellar) */
+export interface SignatoryPaymentsInterface<Config extends BaseConfig = BaseConfig> extends PaymentsInterface<Config> {
+	getHotSignatory(): CryptographicSignatory;
+	getDepositSignatory(): CryptographicSignatory;
+}

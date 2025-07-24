@@ -3,6 +3,50 @@ import { requiredOptionalCodec, extendCodec, enumCodec, nullable, DateT, Logger,
 import { SUPPORTED_NETWORK_SYMBOLS } from "./constants.js";
 
 export type SupportedCoinPaymentsSymbol = (typeof SUPPORTED_NETWORK_SYMBOLS)[number];
+
+// Network support configuration for each coin
+export const NETWORK_SUPPORT_CONFIG = {
+	mainnet: {
+		BCH: true,
+		BTC: true,
+		DOGE: true,
+		ETH: true,
+		LTC: true,
+		TRX: true,
+		XLM: true,
+		XRP: true,
+	},
+	testnet: {
+		BCH: false,
+		BTC: true,
+		DOGE: false,
+		ETH: true,
+		LTC: false,
+		TRX: true,
+		XLM: true,
+		XRP: true,
+	},
+} as const;
+
+// Type for network support configuration
+export type NetworkSupportConfig = typeof NETWORK_SUPPORT_CONFIG;
+export type MainnetSupportConfig = typeof NETWORK_SUPPORT_CONFIG.mainnet;
+export type TestnetSupportConfig = typeof NETWORK_SUPPORT_CONFIG.testnet;
+
+// Helper type to get supported coins for a specific network
+export type SupportedCoinsForNetwork<T extends NetworkType> = {
+	[K in SupportedCoinPaymentsSymbol]: T extends NetworkType.Mainnet ? (typeof NETWORK_SUPPORT_CONFIG.mainnet)[K] : (typeof NETWORK_SUPPORT_CONFIG.testnet)[K];
+};
+
+// Get coins that are supported on a specific network
+export type EnabledCoinsForMainnet = {
+	[K in SupportedCoinPaymentsSymbol]: (typeof NETWORK_SUPPORT_CONFIG.mainnet)[K] extends true ? K : never;
+}[SupportedCoinPaymentsSymbol];
+
+export type EnabledCoinsForTestnet = {
+	[K in SupportedCoinPaymentsSymbol]: (typeof NETWORK_SUPPORT_CONFIG.testnet)[K] extends true ? K : never;
+}[SupportedCoinPaymentsSymbol];
+
 const supportedNetworkSymbolsMap: { [k in SupportedCoinPaymentsSymbol]: null } = {
 	BCH: null,
 	BTC: null,
@@ -46,6 +90,41 @@ export const BaseConfig = t.partial(
 	"BaseConfig"
 );
 export type BaseConfig = t.TypeOf<typeof BaseConfig>;
+
+/**
+ * Enhanced config that includes network support validation
+ */
+export const NetworkAwareConfig = t.intersection(
+	[
+		BaseConfig,
+		t.partial({
+			coinSymbol: SupportedCoinPaymentsSymbol,
+			validateNetworkSupport: t.boolean, // Whether to validate coin/network compatibility
+		}),
+	],
+	"NetworkAwareConfig"
+);
+export type NetworkAwareConfig = t.TypeOf<typeof NetworkAwareConfig>;
+
+/**
+ * Config specifically for supported coin/network combinations
+ */
+export interface SupportedNetworkConfig extends BaseConfig {
+	network: NetworkType;
+	coinSymbol: SupportedCoinPaymentsSymbol;
+}
+
+/**
+ * Type guard to check if a config represents a supported coin/network combination
+ */
+export function isSupportedNetworkConfig(config: BaseConfig): config is SupportedNetworkConfig {
+	if (!config.network || !("coinSymbol" in config)) {
+		return false;
+	}
+
+	const typedConfig = config as SupportedNetworkConfig;
+	return isCoinSupportedOnNetwork(typedConfig.coinSymbol, typedConfig.network);
+}
 
 export const KeyPairsConfigParam = t.union([t.array(NullableOptionalString), t.record(t.number, NullableOptionalString)], "KeyPairsConfigParam");
 export type KeyPairsConfigParam = t.TypeOf<typeof KeyPairsConfigParam>;
@@ -497,3 +576,77 @@ export const TransactionHistoryResult = t.type(
 export type TransactionHistoryResult = t.TypeOf<typeof TransactionHistoryResult>;
 
 export type FunctionPropertyNames<T> = { [K in keyof T]: T[K] extends Function ? K : never }[keyof T];
+
+/**
+ * Utility functions for network support configuration
+ */
+
+/**
+ * Check if a coin is supported on a specific network
+ */
+export function isCoinSupportedOnNetwork(coin: SupportedCoinPaymentsSymbol, network: NetworkType): boolean {
+	if (network === NetworkType.Mainnet) {
+		return NETWORK_SUPPORT_CONFIG.mainnet[coin];
+	} else {
+		return NETWORK_SUPPORT_CONFIG.testnet[coin];
+	}
+}
+
+/**
+ * Get all supported coins for a specific network
+ */
+export function getSupportedCoinsForNetwork(network: NetworkType): SupportedCoinPaymentsSymbol[] {
+	const config = network === NetworkType.Mainnet ? NETWORK_SUPPORT_CONFIG.mainnet : NETWORK_SUPPORT_CONFIG.testnet;
+
+	return Object.entries(config)
+		.filter(([_, supported]) => supported)
+		.map(([coin, _]) => coin as SupportedCoinPaymentsSymbol);
+}
+
+/**
+ * Get all unsupported coins for a specific network
+ */
+export function getUnsupportedCoinsForNetwork(network: NetworkType): SupportedCoinPaymentsSymbol[] {
+	const config = network === NetworkType.Mainnet ? NETWORK_SUPPORT_CONFIG.mainnet : NETWORK_SUPPORT_CONFIG.testnet;
+
+	return Object.entries(config)
+		.filter(([_, supported]) => !supported)
+		.map(([coin, _]) => coin as SupportedCoinPaymentsSymbol);
+}
+
+/**
+ * Validate if a coin/network combination is supported
+ */
+export function validateCoinNetworkSupport(coin: SupportedCoinPaymentsSymbol, network: NetworkType): { isSupported: boolean; message?: string } {
+	const isSupported = isCoinSupportedOnNetwork(coin, network);
+
+	if (!isSupported) {
+		return {
+			isSupported: false,
+			message: `${coin} is not supported on ${network}. Supported networks for ${coin}: ${NETWORK_SUPPORT_CONFIG.mainnet[coin] ? "mainnet" : ""}${NETWORK_SUPPORT_CONFIG.mainnet[coin] && NETWORK_SUPPORT_CONFIG.testnet[coin] ? ", " : ""}${
+				NETWORK_SUPPORT_CONFIG.testnet[coin] ? "testnet" : ""
+			}`.trim(),
+		};
+	}
+
+	return { isSupported: true };
+}
+
+/**
+ * Get network support summary
+ */
+export function getNetworkSupportSummary(): {
+	mainnet: { supported: SupportedCoinPaymentsSymbol[]; unsupported: SupportedCoinPaymentsSymbol[] };
+	testnet: { supported: SupportedCoinPaymentsSymbol[]; unsupported: SupportedCoinPaymentsSymbol[] };
+} {
+	return {
+		mainnet: {
+			supported: getSupportedCoinsForNetwork(NetworkType.Mainnet),
+			unsupported: getUnsupportedCoinsForNetwork(NetworkType.Mainnet),
+		},
+		testnet: {
+			supported: getSupportedCoinsForNetwork(NetworkType.Testnet),
+			unsupported: getUnsupportedCoinsForNetwork(NetworkType.Testnet),
+		},
+	};
+}
