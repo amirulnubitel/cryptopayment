@@ -1,6 +1,6 @@
 {
 	"name": "coinlib-sdk",
-	"version": "1.0.9",
+	"version": "1.0.10",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
 	"main": "dist/cjs/coinlib/index.js",

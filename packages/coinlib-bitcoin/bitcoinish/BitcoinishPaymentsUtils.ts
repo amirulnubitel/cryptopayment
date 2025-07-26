@@ -189,7 +189,7 @@ export abstract class BitcoinishPaymentsUtils extends BlockbookConnected impleme
 		const confirmedBalance = this.toMainDenominationBigNumber(result.balance);
 		const unconfirmedBalance = this.toMainDenominationBigNumber(result.unconfirmedBalance);
 		const spendableBalance = confirmedBalance.plus(unconfirmedBalance);
-		this.logger.debug("getBalance", address, confirmedBalance, unconfirmedBalance);
+		this.logger.debug("getBalance", address, confirmedBalance.toString(), unconfirmedBalance.toString());
 		return {
 			confirmedBalance: confirmedBalance.toString(),
 			unconfirmedBalance: unconfirmedBalance.toString(),

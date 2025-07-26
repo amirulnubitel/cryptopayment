@@ -243,7 +243,7 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 	private feeRateToSatoshis({ feeRate, feeRateType }: FeeRate, inputUtxos: UtxoInfo[], changeOutputCount: number, externalOutputAddresses: string[]): number {
 		if (feeRateType === FeeRateType.BasePerWeight) {
 			const estimatedTxSize = this.estimateTxSize(inputUtxos, changeOutputCount, externalOutputAddresses);
-			this.logger.debug(`${this.coinSymbol} buildPaymentTx - ` + `Estimated tx size of ${estimatedTxSize} vbytes for a tx with ${inputUtxos.length} inputs, ` + `${externalOutputAddresses.length} external outputs, and ${changeOutputCount} change outputs`);
+			// this.logger.debug(`${this.coinSymbol} buildPaymentTx - ` + `Estimated tx size of ${estimatedTxSize} vbytes for a tx with ${inputUtxos.length} inputs, ` + `${externalOutputAddresses.length} external outputs, and ${changeOutputCount} change outputs`);
 			return Number.parseFloat(feeRate) * estimatedTxSize;
 		} else if (feeRateType === FeeRateType.Main) {
 			return this.toBaseDenominationNumber(feeRate);
@@ -283,9 +283,9 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 		}
 
 		const result = Math.ceil(feeSat);
-		this.logger.debug(
-			`${this.coinSymbol} buildPaymentTx - ` + `Estimated fee of ${result} sat for target rate ${targetRate.feeRate} ${targetRate.feeRateType} for a tx with ` + `${inputUtxos.length} inputs, ${externalOutputAddresses.length} external outputs, and ${changeOutputCount} change outputs`
-		);
+		// this.logger.debug(
+		// 	`${this.coinSymbol} buildPaymentTx - ` + `Estimated fee of ${result} sat for target rate ${targetRate.feeRate} ${targetRate.feeRateType} for a tx with ` + `${inputUtxos.length} inputs, ${externalOutputAddresses.length} external outputs, and ${changeOutputCount} change outputs`
+		// );
 		return result;
 	}
 
@@ -311,7 +311,7 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 		const outputCount = tbc.externalOutputs.length;
 		const amountChangePerOutput = Math.floor(totalAdjustment / outputCount);
 		totalAdjustment = amountChangePerOutput * outputCount;
-		this.logger.log(`${this.coinSymbol} buildPaymentTx - Adjusting external output total (${tbc.externalOutputTotal} sat) by ${totalAdjustment} sat ` + `across ${outputCount} outputs (${amountChangePerOutput} sat each) for ${description}`);
+		// this.logger.log(`${this.coinSymbol} buildPaymentTx - Adjusting external output total (${tbc.externalOutputTotal} sat) by ${totalAdjustment} sat ` + `across ${outputCount} outputs (${amountChangePerOutput} sat each) for ${description}`);
 		for (let i = 0; i < outputCount; i++) {
 			const externalOutput = tbc.externalOutputs[i];
 			// Explicitly check value before subtracting for an accurate error message
@@ -327,7 +327,7 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 			externalOutput.satoshis += amountChangePerOutput;
 		}
 		tbc.externalOutputTotal += totalAdjustment;
-		this.logger.log(`${this.coinSymbol} buildPaymentTx - Adjusted external output total from ${totalBefore} sat to ${tbc.externalOutputTotal} sat for ${description}`);
+		// this.logger.log(`${this.coinSymbol} buildPaymentTx - Adjusted external output total from ${totalBefore} sat to ${tbc.externalOutputTotal} sat for ${description}`);
 	}
 
 	private adjustTxFee(tbc: BitcoinishTxBuildContext, newFeeSat: number, description: string): void {
@@ -345,9 +345,7 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 	}
 
 	private applyFeeAdjustment(tbc: BitcoinishTxBuildContext, feeSatAdjustment: number, description: string): void {
-		const feeBefore = tbc.feeSat;
 		tbc.feeSat += feeSatAdjustment;
-		this.logger.log(`${this.coinSymbol} buildPaymentTx - Adjusted fee from ${feeBefore} sat to ${tbc.feeSat} sat for ${description}`);
 	}
 
 	/* Select inputs, calculate appropriate fee, set fee, adjust output amounts if necessary */
@@ -362,7 +360,10 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 
 		// insufficient utxos
 		if (tbc.externalOutputTotal + tbc.feeSat > tbc.inputTotal) {
-			throw new PaymentsError(PaymentsErrorCode.TxInsufficientBalance, `${this.coinSymbol} buildPaymentTx - You do not have enough UTXOs (${tbc.inputTotal} sat) ` + `to send ${tbc.externalOutputTotal} sat with ${tbc.feeSat} sat fee`);
+			throw new PaymentsError(
+				PaymentsErrorCode.TxInsufficientBalance,
+				`${this.coinSymbol} You do not have enough balance (${this.toMainDenominationString(tbc.inputTotal)}) ` + `to send ${this.toMainDenominationString(tbc.externalOutputTotal)} with ${this.toMainDenominationString(tbc.feeSat)} fee`
+			);
 		}
 	}
 
@@ -446,7 +447,7 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 			if (this.isIdealUtxoSelection(tbc, potentialIdealInputs, idealSolutionFeeSat)) {
 				tbc.inputUtxos.push(utxo);
 				tbc.inputTotal += utxo.satoshis;
-				this.logger.log(`${this.coinSymbol} buildPaymentTx - ` + `Found ideal ${this.coinSymbol} input utxo solution to send ${tbc.desiredOutputTotal} sat ` + `${tbc.recipientPaysFee ? "less" : "plus"} fee of ${idealSolutionFeeSat} sat ` + `using single utxo ${utxo.txid}:${utxo.vout}`);
+				// this.logger.log(`${this.coinSymbol} buildPaymentTx - ` + `Found ideal ${this.coinSymbol} input utxo solution to send ${tbc.desiredOutputTotal} sat ` + `${tbc.recipientPaysFee ? "less" : "plus"} fee of ${idealSolutionFeeSat} sat ` + `using single utxo ${utxo.txid}:${utxo.vout}`);
 				this.adjustTxFee(tbc, idealSolutionFeeSat, "ideal solution fee");
 				return;
 			}
@@ -613,10 +614,10 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 		this.selectInputUtxos(tbc);
 		tbc.inputUtxos = tbc.inputUtxos.sort((a, b) => (`${a.txid}${a.vout}` > `${b.txid}${b.vout}` && 1) || -1);
 
-		this.logger.debug(`${this.coinSymbol} buildPaymentTx - context after utxo input selection`, tbc);
+		// this.logger.debug(`${this.coinSymbol} buildPaymentTx - context after utxo input selection`, tbc);
 
 		this.allocateChangeOutputs(tbc);
-		this.logger.debug(`${this.coinSymbol} buildPaymentTx - context after allocating change outputs`, tbc);
+		// this.logger.debug(`${this.coinSymbol} buildPaymentTx - context after allocating change outputs`, tbc);
 
 		const estimatedWeight = this.estimateTxSize(tbc.inputUtxos, tbc.changeOutputs.length, tbc.externalOutputAddresses);
 
@@ -664,7 +665,7 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 			// Distribute change proportional to each change outputs weight. Floored to not exceed inputTotal
 			const changeSat = Math.floor(tbc.totalChange * (weight / totalChangeWeight));
 			if (changeSat <= this.dustThreshold || changeSat < this.minChangeSat) {
-				this.logger.debug(`${this.coinSymbol} buildPaymentTx - desired change output ${i} with weight ` + `${weight}/${totalChangeWeight} is below dust threshold or minChange, ` + `reducing total weight to ${totalChangeWeight - weight}`);
+				// this.logger.debug(`${this.coinSymbol} buildPaymentTx - desired change output ${i} with weight ` + `${weight}/${totalChangeWeight} is below dust threshold or minChange, ` + `reducing total weight to ${totalChangeWeight - weight}`);
 				totalChangeWeight -= weight;
 			} else {
 				tbc.changeOutputs.push({ address, satoshis: changeSat });
@@ -672,12 +673,12 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 			}
 		}
 
-		this.logger.debug(`${this.coinSymbol} buildPaymentTx`, {
-			changeOutputWeights,
-			totalChangeWeight,
-			totalChangeAllocated,
-			changeOutputs: tbc.changeOutputs,
-		});
+		// this.logger.debug(`${this.coinSymbol} buildPaymentTx`, {
+		// 	changeOutputWeights,
+		// 	totalChangeWeight,
+		// 	totalChangeAllocated,
+		// 	changeOutputs: tbc.changeOutputs,
+		// });
 
 		return totalChangeAllocated;
 	}
@@ -752,10 +753,10 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 
 	async createMultiOutputTransaction(from: number, to: PayportOutput[], options: CreateTransactionOptions = {}): Promise<BitcoinishUnsignedTransaction> {
 		assertType(t.array(PayportOutput), to);
-		this.logger.debug("createMultiOutputTransaction", from, to, options);
+		// this.logger.debug("createMultiOutputTransaction", from, to, options);
 
 		const unusedUtxos = options.availableUtxos || (await this.getUtxos(from));
-		this.logger.debug("createMultiOutputTransaction unusedUtxos", unusedUtxos);
+		// this.logger.debug("createMultiOutputTransaction unusedUtxos", unusedUtxos);
 
 		const { address: fromAddress } = await this.resolvePayport(from);
 
@@ -768,7 +769,7 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 
 		const maxFeePercent = new BigNumber(options.maxFeePercent ?? DEFAULT_MAX_FEE_PERCENT).toNumber();
 		const { targetFeeLevel, targetFeeRate, targetFeeRateType } = await this.resolveFeeOption(options);
-		this.logger.debug("createMultiOutputTransaction resolvedFeeOption " + `${targetFeeLevel} ${targetFeeRate} ${targetFeeRateType}`);
+		// this.logger.debug("createMultiOutputTransaction resolvedFeeOption " + `${targetFeeLevel} ${targetFeeRate} ${targetFeeRateType}`);
 
 		let changeAddress = [fromAddress];
 		if (options.changeAddress) {
