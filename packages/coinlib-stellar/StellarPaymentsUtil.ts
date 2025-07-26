@@ -1,6 +1,5 @@
 import { AutoFeeLevels, BalanceResult, FeeLevel, FeeRate, FeeRateType, PaymentsUtils, Payport, TransactionStatus, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber, NetworkType } from "../coinlib-common/index.js";
 import { isNil, assertType, Numeric, isMatchingError } from "../ts-common/index.js";
-import * as Stellar from "@stellar/stellar-sdk";
 
 import { toMainDenominationString, toBaseDenominationString, isValidAddress, isValidExtraId, determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
 import { StellarConnected } from "./StellarConnected.js";

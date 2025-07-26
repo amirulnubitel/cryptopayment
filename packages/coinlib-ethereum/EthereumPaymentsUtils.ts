@@ -1,5 +1,5 @@
 import { PaymentsUtils, Payport, AutoFeeLevels, FeeRate, FeeRateType, NetworkType, BalanceResult, TransactionStatus, BlockInfo, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber, buffToHex, hexToBuff, strip0x, prepend0x } from "../coinlib-common/index.js";
-import { Logger, DelegateLogger, assertType, isNull, Numeric, isNumber } from "../ts-common/index.js";
+import { Logger, DelegateLogger, assertType, Numeric } from "../ts-common/index.js";
 import { BlockbookEthereum } from "blockbook-client";
 import InputDataDecoder from "ethereum-input-data-decoder";
 import Web3 from "web3";
@@ -12,7 +12,7 @@ import { NetworkData } from "./NetworkData.js";
 import { retryIfDisconnected, deriveProxyCreate2Address } from "./utils.js";
 import { UnitConvertersUtil } from "./UnitConvertersUtil.js";
 import * as SIGNATURE from "./erc20/constants.js";
-import * as ethJsUtil from "ethereumjs-util";
+import * as ethJsUtil from "@ethereumjs/util";
 import { determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
 
 export class EthereumPaymentsUtils extends UnitConvertersUtil implements PaymentsUtils {
@@ -200,11 +200,11 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 	}
 
 	privateKeyToAddress(prv: string): string {
-		return this.standardizeAddressOrThrow(buffToHex(ethJsUtil.privateToAddress(hexToBuff(prv))));
+		return this.standardizeAddressOrThrow(buffToHex(Buffer.from(ethJsUtil.privateToAddress(hexToBuff(prv)))));
 	}
 
 	publicKeyToAddress(pub: string): string {
-		return this.standardizeAddressOrThrow(buffToHex(ethJsUtil.publicToAddress(hexToBuff(pub), true)));
+		return this.standardizeAddressOrThrow(buffToHex(Buffer.from(ethJsUtil.publicToAddress(hexToBuff(pub), true))));
 	}
 
 	private _getPayportValidationMessage(payport: Payport): string | undefined {

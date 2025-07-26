@@ -26,7 +26,7 @@ export function isValidPrivateKey(privateKey: string): boolean {
 	try {
 		privateKeyToAddress(privateKey);
 		return true;
-	} catch (e) {
+	} catch {
 		return false;
 	}
 }

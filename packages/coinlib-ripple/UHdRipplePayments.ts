@@ -1,5 +1,5 @@
 import _ from "lodash";
-import { UHdRipplePaymentsConfig, SeedRipplePaymentsConfig, RippleSignatory } from "./types.js";
+import { UHdRipplePaymentsConfig, SeedRipplePaymentsConfig } from "./types.js";
 import { determineHdNode } from "../coinlib-common/index.js";
 import { HdRipplePayments } from "./HdRipplePayments.js";
 import { UHD_PAYMENTS_CONFIG_OMIT_FIELDS } from "./constants.js";

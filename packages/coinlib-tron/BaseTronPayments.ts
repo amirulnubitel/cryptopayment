@@ -1,10 +1,10 @@
 import { Transaction as TronTransaction } from "tronweb";
 import _ from "lodash";
-import { BalanceResult, BasePayments, TransactionStatus, FeeLevel, FeeOption, FeeRateType, FeeOptionCustom, ResolvedFeeOption, Payport, FromTo, ResolveablePayport, DerivablePayport, PaymentsError, PaymentsErrorCode, PayportOutput } from "../coinlib-common/index.js";
+import { BalanceResult, BasePayments, TransactionStatus, FeeLevel, FeeOption, FeeRateType, FeeOptionCustom, ResolvedFeeOption, Payport, FromTo, ResolveablePayport, PaymentsError, PaymentsErrorCode, PayportOutput } from "../coinlib-common/index.js";
 import { isType, Numeric } from "../ts-common/index.js";
 
 import { TronTransactionInfo, TronUnsignedTransaction, TronSignedTransaction, TronBroadcastResult, CreateTransactionOptions, BaseTronPaymentsConfig, TronWebTransaction } from "./types.js";
-import { toBaseDenominationNumber, isValidAddress, toMainDenominationBigNumber } from "./helpers.js";
+import { toBaseDenominationNumber, isValidAddress } from "./helpers.js";
 import { toError } from "./utils.js";
 import { MIN_BALANCE_SUN, MIN_BALANCE_TRX, DEFAULT_FEE_LEVEL, EXPIRATION_FUDGE_MS, TX_EXPIRATION_EXTENSION_SECONDS } from "./constants.js";
 import { TronPaymentsUtils } from "./TronPaymentsUtils.js";
@@ -171,7 +171,7 @@ export abstract class BaseTronPayments<Config extends BaseTronPaymentsConfig> ex
 					await this._retryDced(() => this.tronweb.trx.getTransaction(tx.id));
 					success = true;
 					rebroadcast = true;
-				} catch (e) {
+				} catch {
 					const expiration = tx.data && (tx.data as TronTransaction).raw_data.expiration;
 					if (expiration && Date.now() > expiration + EXPIRATION_FUDGE_MS) {
 						throw new PaymentsError(PaymentsErrorCode.TxExpired, "Transaction has expired");

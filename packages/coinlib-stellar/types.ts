@@ -1,10 +1,6 @@
 import * as t from "io-ts";
-import { extendCodec, Logger, instanceofCodec, nullable, Numeric } from "../ts-common/index.js";
+import { extendCodec, instanceofCodec, nullable } from "../ts-common/index.js";
 import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, Payport, FromTo } from "../coinlib-common/index.js";
-import * as Stellar from "@stellar/stellar-sdk";
-
-type NonFunctionPropertyNames<T> = { [K in keyof T]: T[K] extends Function ? never : K }[keyof T];
-type NonFunctionProperties<T> = Pick<T, NonFunctionPropertyNames<T>>;
 
 export type StellarCollectionPage<T extends any> = any; // Stellar.Horizon.BaseResponse and ServerApi not available
 export type StellarRawTransaction = any; // NonFunctionProperties<Stellar.ServerApi.TransactionRecord>;

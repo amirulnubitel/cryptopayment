@@ -17,11 +17,6 @@ const ec = new EC("secp256k1");
 export const derivationPath = "m/44'/195'/0'";
 const derivationPathParts = derivationPath.split("/").slice(1);
 
-type HDKey<K> = {
-	depth: number;
-	derive: (path: string | number, hardened?: boolean) => K;
-};
-
 export function deriveAddress(xpub: string, index: number): string {
 	if (!isValidXpub(xpub)) {
 		throw new Error("Invalid xpub");

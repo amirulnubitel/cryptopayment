@@ -803,7 +803,7 @@ export abstract class BitcoinishPayments<Config extends BaseConfig> extends Bitc
 
 		paymentTx.rawHex = unsignedTxHex;
 		paymentTx.rawHash = sha256FromHex(unsignedTxHex);
-		this.logger.debug("createMultiOutputTransaction data", paymentTx);
+		// this.logger.debug("createMultiOutputTransaction data", paymentTx);
 		const feeMain = paymentTx.fee;
 
 		let resultToAddress = "batch";

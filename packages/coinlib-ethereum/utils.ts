@@ -2,7 +2,8 @@ import { isMatchingError, isString, Logger } from "../ts-common/index.js";
 import { BlockbookEthereum, NormalizedTxEthereum } from "blockbook-client";
 import promiseRetry from "promise-retry";
 import { buffToHex, hexToBuff, numericToHex, strip0x, prepend0x } from "../coinlib-common/index.js";
-import { rlp, keccak, keccakFromHexString } from "ethereumjs-util";
+import { RLP } from "@ethereumjs/rlp";
+import { keccak256 } from "ethereum-cryptography/keccak";
 
 import { EthereumBlockbookConnectedConfig } from "./types.js";
 import { ETHEREUM_ADDRESS_REGEX, TOKEN_PROXY_DATA, WELL_FORMED_HEX_REGEX } from "./constants.js";
@@ -124,9 +125,9 @@ export function assertWellFormedHex(x: string): string {
 export function sha3(valueHex: string | Buffer): string {
 	if (isString(valueHex)) {
 		assertWellFormedHex(valueHex);
-		return buffToHex(keccakFromHexString(valueHex));
+		return buffToHex(Buffer.from(keccak256(hexToBuff(valueHex))));
 	}
-	return buffToHex(keccak(valueHex));
+	return buffToHex(Buffer.from(keccak256(valueHex)));
 }
 
 /**
@@ -165,5 +166,5 @@ export function deriveCreate1Address(senderAddress: string, nonce: number): stri
 	if (nonce < 0 || nonce >= Number.MAX_SAFE_INTEGER) {
 		// throw new Error(`Invalid nonce provided to deriveCreate1Address: ${nonce}`)
 	}
-	return prepend0x(sha3(rlp.encode([senderAddress.toLowerCase(), nonce])).slice(-40));
+	return prepend0x(sha3(Buffer.from(RLP.encode([senderAddress.toLowerCase(), nonce]))).slice(-40));
 }

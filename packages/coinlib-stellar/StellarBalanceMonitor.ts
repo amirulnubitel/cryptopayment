@@ -65,7 +65,7 @@ export class StellarBalanceMonitor extends StellarConnected implements BalanceMo
 		const limit = 10;
 		let lastTx: StellarRawTransaction | undefined;
 		let transactionPage: StellarCollectionPage<StellarRawTransaction> | undefined;
-		let transactions: StellarRawTransaction[] | undefined;
+
 		while (
 			isUndefined(transactionPage) ||
 			(transactionPage.records.length === limit &&

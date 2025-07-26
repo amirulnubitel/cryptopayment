@@ -1,5 +1,5 @@
 import { EthereumSignatory } from "./types.js";
-import { pubToAddress } from "ethereumjs-util";
+import { publicToAddress } from "@ethereumjs/util";
 import { generateNewSeed, HdKeyUtils, isValidHdKey, isValidXprv, isValidXpub } from "../coinlib-common/index.js";
 
 import { DEFAULT_DERIVATION_PATH } from "./constants.js";
@@ -21,7 +21,7 @@ export class EthereumBIP44 extends HdKeyUtils {
 	}
 
 	publicKeyToAddress(pubKeyBuffer: Buffer): string {
-		return buffToHex(pubToAddress(pubKeyBuffer, true));
+		return buffToHex(Buffer.from(publicToAddress(pubKeyBuffer, true)));
 	}
 
 	publicKeyToString(pubKeyBuffer: Buffer): string {

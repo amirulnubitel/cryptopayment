@@ -9,7 +9,6 @@ import { UHdRipplePayments } from "./UHdRipplePayments.js";
 import { AccountRipplePayments } from "./AccountRipplePayments.js";
 import { RipplePaymentsUtils } from "./RipplePaymentsUtils.js";
 import { RippleBalanceMonitor } from "./RippleBalanceMonitor.js";
-import { RippleConnected } from "./RippleConnected.js";
 
 export class RipplePaymentsFactory extends PaymentsFactory<BaseRippleConfig, RipplePaymentsUtils, BaseRipplePayments<BaseRippleConfig>, RippleBalanceMonitor> {
 	readonly packageName = PACKAGE_NAME;

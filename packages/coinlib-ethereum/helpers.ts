@@ -1,7 +1,7 @@
 import { NetworkType, bip32, hexToBuff } from "../coinlib-common/index.js";
 import { ETHEREUM_COINTYPES, ETHEREUM_SUPPORTED_ADDRESS_TYPES, ETHEREUM_ADDRESS_REGEX } from "./constants.js";
 import { AddressType } from "./types.js";
-import { keccak } from "ethereumjs-util";
+import { keccak256 } from "ethereum-cryptography/keccak";
 
 export function isSupportedAddressType(addressType: string): boolean {
 	return ETHEREUM_SUPPORTED_ADDRESS_TYPES.map((at) => at.toString()).includes(addressType);
@@ -44,7 +44,7 @@ export function toChecksumAddress(address: string): string {
 
 	// Remove 0x prefix for processing
 	const addr = address.slice(2).toLowerCase();
-	const hash = keccak(Buffer.from(addr, "utf8")).toString("hex");
+	const hash = Buffer.from(keccak256(Buffer.from(addr, "utf8"))).toString("hex");
 
 	let checksum = "0x";
 	for (let i = 0; i < addr.length; i++) {

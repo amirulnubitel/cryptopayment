@@ -39,7 +39,7 @@ export function isValidAddress(
 		}
 		// undefined format -> any format is acceptable
 		return true;
-	} catch (e) {
+	} catch {
 		return false;
 	}
 }
@@ -62,7 +62,7 @@ export function isValidPublicKey(publicKey: string | Buffer | Uint8Array, networ
 	try {
 		ECPair.fromPublicKey(publicKeyToBuffer(publicKey), { network: NETWORKS[networkType] });
 		return true;
-	} catch (e) {
+	} catch {
 		return false;
 	}
 }
@@ -71,7 +71,7 @@ export function isValidPrivateKey(privateKey: string, networkType: NetworkType):
 	try {
 		privateKeyToKeyPair(privateKey, networkType);
 		return true;
-	} catch (e) {
+	} catch {
 		return false;
 	}
 }

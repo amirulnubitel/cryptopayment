@@ -3,7 +3,7 @@ import { NetworkType, Payport, isMatchingError } from "../coinlib-common/index.j
 import promiseRetry from "promise-retry";
 import { Logger, isString, isObject, isNil, isUndefined } from "../ts-common/index.js";
 
-import { BaseStellarConfig, StellarRawTransaction, StellarLedger, StellarTransaction, StellarServerAPI } from "./types.js";
+import { BaseStellarConfig, StellarLedger, StellarTransaction, StellarServerAPI } from "./types.js";
 import { DEFAULT_TESTNET_SERVER, DEFAULT_MAINNET_SERVER } from "./constants.js";
 import _ from "lodash";
 
@@ -43,20 +43,21 @@ export type ResolvedServer = {
 };
 
 export function resolveStellarServer(config: BaseStellarConfig, network: NetworkType): ResolvedServer {
-	let { api, server } = config;
+	const { api, server } = config;
 	if (api) {
 		return {
 			api,
 			server: (api as any).serverURL?.toString() || "unknown",
 		};
 	}
-	if (typeof server === "undefined") {
-		server = network === NetworkType.Testnet ? DEFAULT_TESTNET_SERVER : DEFAULT_MAINNET_SERVER;
+	let resolvedServer = server;
+	if (typeof resolvedServer === "undefined") {
+		resolvedServer = network === NetworkType.Testnet ? DEFAULT_TESTNET_SERVER : DEFAULT_MAINNET_SERVER;
 	}
-	if (isString(server)) {
+	if (isString(resolvedServer)) {
 		return {
-			api: new Stellar.Horizon.Server(server),
-			server,
+			api: new Stellar.Horizon.Server(resolvedServer),
+			server: resolvedServer,
 		};
 	} else {
 		// null server arg -> offline mode

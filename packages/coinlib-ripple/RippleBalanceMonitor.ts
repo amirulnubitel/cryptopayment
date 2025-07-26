@@ -1,7 +1,7 @@
 import { BalanceActivityCallback, GetBalanceActivityOptions, BalanceActivity, BalanceMonitor, RetrieveBalanceActivitiesResult, isMatchingError, BigNumber } from "../coinlib-common/index.js";
 import { FormattedPaymentTransaction, FormattedTransactionType } from "ripple-lib/dist/npm/transaction/types";
 import { TransactionsOptions } from "ripple-lib/dist/npm/ledger/transactions";
-import { isUndefined, isNumber, isString, Numeric } from "../ts-common/index.js";
+import { isUndefined, isString, Numeric } from "../ts-common/index.js";
 
 import { padLeft } from "./utils.js";
 import { RippleBalanceMonitorConfig } from "./types.js";
@@ -39,7 +39,7 @@ export class RippleBalanceMonitor extends RippleConnected implements BalanceMoni
 						return callbackFn(activity);
 					}
 				})
-				.catch((e) => this.logger.warn(`Error in onBalanceActivity handling ripple connection transaction event`));
+				.catch(() => this.logger.warn(`Error in onBalanceActivity handling ripple connection transaction event`));
 		});
 	}
 

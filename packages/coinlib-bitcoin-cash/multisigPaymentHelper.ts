@@ -1,4 +1,4 @@
-import { UtxoInfo, BaseConfig, AddressMultisigData, BaseMultisigData, MultisigData } from "../coinlib-common/index.js";
+import { UtxoInfo, AddressMultisigData, BaseMultisigData, MultisigData } from "../coinlib-common/index.js";
 import { SinglesigBitcoinCashPaymentsConfig, BitcoinCashSignedTransaction } from "./types.js";
 import { SinglesigBitcoinCashPayments } from "./SinglesigBitcoinCashPayments.js";
 import { isNumber } from "../ts-common/index.js";

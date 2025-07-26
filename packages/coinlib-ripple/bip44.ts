@@ -6,6 +6,7 @@ import baseX from "base-x";
 import { padLeft } from "./utils.js";
 import crypto from "crypto";
 import { RippleSignatory } from "./types.js";
+import rippleKeypairs from "ripple-keypairs";
 
 export const RIPPLE_B58_DICT = "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz";
 export const base58 = baseX(RIPPLE_B58_DICT);
@@ -32,11 +33,9 @@ export function deriveSignatory(hdKey: string, index: number): RippleSignatory {
 			// Use the first 16 bytes as entropy for seed generation
 			const entropy = privateKeyBuffer.slice(0, 16);
 
-			// Import ripple-keypairs here to avoid circular dependencies
-			const rippleKeypairs = require("ripple-keypairs");
 			const seed = rippleKeypairs.generateSeed({ entropy });
 			secret = seed;
-		} catch (e) {
+		} catch {
 			// Fallback to the keypair format if seed generation fails
 			secret = {
 				privateKey,

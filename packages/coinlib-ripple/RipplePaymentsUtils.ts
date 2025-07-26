@@ -1,4 +1,4 @@
-import { PaymentsUtils, Payport, AutoFeeLevels, FeeLevel, FeeRate, FeeRateType, TransactionStatus, BlockInfo, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber, NetworkType } from "../coinlib-common/index.js";
+import { PaymentsUtils, Payport, AutoFeeLevels, FeeRate, FeeRateType, TransactionStatus, BlockInfo, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber, NetworkType } from "../coinlib-common/index.js";
 import { isNil, assertType, Numeric, isMatchingError, isUndefined, isString } from "../ts-common/index.js";
 
 import { toMainDenominationString, toBaseDenominationString, isValidXprv, isValidXpub, isValidAddress, isValidExtraId, determinePathForIndex, deriveUniPubKeyForPath, isSupportedAddressType, getSupportedAddressTypes } from "./helpers.js";
