@@ -1,10 +1,11 @@
-# CryptoPay SDK
+# Coinlib SDK
 
-A comprehensive TypeScript library for multi-cryptocurrency payments supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin.
+A comprehensive TypeScript library for multi-cryptocurrency payments supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, Dogecoin and ERC20 tokens
 
 ## Features
 
--  **Multiple Cryptocurrencies**: Support for 8 major cryptocurrencies
+-  **Multiple Cryptocurrencies**: Support for 8 major cryptocurrencies plus ERC20 tokens
+-  **ERC20 Token Support**: Full support for ERC20 tokens on the Ethereum network
 -  **HD Wallet Support**: Hierarchical Deterministic wallet generation and management
 -  **Multi-signature Support**: Advanced multi-signature transaction capabilities
 -  **TypeScript**: Full TypeScript support with comprehensive type definitions
@@ -15,6 +16,7 @@ A comprehensive TypeScript library for multi-cryptocurrency payments supporting 
 
 -  **Bitcoin (BTC)** - `coinlib-bitcoin`
 -  **Ethereum (ETH)** - `coinlib-ethereum`
+-  **ERC20 Tokens** - `coinlib-ethereum` (USDT, USDC, DAI, and other ERC20 tokens)
 -  **Ripple (XRP)** - `coinlib-ripple`
 -  **Stellar (XLM)** - `coinlib-stellar`
 -  **Tron (TRX)** - `coinlib-tron`
@@ -53,6 +55,40 @@ const balance = await btc.getBalance(address);
 console.log("Balance:", balance);
 ```
 
+### ERC20 Token Usage
+
+```typescript
+import { CoinPayments } from "coinlib-sdk";
+
+// Initialize with configuration
+const payments = new CoinPayments({
+	seed: "your mnemonic seed phrase here",
+	network: "mainnet",
+});
+
+// Get Ethereum payment interface for ERC20 tokens
+const eth = payments.forNetwork("ETH");
+
+// For ERC20 tokens, specify the token contract address
+const usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7"; // USDT contract
+
+// Generate an Ethereum address (same for ETH and ERC20 tokens)
+const address = await eth.getPayport(0);
+console.log("Ethereum address:", address.address);
+
+// Check ERC20 token balance
+const usdtBalance = await eth.getBalance(address, { tokenAddress: usdtContractAddress });
+console.log("USDT Balance:", usdtBalance);
+
+// Send ERC20 tokens
+const usdtTransaction = await eth.createTransaction({
+	from: address,
+	to: "0x742d35Cc6634C0532925a3b8D1FC9Fa9e0F2b32e",
+	amount: "100.00", // 100 USDT
+	tokenAddress: usdtContractAddress,
+});
+```
+
 ## Package Structure
 
 ```
@@ -62,7 +98,7 @@ packages/
 ├── coinlib-types/           # Common type definitions
 ├── ts-common/              # TypeScript utilities
 ├── coinlib-bitcoin/        # Bitcoin implementation
-├── coinlib-ethereum/       # Ethereum implementation
+├── coinlib-ethereum/       # Ethereum implementation (includes ERC20 support)
 ├── coinlib-ripple/         # Ripple implementation
 ├── coinlib-stellar/        # Stellar implementation
 ├── coinlib-tron/           # Tron implementation
@@ -147,6 +183,16 @@ Each currency package implements the same interface patterns:
 -  **Utils** - Address validation and utility functions
 -  **Balance Monitor** - Balance tracking and notifications
 -  **Factory** - Payment instance creation
+
+### ERC20 Token Support
+
+ERC20 tokens are supported through the `coinlib-ethereum` package. The library can:
+
+-  **Token Transfers** - Send and receive any ERC20 token
+-  **Balance Queries** - Check token balances for any ERC20 contract
+-  **Transaction History** - Track ERC20 token transactions
+-  **Gas Estimation** - Automatically estimate gas fees for token transfers
+-  **Contract Interaction** - Direct interaction with ERC20 smart contracts
 
 ## API Response Format
 
