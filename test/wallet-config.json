@@ -54,6 +54,7 @@
 		"showMnemonic": true,
 		"showSeed": true,
 		"showPrivateKeys": true,
+		"showPublicKeys": true,
 		"exportToJSON": true,
 		"jsonFileName": "test-wallets.json",
 		"colorOutput": true

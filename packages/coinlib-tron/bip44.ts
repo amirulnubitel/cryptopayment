@@ -2,8 +2,7 @@
 // https://github.com/tronprotocol/tron-web/blob/master/src/index.js
 
 import { bip32, HDNode } from "../coinlib-common/index.js";
-import sha3pkg from "js-sha3";
-const { keccak_256: keccak256 } = sha3pkg;
+import { keccak256 } from "ethereum-cryptography/keccak";
 import JsSha from "jssha";
 import pkg from "elliptic";
 const { ec: EC } = pkg;
@@ -24,6 +23,16 @@ export function deriveAddress(xpub: string, index: number): string {
 	const key = bip32.fromBase58(xpub);
 	const derived = deriveBasePath(key).derive(0).derive(index);
 	return hdPublicKeyToAddress(derived);
+}
+
+export function derivePublicKey(xpub: string, index: number): string {
+	if (!isValidXpub(xpub)) {
+		throw new Error("Invalid xpub");
+	}
+	const key = bip32.fromBase58(xpub);
+	const derived = deriveBasePath(key).derive(0).derive(index);
+	const pubKeyBytes = bip32PublicToTronPublic(derived.publicKey);
+	return byteArray2hexStr(pubKeyBytes);
 }
 
 export function derivePrivateKey(xprv: string, index: number): string {
@@ -173,7 +182,7 @@ function pubBytesToTronBytes(pubBytes: number[]): number[] {
 		pubBytes = pubBytes.slice(1);
 	}
 
-	const hash = keccak256(pubBytes).toString();
+	const hash = Buffer.from(keccak256(Buffer.from(pubBytes))).toString("hex");
 	const addressHex = `${ADDRESS_PREFIX}${hash.substring(24)}`;
 
 	return hexStr2byteArray(addressHex);

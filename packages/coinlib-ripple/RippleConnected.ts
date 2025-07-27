@@ -1,5 +1,5 @@
 import { NetworkType } from "../coinlib-common/index.js";
-import { RippleAPI } from "ripple-lib";
+import { Client } from "xrpl";
 import { Logger, assertType, DelegateLogger, isString } from "../ts-common/index.js";
 import promiseRetry from "promise-retry";
 import { BaseRippleConfig, RippleServerAPI } from "./types.js";
@@ -12,7 +12,7 @@ import * as rippleKeypairs from "ripple-keypairs";
 export abstract class RippleConnected {
 	networkType: NetworkType;
 	logger: Logger;
-	api: RippleAPI;
+	api: Client;
 	server: string | null;
 
 	constructor(config: BaseRippleConfig = {}) {
@@ -24,12 +24,12 @@ export abstract class RippleConnected {
 		this.server = server;
 	}
 
-	resolveRippleServer(config: BaseRippleConfig, network: NetworkType): { api: RippleServerAPI; server: string | null } {
+	resolveRippleServer(config: BaseRippleConfig, network: NetworkType): { api: Client; server: string | null } {
 		let { server, api } = config;
 		if (api) {
 			return {
 				api,
-				server: (api.connection as any)._url || "",
+				server: (api as any).url || "",
 			};
 		}
 		if (typeof server === "undefined") {
@@ -38,19 +38,18 @@ export abstract class RippleConnected {
 			server = Array.isArray(serverArray) ? serverArray[0] : serverArray;
 		}
 		if (isString(server)) {
-			const api = new RippleServerAPI({
-				server,
-			});
-			api.on("error", (errorCode, errorMessage) => {
-				this.logger.warn(`ripple api error ${errorCode}: ${errorMessage}`);
+			const api = new Client(server);
+
+			api.on("error", (errorCode: string, errorMessage: string) => {
+				this.logger.warn(`xrpl client error ${errorCode}: ${errorMessage}`);
 			});
 			api.on("connected", () => {
-				this.logger.debug("ripple api connected");
+				this.logger.debug("xrpl client connected");
 			});
-			api.on("disconnected", (code) => {
+			api.on("disconnected", (code: number) => {
 				// code - [close code](https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent) sent by the server
 				// will be 1000 if this was normal closure
-				this.logger.warn(`ripple api disconnected, code: ${code}`);
+				this.logger.warn(`xrpl client disconnected, code: ${code}`);
 			});
 			return {
 				api,
@@ -59,7 +58,7 @@ export abstract class RippleConnected {
 		} else {
 			// null server arg -> offline mode
 			return {
-				api: new RippleServerAPI(),
+				api: new Client(""),
 				server: null,
 			};
 		}
@@ -92,15 +91,15 @@ export abstract class RippleConnected {
 					await this.api.disconnect();
 				}
 				// Create new API instance with different server
-				const newApi = new RippleServerAPI({ server: currentServer });
-				newApi.on("error", (errorCode, errorMessage) => {
-					this.logger.warn(`ripple api error ${errorCode}: ${errorMessage}`);
+				const newApi = new Client(currentServer);
+				newApi.on("error", (errorCode: string, errorMessage: string) => {
+					this.logger.warn(`xrpl client error ${errorCode}: ${errorMessage}`);
 				});
 				newApi.on("connected", () => {
-					this.logger.debug("ripple api connected");
+					this.logger.debug("xrpl client connected");
 				});
-				newApi.on("disconnected", (code) => {
-					this.logger.warn(`ripple api disconnected, code: ${code}`);
+				newApi.on("disconnected", (code: number) => {
+					this.logger.warn(`xrpl client disconnected, code: ${code}`);
 				});
 				this.api = newApi;
 				this.server = currentServer;

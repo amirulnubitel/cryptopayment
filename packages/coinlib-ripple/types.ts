@@ -1,13 +1,12 @@
 import * as t from "io-ts";
 import { extendCodec, instanceofCodec, nullable, enumCodec } from "../ts-common/index.js";
 import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, CreateTransactionOptions, BaseConfig, Payport, FromTo } from "../coinlib-common/index.js";
-import { FormattedTransactionType as RippleTransaction, RippleAPI } from "ripple-lib";
-import { KeyPair } from "ripple-lib/dist/npm/transaction/types";
+import { Client, Transaction as XrplTransaction, LedgerIndex } from "xrpl";
 
 type PromiseValue<T> = T extends Promise<infer X> ? X : never;
-type RippleLedger = PromiseValue<ReturnType<RippleAPI["getLedger"]>>;
+type RippleLedger = any; // Will be defined based on xrpl types
 
-export type { RippleTransaction, RippleLedger };
+export type { XrplTransaction as RippleTransaction, RippleLedger };
 export { CreateTransactionOptions };
 
 /**
@@ -34,11 +33,15 @@ export type AddressType = RippleAddressType;
 export const AddressType = RippleAddressType;
 export const AddressTypeT = enumCodec<AddressType>(AddressType, "AddressType");
 
-export type TransactionInfoRaw = RippleTransaction & {
+export type TransactionInfoRaw = XrplTransaction & {
 	currentLedger: RippleLedger;
 };
 
-export class RippleServerAPI extends RippleAPI {}
+export class RippleServerAPI extends Client {
+	constructor(url?: string) {
+		super(url || "");
+	}
+}
 
 export const BaseRippleConfig = extendCodec(
 	BaseConfig,
@@ -187,5 +190,5 @@ export type FromToWithPayport = FromTo & {
 
 export type RippleSignatory = {
 	address: string;
-	secret: string | KeyPair;
+	secret: string | { publicKey: string; privateKey: string };
 };

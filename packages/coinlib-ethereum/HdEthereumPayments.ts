@@ -64,6 +64,30 @@ export class HdEthereumPayments extends BaseEthereumPayments<HdEthereumPaymentsC
 		}
 		return privateKey;
 	}
+
+	/**
+	 * Gets a key pair (public key and private key) for the given index
+	 * @param index The index of the key pair to retrieve
+	 * @returns An object containing publicKey and privateKey (if available)
+	 */
+	getKeyPair(index: number): { publicKey: string; privateKey?: string } {
+		const publicKey = this.bip44.getPublicKey(index);
+
+		let privateKey: string | undefined;
+		if (this.xprv) {
+			try {
+				const derivedPrivateKey = this.bip44.getPrivateKey(index);
+				privateKey = derivedPrivateKey || undefined;
+			} catch (e) {
+				// Private key not available (probably xpub-only wallet)
+			}
+		}
+
+		return {
+			publicKey,
+			privateKey,
+		};
+	}
 }
 
 export default HdEthereumPayments;

@@ -58,6 +58,7 @@ async function quickStartGenerator() {
 		name: string;
 		address: string;
 		privateKey?: string;
+		publicKey?: string;
 		index: number;
 		network: string;
 	}> = [];
@@ -76,6 +77,7 @@ async function quickStartGenerator() {
 					try {
 						const payport = await payments.getPayport(i);
 						let privateKey: string | undefined;
+						let publicKey: string | undefined;
 
 						// Try to get private key if enabled in config
 						if (config.outputOptions.showPrivateKeys) {
@@ -83,6 +85,16 @@ async function quickStartGenerator() {
 								privateKey = await extractPrivateKey(payments, i, coinConfig.symbol);
 							} catch (privErr) {
 								console.log(`   Private key ${i}: ❌ ${privErr instanceof Error ? privErr.message : "Error getting private key"}`);
+							}
+						}
+
+						// Try to get public key if enabled in config
+						if (config.outputOptions.showPublicKeys) {
+							try {
+								const keyData = await extractKeyData(payments, i, coinConfig.symbol);
+								publicKey = keyData.publicKey;
+							} catch (pubErr) {
+								console.log(`   Public key ${i}: ❌ ${pubErr instanceof Error ? pubErr.message : "Error getting public key"}`);
 							}
 						}
 
@@ -94,6 +106,9 @@ async function quickStartGenerator() {
 						if (config.outputOptions.showPrivateKeys && privateKey) {
 							console.log(`   Private Key ${i}: ${privateKey.substring(0, 8)}...${privateKey.substring(privateKey.length - 8)}`);
 						}
+						if (config.outputOptions.showPublicKeys && publicKey) {
+							console.log(`   Public Key ${i}: ${publicKey.substring(0, 12)}...${publicKey.substring(publicKey.length - 12)}`);
+						}
 
 						results.push({
 							coin: coinConfig.symbol,
@@ -101,6 +116,7 @@ async function quickStartGenerator() {
 							address: payport.address,
 							...(payport.extraId && { extraId: payport.extraId }),
 							...(config.outputOptions.showPrivateKeys && privateKey && { privateKey }),
+							...(config.outputOptions.showPublicKeys && publicKey && { publicKey }),
 							index: i,
 							network: config.network,
 						});
@@ -439,6 +455,23 @@ async function extractKeyData(
 		}
 	}
 
+	// Ethereum specific handling
+	if (coinSymbol === "ETH") {
+		try {
+			// For HD Ethereum wallets, try to get signatory
+			if (typeof payments.bip44 !== "undefined" && typeof payments.bip44.getSignatory === "function") {
+				const signatory = payments.bip44.getSignatory(index);
+				if (signatory && signatory.keys) {
+					if (signatory.keys.pub) {
+						result.publicKey = signatory.keys.pub;
+					}
+				}
+			}
+		} catch (e) {
+			// Continue to other methods
+		}
+	}
+
 	// For XRP, try to get public key from HD derivation or signatory
 	if (coinSymbol === "XRP") {
 		try {
@@ -464,6 +497,43 @@ async function extractKeyData(
 						result.publicKey = depositSignatory.secret.publicKey;
 					}
 				}
+			}
+		} catch (e) {
+			// Continue
+		}
+	}
+
+	// For Stellar (XLM), try to get public key from signatory
+	if (coinSymbol === "XLM") {
+		try {
+			// For Stellar, the address is the public key
+			if (typeof payments.getHotSignatory === "function" && index === 0) {
+				const hotSignatory = payments.getHotSignatory();
+				if (hotSignatory && hotSignatory.address) {
+					result.publicKey = hotSignatory.address;
+				}
+			}
+			if (typeof payments.getDepositSignatory === "function" && index === 1) {
+				const depositSignatory = payments.getDepositSignatory();
+				if (depositSignatory && depositSignatory.address) {
+					result.publicKey = depositSignatory.address;
+				}
+			}
+		} catch (e) {
+			// Continue
+		}
+	}
+
+	// For Tron (TRX), try to get public key from getPublicKey method or key derivation
+	if (coinSymbol === "TRX") {
+		try {
+			// First try the new getPublicKey method
+			if (typeof payments.getPublicKey === "function") {
+				result.publicKey = await payments.getPublicKey(index);
+			} else if (payments.xpub) {
+				// For HD wallets, derive public key from xpub
+				const tronBip44 = await import("../packages/coinlib-tron/bip44.js");
+				result.publicKey = tronBip44.derivePublicKey(payments.xpub, index);
 			}
 		} catch (e) {
 			// Continue

@@ -1,6 +1,3 @@
-// Many parts of this code are snippets from tronWeb:
-// https://	const hexKey = padLeft(Buffer.from(key.privateKey).toString('hex'), 64, "0");ithub.com/tronprotocol/tron-web/blob/master/src/index.js
-
 import { bip32, HDNode } from "../coinlib-common/index.js";
 import baseX from "base-x";
 import { padLeft } from "./utils.js";
@@ -15,6 +12,40 @@ export const derivationPath = "m/44'/144'/0'";
 const derivationPathParts = derivationPath.split("/").slice(1);
 
 export function deriveSignatory(hdKey: string, index: number): RippleSignatory {
+	const key = bip32.fromBase58(hdKey);
+	const derived = deriveBasePath(key).derive(0).derive(index);
+	const privateKey = derived.isNeutered() ? "" : hdNodeToPrivateKey(derived);
+	const publicKey = hdNodeToPublicKey(derived);
+	const address = publicKeyToAddress(publicKey);
+
+	// Always use the keypair format for better compatibility with wallet generators
+	let secret: string | { privateKey: string; publicKey: string };
+
+	if (privateKey && !derived.isNeutered()) {
+		// Use keypair format that includes both private and public keys
+		secret = {
+			privateKey,
+			publicKey,
+		};
+	} else {
+		// For read-only wallets, still provide public key information
+		secret = {
+			privateKey: "",
+			publicKey,
+		};
+	}
+
+	return {
+		address,
+		secret,
+	};
+}
+
+/**
+ * Generate a ripple-compatible seed from HD key derivation
+ * This is a separate function for when a seed format is specifically needed
+ */
+export function deriveSignatorySeed(hdKey: string, index: number): RippleSignatory {
 	const key = bip32.fromBase58(hdKey);
 	const derived = deriveBasePath(key).derive(0).derive(index);
 	const privateKey = derived.isNeutered() ? "" : hdNodeToPrivateKey(derived);

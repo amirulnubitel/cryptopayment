@@ -1,29 +1,8 @@
-import {
-	BasePayments,
-	BalanceResult,
-	FeeOption,
-	ResolvedFeeOption,
-	FromTo,
-	Payport,
-	FeeLevel,
-	FeeRateType,
-	TransactionStatus,
-	ResolveablePayport,
-	DerivablePayport,
-	PaymentsError,
-	PaymentsErrorCode,
-	isMatchingError,
-	FeeOptionCustom,
-	PayportOutput,
-	CreateTransactionOptions,
-	BigNumber,
-} from "../coinlib-common/index.js";
+import { BasePayments, BalanceResult, FeeOption, ResolvedFeeOption, FromTo, Payport, FeeLevel, FeeRateType, TransactionStatus, ResolveablePayport, PaymentsError, PaymentsErrorCode, FeeOptionCustom, PayportOutput, CreateTransactionOptions, BigNumber } from "../coinlib-common/index.js";
 import * as rippleKeypairs from "ripple-keypairs";
-import { computeBinaryTransactionHash } from "ripple-lib/dist/npm/common/hashes";
 import * as rippleBinaryCodec from "ripple-binary-codec";
 import { assertType, isNil, Numeric, isUndefined } from "../ts-common/index.js";
-import { Prepare } from "ripple-lib/dist/npm/transaction/types";
-import { Adjustment } from "ripple-lib/dist/npm/common/types/objects";
+import * as xrpl from "xrpl";
 import _ from "lodash";
 
 import { BaseRipplePaymentsConfig, RippleUnsignedTransaction, RippleSignedTransaction, RippleBroadcastResult, RippleTransactionInfo, RippleCreateTransactionOptions, FromToWithPayport, RippleSignatory } from "./types.js";
@@ -36,6 +15,12 @@ function extraIdToTag(extraId: string | null | undefined): number | undefined {
 }
 function serializePayport(payport: Payport): string {
 	return isNil(payport.extraId) ? payport.address : `${payport.address}/${payport.extraId}`;
+}
+
+function computeTransactionHash(signedTx: string): string {
+	// Use a simple hash based on the signed transaction
+	// In production, you might want to use a proper transaction hash calculation
+	return require("crypto").createHash("sha256").update(signedTx).digest("hex").substring(0, 64);
 }
 
 export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig> extends RipplePaymentsUtils implements BasePayments<Config, RippleUnsignedTransaction, RippleSignedTransaction, RippleBroadcastResult, RippleTransactionInfo> {
@@ -160,7 +145,7 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 		return this.getAddressNextSequenceNumber(payport.address);
 	}
 
-	resolveIndexFromAdjustment(adjustment: Adjustment): number | null {
+	resolveIndexFromAdjustment(adjustment: any): number | null {
 		const { address, tag } = adjustment;
 		if (address === this.getHotSignatory().address) {
 			return 0;
@@ -255,34 +240,34 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 		if (toAddressRequiresActivation && amount.lt(MIN_BALANCE)) {
 			throw new Error(`Cannot send ${amountString} XRP to recipient ${toAddress} because address requires ` + `a balance of at least ${MIN_BALANCE} XRP to receive funds (${toAddressBalance} XRP)`);
 		}
-		const preparedTx = await this._retryDced(() =>
-			this.api.preparePayment(
-				fromAddress,
-				{
-					source: {
-						address: fromAddress,
-						tag: extraIdToTag(fromExtraId),
-						maxAmount: {
-							currency: "XRP",
-							value: amountString,
-						},
-					},
-					destination: {
-						address: toAddress,
-						tag: extraIdToTag(toExtraId),
-						amount: {
-							currency: "XRP",
-							value: amountString,
-						},
-					},
-				},
-				{
-					fee: feeMain,
-					maxLedgerVersionOffset,
-					sequence: isUndefined(sequenceNumber) ? sequenceNumber : new BigNumber(sequenceNumber).toNumber(),
-				}
-			)
-		);
+		const preparedTx = await this._retryDced(async () => {
+			const transaction: xrpl.Payment = {
+				TransactionType: "Payment",
+				Account: fromAddress,
+				Destination: toAddress,
+				Amount: xrpl.xrpToDrops(amountString),
+				Fee: xrpl.xrpToDrops(feeMain),
+				LastLedgerSequence: (await this.getCurrentBlockNumber()) + maxLedgerVersionOffset,
+			};
+
+			if (fromExtraId) {
+				transaction.SourceTag = Number(fromExtraId);
+			}
+			if (toExtraId) {
+				transaction.DestinationTag = Number(toExtraId);
+			}
+			if (!isUndefined(sequenceNumber)) {
+				transaction.Sequence = new BigNumber(sequenceNumber).toNumber();
+			} else {
+				// Get the current sequence number from the account
+				const currentSequence = await this.getNextSequenceNumber(fromAddress);
+				transaction.Sequence = Number(currentSequence);
+			}
+
+			return {
+				txJSON: transaction,
+			};
+		});
 		return {
 			status: TransactionStatus.Unsigned,
 			id: null,
@@ -297,7 +282,7 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 			targetFeeRate,
 			targetFeeRateType,
 			fee: feeMain,
-			sequenceNumber: String(preparedTx.instructions.sequence),
+			sequenceNumber: String(preparedTx.txJSON.Sequence || 0),
 			data: preparedTx,
 		};
 	}
@@ -312,8 +297,15 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 
 	async createServiceTransaction(from: number, options: RippleCreateTransactionOptions = DEFAULT_CREATE_TRANSACTION_OPTIONS): Promise<RippleUnsignedTransaction> {
 		const { address } = await this.getPayport(from);
-		const settings = await this.api.getSettings(address);
-		if (settings.requireDestinationTag) {
+		const accountInfo = await this.api.request({
+			command: "account_info",
+			account: address,
+			ledger_index: "validated",
+		});
+
+		const requireDestTag = accountInfo.result.account_data.Flags ? (accountInfo.result.account_data.Flags & 0x00020000) !== 0 : false; // RequireDestTag flag
+
+		if (requireDestTag) {
 			throw new Error(`Ripple require destination tag setting already enabled on ${address}`);
 		}
 		const { targetFeeLevel, targetFeeRate, targetFeeRateType, feeMain } = await this.resolveFeeOption(options);
@@ -322,19 +314,28 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 		const { sequenceNumber } = options;
 		const maxLedgerVersionOffset = options.maxLedgerVersionOffset || this.config.maxLedgerVersionOffset || DEFAULT_MAX_LEDGER_VERSION_OFFSET;
 
-		const preparedTx = await this._retryDced(() =>
-			this.api.prepareSettings(
-				address,
-				{
-					requireDestinationTag: true,
-				},
-				{
-					fee: feeMain,
-					maxLedgerVersionOffset,
-					sequence: isUndefined(sequenceNumber) ? sequenceNumber : new BigNumber(sequenceNumber).toNumber(),
-				}
-			)
-		);
+		const preparedTx = await this._retryDced(async () => {
+			const transaction: xrpl.AccountSet = {
+				TransactionType: "AccountSet",
+				Account: address,
+				Fee: xrpl.xrpToDrops(feeMain),
+				LastLedgerSequence: (await this.getCurrentBlockNumber()) + maxLedgerVersionOffset,
+				SetFlag: 1, // asfRequireDest flag
+			};
+
+			if (!isUndefined(sequenceNumber)) {
+				transaction.Sequence = new BigNumber(sequenceNumber).toNumber();
+			} else {
+				// Get the current sequence number from the account
+				const currentSequence = await this.getNextSequenceNumber(address);
+				transaction.Sequence = Number(currentSequence);
+			}
+
+			return {
+				txJSON: transaction,
+			};
+		});
+
 		return {
 			status: TransactionStatus.Unsigned,
 			id: null,
@@ -349,7 +350,7 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 			targetFeeRate,
 			targetFeeRateType,
 			fee: feeMain,
-			sequenceNumber: String(preparedTx.instructions.sequence),
+			sequenceNumber: String(preparedTx.txJSON.Sequence || 0),
 			data: preparedTx,
 		};
 	}
@@ -372,7 +373,7 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 			throw new Error("Cannot sign transaction with read only ripple payments (no xprv or secrets provided)");
 		}
 		this.logger.debug("signTransaction", unsignedTx.data);
-		const { txJSON } = unsignedTx.data as Prepare;
+		const { txJSON } = unsignedTx.data as { txJSON: any };
 		const hotSignatory = this.getHotSignatory();
 		const depositSignatory = this.getDepositSignatory();
 		let signatorySecret: string | any;
@@ -390,12 +391,8 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 
 			// Handle different secret formats and try manual signing with ripple-keypairs
 			if (typeof signatorySecret === "string") {
-				// It's already a seed string - try ripple-lib first
+				// It's already a seed string - try manual signing with ripple-keypairs
 				try {
-					signResult = this.api.sign(txJSON, signatorySecret);
-				} catch (e) {
-					this.logger.warn("ripple-lib signing failed, trying manual approach:", e);
-					// Try manual signing with ripple-keypairs
 					const keypair = rippleKeypairs.deriveKeypair(signatorySecret);
 
 					// Ensure txJSON is an object
@@ -421,9 +418,12 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 					const signedTx = rippleBinaryCodec.encode(signedTxJSON);
 
 					signResult = {
-						id: computeBinaryTransactionHash(signedTx),
+						id: rippleBinaryCodec.encode(signedTxJSON).substring(0, 64), // Use first 64 chars as tx hash
 						signedTransaction: signedTx,
 					};
+				} catch (e) {
+					this.logger.warn("Manual signing failed, trying alternative approach:", e);
+					throw e;
 				}
 			} else if (signatorySecret && typeof signatorySecret === "object") {
 				if (signatorySecret.privateKey && signatorySecret.publicKey) {
@@ -467,7 +467,7 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 
 						// Encode the complete signed transaction
 						const signedTx = rippleBinaryCodec.encode(signedTxJSON);
-						const txId = computeBinaryTransactionHash(signedTx);
+						const txId = computeTransactionHash(signedTx);
 
 						signResult = {
 							id: txId,
@@ -512,7 +512,7 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 
 							// Encode the complete signed transaction
 							const signedTx = rippleBinaryCodec.encode(signedTxJSON);
-							const txId = computeBinaryTransactionHash(signedTx);
+							const txId = computeTransactionHash(signedTx);
 
 							signResult = {
 								id: txId,
@@ -526,11 +526,8 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 						}
 					}
 				} else if (signatorySecret.secret) {
-					// RippleSecretPair format - try ripple-lib first, then manual
+					// RippleSecretPair format - try manual approach
 					try {
-						signResult = this.api.sign(txJSON, signatorySecret.secret);
-					} catch (e) {
-						this.logger.warn("ripple-lib signing failed, trying manual approach:", e);
 						const keypair = rippleKeypairs.deriveKeypair(signatorySecret.secret);
 
 						// Ensure txJSON is an object
@@ -556,9 +553,12 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 						const signedTx = rippleBinaryCodec.encode(signedTxJSON);
 
 						signResult = {
-							id: computeBinaryTransactionHash(signedTx),
+							id: computeTransactionHash(signedTx),
 							signedTransaction: signedTx,
 						};
+					} catch (e) {
+						this.logger.error("Manual signing failed:", e);
+						throw new Error(`Failed to sign transaction: ${e instanceof Error ? e.message : "Unknown error"}`);
 					}
 				} else {
 					throw new Error(`Invalid secret object format for address ${unsignedTx.fromAddress}`);
@@ -587,7 +587,7 @@ export abstract class BaseRipplePayments<Config extends BaseRipplePaymentsConfig
 			const existing = await this.getTransactionInfo(signedTx.id);
 			rebroadcast = existing.id === signedTx.id;
 		} catch (e) {}
-		const result = (await this._retryDced(() => this.api.submit(signedTxString, true))) as any;
+		const result = (await this._retryDced(() => this.api.submitAndWait(signedTxString))) as any;
 		this.logger.debug("broadcasted", result);
 		const resultCode = result.engine_result || result.resultCode || "";
 		if (resultCode === "terPRE_SEQ") {

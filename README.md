@@ -78,7 +78,7 @@ packages/
 -  `@stellar/stellar-sdk` - Stellar blockchain operations
 -  `bitcoinjs-lib` - Bitcoin operations
 -  `tronweb` - Tron blockchain operations
--  `ripple-lib` - Ripple blockchain operations
+-  `xrpl` - Ripple blockchain operations
 -  `web3` - Ethereum web3 utilities
 
 ### Cryptographic Libraries
@@ -103,7 +103,7 @@ packages/
 
 ### Prerequisites
 
--  Node.js >= 14.0.0
+-  Node.js >= 22.0.0
 -  npm or yarn
 
 ### Setup

@@ -51,4 +51,30 @@ export class HdRipplePayments extends BaseRipplePayments<HdRipplePaymentsConfig>
 	getDepositSignatory() {
 		return this.depositSignatory;
 	}
+
+	getKeyPair(index: number): { publicKey: string; privateKey?: string } | null {
+		try {
+			const signatory = deriveSignatory(this.config.hdKey, index);
+			if (signatory && signatory.secret) {
+				if (typeof signatory.secret === "object") {
+					return {
+						publicKey: signatory.secret.publicKey,
+						privateKey: signatory.secret.privateKey,
+					};
+				}
+			}
+			return null;
+		} catch (e) {
+			return null;
+		}
+	}
+
+	getPublicKey(index: number): string | null {
+		try {
+			const keyPair = this.getKeyPair(index);
+			return keyPair ? keyPair.publicKey : null;
+		} catch (e) {
+			return null;
+		}
+	}
 }

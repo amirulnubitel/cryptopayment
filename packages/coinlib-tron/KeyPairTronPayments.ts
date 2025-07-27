@@ -1,6 +1,6 @@
 import { BaseTronPayments } from "./BaseTronPayments.js";
 import { KeyPairTronPaymentsConfig } from "./types.js";
-import { isValidAddress, isValidPrivateKey, privateKeyToAddress } from "./helpers.js";
+import { isValidAddress, isValidPrivateKey, privateKeyToAddress, privateKeyToPublicKey } from "./helpers.js";
 import { Payport } from "../coinlib-common/index.js";
 import _ from "lodash";
 import { PUBLIC_CONFIG_OMIT_FIELDS } from "./constants.js";
@@ -74,6 +74,24 @@ export class KeyPairTronPayments extends BaseTronPayments<KeyPairTronPaymentsCon
 			throw new Error(`Cannot get private key ${index} - keyPair[${index}] is a public address`);
 		}
 		return privateKey;
+	}
+
+	getKeyPair(index: number): { privateKey?: string; publicKey?: string } {
+		const privateKey = this.privateKeys[index];
+		let publicKey: string | undefined;
+
+		if (privateKey && privateKey !== null) {
+			try {
+				publicKey = privateKeyToPublicKey(privateKey);
+			} catch (e) {
+				// If we can't derive public key, continue without it
+			}
+		}
+
+		return {
+			...(privateKey && privateKey !== null && { privateKey }),
+			...(publicKey && { publicKey }),
+		};
 	}
 }
 

@@ -1,6 +1,6 @@
 import { BaseTronPayments } from "./BaseTronPayments.js";
 import { HdTronPaymentsConfig } from "./types.js";
-import { deriveAddress, derivePrivateKey, xprvToXpub, generateNewKeys } from "./bip44.js";
+import { deriveAddress, derivePrivateKey, derivePublicKey, xprvToXpub, generateNewKeys } from "./bip44.js";
 import { Payport } from "../coinlib-common/index.js";
 import { isValidXprv, isValidXpub, isValidAddress } from "./helpers.js";
 import _ from "lodash";
@@ -63,6 +63,28 @@ export class HdTronPayments extends BaseTronPayments<HdTronPaymentsConfig> {
 			throw new Error(`Cannot get private key ${index} - HdTronPayments was created with an xpub`);
 		}
 		return derivePrivateKey(this.xprv, index);
+	}
+
+	getKeyPair(index: number): { privateKey?: string; publicKey: string } {
+		const publicKey = derivePublicKey(this.xpub, index);
+		let privateKey: string | undefined;
+
+		if (this.xprv) {
+			try {
+				privateKey = derivePrivateKey(this.xprv, index);
+			} catch (e) {
+				// If we can't get private key, just return public key
+			}
+		}
+
+		return {
+			publicKey,
+			...(privateKey && { privateKey }),
+		};
+	}
+
+	async getPublicKey(index: number): Promise<string> {
+		return derivePublicKey(this.xpub, index);
 	}
 }
 

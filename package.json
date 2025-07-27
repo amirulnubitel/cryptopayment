@@ -1,6 +1,6 @@
 {
 	"name": "coinlib-sdk",
-	"version": "1.0.10",
+	"version": "2.0.0",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
 	"main": "dist/cjs/coinlib/index.js",
@@ -68,7 +68,7 @@
 		"ripple:test": "npx tsx test/ripple-connection-tester.ts"
 	},
 	"engines": {
-		"node": ">=14.0.0"
+		"node": ">=22.0.0"
 	},
 	"dependencies": {
 		"@eslint/js": "^9.32.0",
@@ -77,9 +77,8 @@
 		"@ethereumjs/tx": "^10.0.0",
 		"@ethereumjs/util": "^10.0.0",
 		"@stellar/stellar-sdk": "^13.3.0",
-		"@types/bip39": "^3.0.4",
 		"axios": "^1.11.0",
-		"base-x": "^5.0.1",
+		"base-x": "^3.0.11",
 		"bchaddrjs": "^0.5.2",
 		"bignumber.js": "^9.3.1",
 		"bip174": "^2.1.1",
@@ -101,9 +100,8 @@
 		"node-fetch": "^3.3.2",
 		"promise-retry": "^2.0.1",
 		"ripple-binary-codec": "^2.4.1",
-		"ripple-hashes": "^0.3.4",
+		"ripple-hashes": "^0.3.3",
 		"ripple-keypairs": "^2.0.0",
-		"ripple-lib": "^1.10.1",
 		"stellar-hd-wallet": "^1.0.2",
 		"tiny-secp256k1": "^2.2.4",
 		"tronweb": "^6.0.3",
@@ -111,23 +109,21 @@
 		"web3-core": "^4.7.1",
 		"web3-eth": "^4.11.1",
 		"web3-eth-contract": "^4.7.2",
-		"web3-utils": "^4.3.3"
+		"web3-utils": "^4.3.3",
+		"xrpl": "^4.3.0"
 	},
 	"devDependencies": {
-		"@types/base-x": "^3.0.10",
 		"@types/bchaddrjs": "^0.4.3",
 		"@types/elliptic": "^6.4.18",
-		"@types/ethereumjs-util": "^6.1.2",
 		"@types/jest": "^30.0.0",
 		"@types/lodash": "^4.17.20",
-		"@types/node": "^24.0.15",
+		"@types/node": "^24.1.0",
 		"@types/node-fetch": "^2.6.12",
 		"@types/promise-retry": "^1.1.6",
-		"@types/web3": "^1.2.2",
-		"@typescript-eslint/eslint-plugin": "^8.37.0",
-		"@typescript-eslint/parser": "^8.37.0",
-		"eslint": "^9.31.0",
-		"jest": "^30.0.4",
+		"@typescript-eslint/eslint-plugin": "^8.38.0",
+		"@typescript-eslint/parser": "^8.38.0",
+		"eslint": "^9.32.0",
+		"jest": "^30.0.5",
 		"rimraf": "^6.0.1",
 		"ts-jest": "^29.4.0",
 		"ts-node": "^10.9.2",
@@ -138,7 +134,7 @@
 	],
 	"overrides": {
 		"axios": "^1.11.0",
-		"base-x": "^5.0.1"
+		"base-x": "^3.0.11"
 	},
 	"files": [
 		"dist/cjs",

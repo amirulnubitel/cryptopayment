@@ -5,8 +5,7 @@ import { toMainDenominationString, toBaseDenominationString, isValidXprv, isVali
 import { RippleTransactionInfo, AddressType } from "./types.js";
 import { RippleConnected } from "./RippleConnected.js";
 import { DECIMAL_PLACES, COIN_NAME, COIN_SYMBOL, FEE_LEVEL_CUSHIONS, NOT_FOUND_ERRORS, MIN_BALANCE } from "./constants.js";
-import { FormattedPaymentTransaction } from "ripple-lib";
-import { Amount } from "ripple-lib/dist/npm/common/types/objects";
+import * as xrpl from "xrpl";
 
 export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtils {
 	readonly coinSymbol = COIN_SYMBOL;
@@ -35,8 +34,14 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 		}
 		let requireExtraId = false;
 		try {
-			const settings = await this._retryDced(() => this.api.getSettings(address));
-			requireExtraId = settings.requireDestinationTag || false;
+			const accountInfo = await this._retryDced(() =>
+				this.api.request({
+					command: "account_info",
+					account: address,
+					ledger_index: "validated",
+				})
+			);
+			requireExtraId = accountInfo.result.account_data.Flags ? (accountInfo.result.account_data.Flags & 0x00020000) !== 0 : false; // RequireDestTag flag
 		} catch (e) {
 			this.logger.log(`getPayportValidationMessage failed to retrieve settings for ${address} - ${(e as Error).message || String(e)}`);
 		}
@@ -85,15 +90,27 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 	isValidXpub = isValidXpub;
 
 	async getFeeRateRecommendation(level: AutoFeeLevels): Promise<FeeRate> {
-		const feeMain = await this._retryDced(() => this.api.getFee(FEE_LEVEL_CUSHIONS[level]));
+		const serverInfo = await this._retryDced(() =>
+			this.api.request({
+				command: "server_info",
+			})
+		);
+		const baseFee = serverInfo.result.info.validated_ledger?.base_fee_xrp || 0.00001;
+		const feeMain = (baseFee * FEE_LEVEL_CUSHIONS[level]).toString();
 		return {
 			feeRate: feeMain,
 			feeRateType: FeeRateType.Main,
 		};
 	}
 
-	async getCurrentBlockNumber() {
-		return this._retryDced(() => this.api.getLedgerVersion());
+	async getCurrentBlockNumber(): Promise<number> {
+		const ledgerIndex = await this._retryDced(() =>
+			this.api.request({
+				command: "ledger",
+				ledger_index: "validated",
+			})
+		);
+		return ledgerIndex.result.ledger_index;
 	}
 
 	async getAddressUtxos() {
@@ -107,7 +124,34 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 	async getAddressBalance(address: string) {
 		let balances;
 		try {
-			balances = await this._retryDced(() => this.api.getBalances(address));
+			const accountLines = await this._retryDced(() =>
+				this.api.request({
+					command: "account_lines",
+					account: address,
+					ledger_index: "validated",
+				})
+			);
+			const accountInfo = await this._retryDced(() =>
+				this.api.request({
+					command: "account_info",
+					account: address,
+					ledger_index: "validated",
+				})
+			);
+
+			// XRP balance from account info
+			const xrpBalance = xrpl.dropsToXrp(accountInfo.result.account_data.Balance);
+			balances = [{ currency: "XRP", value: xrpBalance }];
+
+			// Add other currency balances if any
+			if (accountLines.result.lines) {
+				balances.push(
+					...accountLines.result.lines.map((line: any) => ({
+						currency: line.currency,
+						value: line.balance,
+					}))
+				);
+			}
 		} catch (e) {
 			if (isMatchingError(e as Error, NOT_FOUND_ERRORS)) {
 				this.logger.debug(`Address ${address} not found`);
@@ -122,8 +166,8 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 			}
 			throw e;
 		}
-		this.logger.debug(`rippleApi.getBalance ${address}`, balances);
-		const xrpBalance = balances.find(({ currency }) => currency === "XRP");
+		this.logger.debug(`xrpl.getBalance ${address}`, balances);
+		const xrpBalance = balances.find(({ currency }: any) => currency === "XRP");
 		const xrpAmount = xrpBalance && xrpBalance.value ? xrpBalance.value : "0";
 		const confirmedBalance = new BigNumber(xrpAmount);
 		const spendableBalance = BigNumber.max(0, confirmedBalance.minus(MIN_BALANCE));
@@ -138,14 +182,26 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 	}
 
 	async getAddressNextSequenceNumber(address: string): Promise<string> {
-		const accountInfo = await this._retryDced(() => this.api.getAccountInfo(address));
-		return new BigNumber(accountInfo.sequence).toString();
+		const accountInfo = await this._retryDced(() =>
+			this.api.request({
+				command: "account_info",
+				account: address,
+				ledger_index: "validated",
+			})
+		);
+		return new BigNumber(accountInfo.result.account_data.Sequence).toString();
 	}
 
 	async getTransactionInfo(txId: string): Promise<RippleTransactionInfo> {
-		let tx;
+		let tx: any;
 		try {
-			tx = await this._retryDced(() => this.api.getTransaction(txId));
+			const response = await this._retryDced(() =>
+				this.api.request({
+					command: "tx",
+					transaction: txId,
+				})
+			);
+			tx = response.result;
 		} catch (e) {
 			const eString = (e as Error).toString();
 			if (NOT_FOUND_ERRORS.some((type) => eString.includes(type))) {
@@ -154,37 +210,41 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 			throw e;
 		}
 		this.logger.debug("getTransaction", txId, tx);
-		if (tx.type !== "payment") {
-			throw new Error(`Unsupported ripple tx type ${tx.type}`);
+		if (tx.TransactionType !== "Payment") {
+			throw new Error(`Unsupported ripple tx type ${tx.TransactionType}`);
 		}
-		const { specification, outcome } = tx as FormattedPaymentTransaction;
-		const { source, destination } = specification;
-		const amountObject = ((source as any).maxAmount || source.amount) as Amount;
-		if (amountObject.currency !== "XRP") {
-			throw new Error(`Unsupported ripple tx currency ${amountObject.currency}`);
+
+		const amount = tx.Amount;
+		if (typeof amount !== "string") {
+			throw new Error(`Unsupported ripple tx currency ${amount.currency}`);
 		}
-		const amount = amountObject.value;
-		const isSuccessful = outcome.result.startsWith("tes");
-		const isCostDestroyed = outcome.result.startsWith("tec");
+		const amountMain = xrpl.dropsToXrp(amount);
+		const isSuccessful = tx.meta?.TransactionResult?.startsWith("tes");
+		const isCostDestroyed = tx.meta?.TransactionResult?.startsWith("tec");
 		const status = isSuccessful || isCostDestroyed ? TransactionStatus.Confirmed : TransactionStatus.Failed;
 		const isExecuted = isSuccessful;
-		const confirmationNumber = outcome.ledgerVersion;
-		const ledger = await this._retryDced(() => this.api.getLedger({ ledgerVersion: confirmationNumber }));
+		const confirmationNumber = tx.ledger_index || tx.inLedger;
+		const ledger = await this._retryDced(() =>
+			this.api.request({
+				command: "ledger",
+				ledger_index: confirmationNumber,
+			})
+		);
 		const currentLedgerVersion = await this.getCurrentBlockNumber();
-		const confirmationId = ledger.ledgerHash;
-		const confirmationTimestamp = outcome.timestamp ? new Date(outcome.timestamp) : null;
+		const confirmationId = ledger.result.ledger_hash;
+		const confirmationTimestamp = new Date(); // We'll use current time as fallback
 		return {
 			status,
-			id: tx.id,
+			id: tx.hash,
 			fromIndex: null,
-			fromAddress: source.address,
-			fromExtraId: typeof source.tag !== "undefined" ? String(source.tag) : null,
+			fromAddress: tx.Account,
+			fromExtraId: tx.SourceTag ? String(tx.SourceTag) : null,
 			toIndex: null,
-			toAddress: destination.address,
-			toExtraId: typeof destination.tag !== "undefined" ? String(destination.tag) : null,
-			amount: amount,
-			fee: outcome.fee,
-			sequenceNumber: String(tx.sequence),
+			toAddress: tx.Destination,
+			toExtraId: tx.DestinationTag ? String(tx.DestinationTag) : null,
+			amount: amountMain.toString(),
+			fee: xrpl.dropsToXrp(tx.Fee).toString(),
+			sequenceNumber: String(tx.Sequence),
 			confirmationId,
 			confirmationNumber: String(confirmationNumber),
 			confirmationTimestamp,
@@ -206,39 +266,46 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 			// Get transactions for the address from Ripple API
 			const txOptions: any = {
 				limit,
-				earliestFirst: false, // Get most recent first
+				forward: false, // Get most recent first
 			};
 
-			// Calculate offset for pagination (Ripple API uses marker-based pagination)
+			// Calculate offset for pagination (xrpl API uses marker-based pagination)
 			if (page > 1) {
 				// Note: This is a simplified pagination approach
-				// In a real implementation, you'd need to handle Ripple's marker-based pagination
+				// In a real implementation, you'd need to handle xrpl's marker-based pagination
 				// by storing the marker from the previous page
 			}
 
-			const txHistory = await this._retryDced(() => this.api.getTransactions(address, txOptions));
+			const txHistory = await this._retryDced(() =>
+				this.api.request({
+					command: "account_tx",
+					account: address,
+					...txOptions,
+				})
+			);
 
-			let transactions = txHistory;
+			let transactions = (txHistory.result as any).transactions || [];
 
 			// Filter by date if provided
 			if (startDate || endDate) {
 				const startTime = startDate ? new Date(startDate) : new Date(0);
 				const endTime = endDate ? new Date(endDate) : new Date();
 
-				transactions = transactions.filter((tx) => {
-					if (!tx.outcome?.timestamp) return false;
-					const txTime = new Date(tx.outcome.timestamp);
+				transactions = transactions.filter((txWrapper: any) => {
+					const tx = txWrapper.tx || txWrapper;
+					if (!tx.date) return false;
+					const txTime = new Date((tx.date + 946684800) * 1000); // Ripple epoch
 					return txTime >= startTime && txTime <= endTime;
 				});
 			}
 
 			// Filter by direction if specified
 			if (direction !== "all") {
-				transactions = transactions.filter((tx) => {
-					if (tx.type !== "payment") return false;
-					const spec = tx.specification as any;
-					const isSent = spec.source?.address === address;
-					const isReceived = spec.destination?.address === address;
+				transactions = transactions.filter((txWrapper: any) => {
+					const tx = txWrapper.tx || txWrapper;
+					if (tx.TransactionType !== "Payment") return false;
+					const isSent = tx.Account === address;
+					const isReceived = tx.Destination === address;
 
 					if (direction === "sent") return isSent;
 					if (direction === "received") return isReceived;
@@ -249,40 +316,40 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 			// Convert to standard format
 			const transactionItems: TransactionHistoryItem[] = await Promise.all(
 				transactions
-					.filter((tx) => tx.type === "payment")
-					.map(async (tx) => {
-						const spec = tx.specification as any;
-						const outcome = tx.outcome!;
-						const isSent = spec.source?.address === address;
+					.filter((txWrapper: any) => {
+						const tx = txWrapper.tx || txWrapper;
+						return tx.TransactionType === "Payment";
+					})
+					.map(async (txWrapper: any) => {
+						const tx = txWrapper.tx || txWrapper;
+						const isSent = tx.Account === address;
 
 						let amount = "0";
 						let fromAddress: string | null = null;
 						let toAddress: string | null = null;
 
 						if (isSent) {
-							// For sent transactions, use the source amount
-							const sourceAmount = spec.source?.maxAmount || spec.source?.amount;
-							amount = sourceAmount?.value || "0";
-							fromAddress = spec.source?.address || null;
-							toAddress = spec.destination?.address || null;
+							// For sent transactions, use the amount
+							amount = typeof tx.Amount === "string" ? xrpl.dropsToXrp(tx.Amount).toString() : tx.Amount.value;
+							fromAddress = tx.Account;
+							toAddress = tx.Destination;
 						} else {
-							// For received transactions, use the destination amount
-							const destAmount = spec.destination?.amount;
-							amount = destAmount?.value || "0";
-							fromAddress = spec.source?.address || null;
-							toAddress = spec.destination?.address || null;
+							// For received transactions, use the amount
+							amount = typeof tx.Amount === "string" ? xrpl.dropsToXrp(tx.Amount).toString() : tx.Amount.value;
+							fromAddress = tx.Account;
+							toAddress = tx.Destination;
 						}
 
 						return {
-							id: tx.id,
+							id: tx.hash,
 							amount,
-							fee: outcome.fee || "0",
+							fee: xrpl.dropsToXrp(tx.Fee).toString(),
 							fromAddress,
 							toAddress,
-							timestamp: outcome.timestamp ? new Date(outcome.timestamp) : null,
-							confirmations: outcome.ledgerVersion ? (await this.getCurrentBlockNumber()) - outcome.ledgerVersion : 0,
-							isConfirmed: Boolean(outcome.ledgerVersion),
-							status: outcome.result?.startsWith("tes") ? ("confirmed" as const) : outcome.result?.startsWith("tec") ? ("failed" as const) : ("pending" as const),
+							timestamp: tx.date ? new Date((tx.date + 946684800) * 1000) : null, // Ripple epoch
+							confirmations: tx.ledger_index ? (await this.getCurrentBlockNumber()) - tx.ledger_index : 0,
+							isConfirmed: Boolean(tx.ledger_index),
+							status: tx.meta?.TransactionResult?.startsWith("tes") ? ("confirmed" as const) : tx.meta?.TransactionResult?.startsWith("tec") ? ("failed" as const) : ("pending" as const),
 						};
 					})
 			);
@@ -306,15 +373,26 @@ export class RipplePaymentsUtils extends RippleConnected implements PaymentsUtil
 
 	async getBlock(id?: string | number): Promise<BlockInfo> {
 		if (isUndefined(id)) {
-			id = await this.api.getLedgerVersion();
+			const currentLedger = await this.api.request({
+				command: "ledger",
+				ledger_index: "validated",
+			});
+			id = currentLedger.result.ledger_index;
 		}
-		const raw = await this.api.getLedger(isString(id) ? { ledgerHash: id } : { ledgerVersion: id });
+		const raw = await this.api.request({
+			command: "ledger",
+			ledger_index: isString(id) ? (id as any) : (id as any),
+			transactions: false,
+			expand: false,
+		});
+
+		const ledgerData = (raw as any).result.ledger;
 		return {
-			id: raw.ledgerHash,
-			height: raw.ledgerVersion,
-			previousId: raw.parentLedgerHash,
-			time: new Date(raw.closeTime),
-			raw,
+			id: ledgerData.ledger_hash,
+			height: ledgerData.ledger_index,
+			previousId: ledgerData.parent_hash,
+			time: new Date((ledgerData.close_time + 946684800) * 1000), // Ripple epoch
+			raw: ledgerData,
 		};
 	}
 
