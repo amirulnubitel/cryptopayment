@@ -58,6 +58,7 @@ interface WalletInfo {
 	privateKey?: string;
 	index: number;
 	network: string;
+	tokenAddress?: string; // For ERC-20 tokens
 	balance?: {
 		confirmedBalance: string;
 		unconfirmedBalance: string;
@@ -107,10 +108,30 @@ async function generateWalletsWithBalances() {
 		console.log(`${getCoinEmoji(coinConfig.symbol)} Processing ${coinConfig.name} (${coinConfig.symbol})...`);
 
 		try {
-			if (coinPayments.isNetworkSupported(coinConfig.symbol)) {
-				supportedCoins.push(coinConfig.symbol);
-				const payments = coinPayments.forNetwork(coinConfig.symbol);
+			let payments;
 
+			// Handle ERC-20 tokens
+			if (coinConfig.type === "erc20") {
+				supportedCoins.push(coinConfig.symbol);
+				const erc20Config = {
+					seed: mnemonic,
+					network: network,
+					tokenAddress: coinConfig.tokenAddress,
+					symbol: coinConfig.symbol,
+					name: coinConfig.name,
+					decimals: coinConfig.decimals || 18,
+				};
+				payments = coinPayments.getSpecificPayments("ETH", erc20Config);
+			} else if (coinPayments.isNetworkSupported(coinConfig.symbol)) {
+				supportedCoins.push(coinConfig.symbol);
+				payments = coinPayments.forNetwork(coinConfig.symbol);
+			} else {
+				unsupportedCoins.push(coinConfig.symbol);
+				console.log(`   ❌ ${coinConfig.symbol} not supported`);
+				continue;
+			}
+
+			if (payments) {
 				for (let i = 0; i < coinConfig.addressesToGenerate; i++) {
 					try {
 						const payport = await payments.getPayport(i);
@@ -142,6 +163,7 @@ async function generateWalletsWithBalances() {
 							address: payport.address,
 							index: i,
 							network: config.network,
+							...(coinConfig.type === "erc20" && { tokenAddress: coinConfig.tokenAddress }),
 						};
 
 						if (privateKey) {
@@ -196,17 +218,17 @@ async function generateWalletsWithBalances() {
 							index: i,
 							network: config.network,
 							balanceError: errorMsg,
+							...(coinConfig.type === "erc20" && { tokenAddress: coinConfig.tokenAddress }),
 						});
 					}
 				}
-			} else {
-				unsupportedCoins.push(coinConfig.symbol);
-				console.log(`   ❌ ${coinConfig.symbol} not supported`);
 			}
 		} catch (err) {
 			const errorMsg = err instanceof Error ? err.message : "Unknown error";
 			console.log(`   ❌ Failed: ${errorMsg}`);
-			unsupportedCoins.push(coinConfig.symbol);
+			if (!unsupportedCoins.includes(coinConfig.symbol)) {
+				unsupportedCoins.push(coinConfig.symbol);
+			}
 		}
 
 		console.log("");
@@ -297,6 +319,8 @@ function getCoinEmoji(symbol: string): string {
 		LTC: "🥈",
 		BCH: "💚",
 		DOGE: "🐕",
+		USDT: "🟢",
+		USDC: "🔵",
 	};
 	return emojis[symbol] || "💰";
 }
@@ -326,7 +350,7 @@ function showHelp() {
 	console.log("  ✅ Configurable options");
 	console.log("  ✅ Error handling for unsupported coins");
 	console.log("");
-	console.log("Supported Coins: BTC, ETH, XRP, XLM, TRX, LTC, BCH, DOGE");
+	console.log("Supported Coins: BTC, ETH, XRP, XLM, TRX, LTC, BCH, DOGE + ERC-20 tokens (USDT, USDC)");
 }
 
 // Run if called directly

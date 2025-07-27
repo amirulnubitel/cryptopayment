@@ -228,12 +228,39 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 	}
 
 	async getAddressBalanceERC20(address: string, tokenAddress: string) {
-		const contract = this.newContract(TOKEN_METHODS_ABI, tokenAddress);
-		const balance: string = await contract.methods.balanceOf(address).call({});
+		try {
+			const contract = this.newContract(FULL_ERC20_TOKEN_METHODS_ABI, tokenAddress);
+			const balance: string = await contract.methods.balanceOf(address).call({});
 
-		return balance;
+			// Get token decimals to convert to main denomination
+			const decimals: string = await contract.methods.decimals().call({});
+			const balanceBigNumber = new BigNumber(balance);
+			const decimalsBigNumber = new BigNumber(10).pow(decimals);
+
+			// Convert from base units to main denomination
+			const mainDenominationBalance = balanceBigNumber.div(decimalsBigNumber);
+
+			return mainDenominationBalance.toString();
+		} catch (error) {
+			const errorMessage = error instanceof Error ? error.message : String(error);
+
+			// Check for common errors and provide helpful messages
+			if (errorMessage.includes("Parameter decoding error") || errorMessage.includes("Returned values aren't valid")) {
+				throw new Error(`ERC20 contract not found or invalid at address ${tokenAddress}. Please verify the token contract address is correct for the current network. If using testnet, ensure you're using testnet token addresses, not mainnet addresses.`);
+			}
+
+			if (errorMessage.includes("Out of Gas")) {
+				throw new Error(`Gas limit exceeded when calling balanceOf for token ${tokenAddress}. The contract may be invalid or not properly implemented.`);
+			}
+
+			if (errorMessage.includes("node which is not fully synced")) {
+				throw new Error(`Ethereum node is not fully synced. Please try again later or use a different RPC endpoint.`);
+			}
+
+			// Re-throw with enhanced context
+			throw new Error(`Failed to get ERC20 balance for token ${tokenAddress}: ${errorMessage}`);
+		}
 	}
-
 	async estimateGas(txObject: TransactionConfig, txType: EthTxType): Promise<number> {
 		try {
 			// estimateGas mutates txObject so must pass in a clone

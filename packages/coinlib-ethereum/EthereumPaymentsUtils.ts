@@ -242,12 +242,13 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 	async getAddressBalanceERC20(address: string, tokenAddress: string): Promise<BalanceResult> {
 		const balance = await this.networkData.getAddressBalanceERC20(address, tokenAddress);
 
-		const sweepable = this.toMainDenominationBigNumber(balance).gt(0);
+		// Balance is now already in main denomination from NetworkData
+		const sweepable = new BigNumber(balance).gt(0);
 
 		return {
-			confirmedBalance: this.toMainDenomination(balance),
+			confirmedBalance: balance,
 			unconfirmedBalance: "0",
-			spendableBalance: this.toMainDenomination(balance),
+			spendableBalance: balance,
 			sweepable,
 			requiresActivation: false,
 		};

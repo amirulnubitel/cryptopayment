@@ -70,9 +70,27 @@ async function quickStartGenerator() {
 		console.log(`${getCoinEmoji(coinConfig.symbol)} Generating ${coinConfig.name} (${coinConfig.symbol}) wallets...`);
 
 		try {
-			if (coinPayments.isNetworkSupported(coinConfig.symbol)) {
-				const payments = coinPayments.forNetwork(coinConfig.symbol);
+			let payments;
 
+			// Handle ERC-20 tokens
+			if (coinConfig.type === "erc20") {
+				const erc20Config = {
+					seed: mnemonic,
+					network: network,
+					tokenAddress: coinConfig.tokenAddress,
+					symbol: coinConfig.symbol,
+					name: coinConfig.name,
+					decimals: coinConfig.decimals || 18,
+				};
+				payments = coinPayments.getSpecificPayments("ETH", erc20Config);
+			} else if (coinPayments.isNetworkSupported(coinConfig.symbol)) {
+				payments = coinPayments.forNetwork(coinConfig.symbol);
+			} else {
+				console.log(`   ❌ ${coinConfig.symbol} not supported`);
+				continue;
+			}
+
+			if (payments) {
 				for (let i = 0; i < coinConfig.addressesToGenerate; i++) {
 					try {
 						const payport = await payments.getPayport(i);
@@ -117,6 +135,7 @@ async function quickStartGenerator() {
 							...(payport.extraId && { extraId: payport.extraId }),
 							...(config.outputOptions.showPrivateKeys && privateKey && { privateKey }),
 							...(config.outputOptions.showPublicKeys && publicKey && { publicKey }),
+							...(coinConfig.type === "erc20" && { tokenAddress: coinConfig.tokenAddress }),
 							index: i,
 							network: config.network,
 						});
@@ -124,8 +143,6 @@ async function quickStartGenerator() {
 						console.log(`   Address ${i}: ❌ ${err instanceof Error ? err.message : "Error"}`);
 					}
 				}
-			} else {
-				console.log(`   ❌ ${coinConfig.symbol} not supported`);
 			}
 		} catch (err) {
 			console.log(`   ❌ Failed: ${err instanceof Error ? err.message : "Unknown error"}`);
@@ -190,9 +207,27 @@ async function privateKeyWalletGenerator() {
 		console.log(`${getCoinEmoji(coinConfig.symbol)} Generating ${coinConfig.name} (${coinConfig.symbol}) private key wallets...`);
 
 		try {
-			if (coinPayments.isNetworkSupported(coinConfig.symbol)) {
-				const payments = coinPayments.forNetwork(coinConfig.symbol);
+			let payments;
 
+			// Handle ERC-20 tokens
+			if (coinConfig.type === "erc20") {
+				const erc20Config = {
+					seed: mnemonic,
+					network: network,
+					tokenAddress: coinConfig.tokenAddress,
+					symbol: coinConfig.symbol,
+					name: coinConfig.name,
+					decimals: coinConfig.decimals || 18,
+				};
+				payments = coinPayments.getSpecificPayments("ETH", erc20Config);
+			} else if (coinPayments.isNetworkSupported(coinConfig.symbol)) {
+				payments = coinPayments.forNetwork(coinConfig.symbol);
+			} else {
+				console.log(`   ❌ ${coinConfig.symbol} not supported`);
+				continue;
+			}
+
+			if (payments) {
 				for (let i = 0; i < coinConfig.addressesToGenerate; i++) {
 					try {
 						const payport = await payments.getPayport(i);
@@ -239,6 +274,7 @@ async function privateKeyWalletGenerator() {
 							privateKey,
 							...(publicKey && { publicKey }),
 							...(wif && wif !== privateKey && { wif }),
+							...(coinConfig.type === "erc20" && { tokenAddress: coinConfig.tokenAddress }),
 							index: i,
 							network: config.network,
 						});
@@ -246,8 +282,6 @@ async function privateKeyWalletGenerator() {
 						console.log(`   Address ${i}: ❌ ${err instanceof Error ? err.message : "Error"}`);
 					}
 				}
-			} else {
-				console.log(`   ❌ ${coinConfig.symbol} not supported`);
 			}
 		} catch (err) {
 			console.log(`   ❌ Failed: ${err instanceof Error ? err.message : "Unknown error"}`);
@@ -290,6 +324,8 @@ function getCoinEmoji(symbol: string): string {
 		LTC: "🥈",
 		BCH: "💚",
 		DOGE: "🐕",
+		USDT: "🟢",
+		USDC: "🔵",
 	};
 	return emojis[symbol] || "💰";
 }
@@ -455,15 +491,15 @@ async function extractKeyData(
 		}
 	}
 
-	// Ethereum specific handling
-	if (coinSymbol === "ETH") {
+	// Ethereum specific handling (including ERC-20 tokens)
+	if (coinSymbol === "ETH" || coinSymbol === "USDT" || coinSymbol === "USDC") {
 		try {
 			// For HD Ethereum wallets, try to get signatory
 			if (typeof payments.bip44 !== "undefined" && typeof payments.bip44.getSignatory === "function") {
 				const signatory = payments.bip44.getSignatory(index);
 				if (signatory && signatory.keys) {
-					if (signatory.keys.pub) {
-						result.publicKey = signatory.keys.pub;
+					if (signatory.keys.prv) {
+						return signatory.keys.prv;
 					}
 				}
 			}

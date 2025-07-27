@@ -1,4 +1,4 @@
-import { BlockInfo } from "../coinlib-common/index.js";
+import { BlockInfo, BigNumber } from "../coinlib-common/index.js";
 import { Logger } from "../ts-common/index.js";
 import { BlockbookEthereum, BlockInfoEthereum, GetAddressDetailsOptions, NormalizedTxEthereum, SpecificTxEthereum } from "blockbook-client";
 
@@ -132,18 +132,38 @@ export class NetworkDataBlockbook implements EthereumNetworkDataProvider {
 	}
 
 	async getAddressBalanceERC20(address: string, tokenAddress: string) {
-		const addressDetails = await this.getAddressDetails(address, { details: "tokenBalances" });
+		try {
+			const addressDetails = await this.getAddressDetails(address, { details: "tokenBalances" });
 
-		const tokens = (addressDetails.tokens as unknown as any[]) ?? [];
-		const token = tokens.find((token: any) => token.contract.toLowerCase() === tokenAddress.toLowerCase());
+			const tokens = (addressDetails.tokens as unknown as any[]) ?? [];
+			const token = tokens.find((token: any) => token.contract.toLowerCase() === tokenAddress.toLowerCase());
 
-		if (!token) {
-			return "0";
+			if (!token) {
+				return "0";
+			}
+
+			// Convert from base units to main denomination using token decimals
+			const balance = token.balance!;
+			const decimals = token.decimals || 18; // Default to 18 if not specified
+			const balanceBigNumber = new BigNumber(balance);
+			const decimalsBigNumber = new BigNumber(10).pow(decimals);
+
+			// Convert to main denomination
+			const mainDenominationBalance = balanceBigNumber.div(decimalsBigNumber);
+
+			return mainDenominationBalance.toString();
+		} catch (error) {
+			const errorMessage = error instanceof Error ? error.message : String(error);
+
+			// Provide helpful error messages for common issues
+			if (errorMessage.includes("not found") || errorMessage.includes("does not exist")) {
+				throw new Error(`Token contract ${tokenAddress} not found. Please verify the token contract address is correct for the current network. If using testnet, ensure you're using testnet token addresses, not mainnet addresses.`);
+			}
+
+			// Re-throw with enhanced context
+			throw new Error(`Failed to get ERC20 balance from Blockbook for token ${tokenAddress}: ${errorMessage}`);
 		}
-
-		return token.balance!;
 	}
-
 	standardizeTransaction(
 		tx: NormalizedTxEthereum,
 		{
