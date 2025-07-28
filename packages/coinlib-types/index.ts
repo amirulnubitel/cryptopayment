@@ -5,3 +5,4 @@ export * from "./BalanceMonitor.js";
 export * from "./errors.js";
 export * from "./PaymentsConnectionManager.js";
 export * from "./constants.js";
+export * from "./coinConfig.js";

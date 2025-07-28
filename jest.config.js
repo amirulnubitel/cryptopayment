@@ -7,7 +7,7 @@ export default {
 		"^.+\\.ts$": "ts-jest",
 	},
 	collectCoverageFrom: ["packages/**/*.ts", "!packages/**/*.d.ts", "!packages/**/*.test.ts", "!packages/**/*.spec.ts"],
-	moduleNameMapping: {
+	moduleNameMapper: {
 		"^@coinlib/(.*)$": "<rootDir>/packages/$1",
 		"^@ts-common$": "<rootDir>/packages/ts-common",
 	},

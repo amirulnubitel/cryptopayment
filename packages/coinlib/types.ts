@@ -1,6 +1,6 @@
 import * as t from "io-ts";
 import { extendCodec, Logger } from "../ts-common/index.js";
-import { NetworkTypeT, SupportedCoinPaymentsSymbol } from "../coinlib-common/index.js";
+import { NetworkTypeT, SupportedCoinPaymentsSymbol } from "../coinlib-types/index.js";
 import { TronPaymentsConfig, BaseTronPaymentsConfig, TronPaymentsUtils } from "../coinlib-tron/index.js";
 import { RipplePaymentsConfig, BaseRipplePaymentsConfig, RipplePaymentsUtils } from "../coinlib-ripple/index.js";
 import { StellarPaymentsConfig, BaseStellarPaymentsConfig, StellarPaymentsUtils } from "../coinlib-stellar/index.js";

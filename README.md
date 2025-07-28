@@ -67,25 +67,27 @@ const payments = new CoinPayments({
 });
 
 // Get Ethereum payment interface for ERC20 tokens
-const eth = payments.forNetwork("ETH");
-
-// For ERC20 tokens, specify the token contract address
-const usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7"; // USDT contract
+const eth = payments.forNetwork("ETH", {
+	tokenAddress: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+	symbol: "USDC",
+	name: "USD Coin (ERC-20)",
+	decimals: 18,
+});
 
 // Generate an Ethereum address (same for ETH and ERC20 tokens)
 const address = await eth.getPayport(0);
 console.log("Ethereum address:", address.address);
 
 // Check ERC20 token balance
-const usdtBalance = await eth.getBalance(address, { tokenAddress: usdtContractAddress });
-console.log("USDT Balance:", usdtBalance);
+const usdtBalance = await eth.getBalance(address);
+console.log("USDC Balance:", usdtBalance);
 
 // Send ERC20 tokens
 const usdtTransaction = await eth.createTransaction({
 	from: address,
 	to: "0x742d35Cc6634C0532925a3b8D1FC9Fa9e0F2b32e",
-	amount: "100.00", // 100 USDT
-	tokenAddress: usdtContractAddress,
+	amount: "100.00", // 100 USDC
+	tokenAddress: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
 });
 ```
 
