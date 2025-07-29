@@ -122,7 +122,7 @@ async function generateWalletsWithBalances() {
 					decimals: coinConfig.decimals || 18,
 				};
 				payments = coinPayments.getSpecificPayments("ETH", erc20Config);
-			} else if (coinPayments.isNetworkSupported(coinConfig.symbol)) {
+			} else if (coinPayments.isNetworkConfigured(coinConfig.symbol)) {
 				supportedCoins.push(coinConfig.symbol);
 				payments = coinPayments.forNetwork(coinConfig.symbol);
 			} else {

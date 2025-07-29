@@ -1,5 +1,6 @@
 import { BlockInfo, BigNumber } from "../coinlib-common/index.js";
 import { Logger, DelegateLogger, isNull, isNumber } from "../ts-common/index.js";
+import { GetAddressDetailsOptions } from "blockbook-client";
 import Web3 from "web3";
 // TransactionConfig moved in web3 v4, use local interface
 interface TransactionConfig {
@@ -225,6 +226,42 @@ export class NetworkDataWeb3 implements EthereumNetworkDataProvider {
 	async getAddressBalance(address: string): Promise<string> {
 		const balance = await this._retryDced(() => this.eth.getBalance(address));
 		return balance.toString(); // Convert bigint to string for compatibility
+	}
+
+	async getAddressDetails(address: string, options?: GetAddressDetailsOptions) {
+		try {
+			// Get basic address information
+			const balance = await this.getAddressBalance(address);
+			const nonce = await this.getNextNonce(address);
+
+			// For basic details, return minimal information
+			if (options?.details === "basic") {
+				return {
+					address,
+					balance,
+					nonce: nonce.toString(),
+					txs: 0, // Transaction count not available via basic Web3
+					unconfirmedTxs: 0,
+				};
+			}
+
+			// For detailed information, we can't provide transaction history via Web3
+			// This would require additional indexing services
+			return {
+				address,
+				balance,
+				nonce: nonce.toString(),
+				txs: 0,
+				unconfirmedTxs: 0,
+				transactions: [], // Empty array as Web3 doesn't provide transaction history
+				page: options?.page || 1,
+				totalPages: 1,
+				itemsOnPage: 0,
+			};
+		} catch (error) {
+			const errorMessage = error instanceof Error ? error.message : String(error);
+			throw new Error(`Failed to get address details for ${address}: ${errorMessage}`);
+		}
 	}
 
 	async getAddressBalanceERC20(address: string, tokenAddress: string) {

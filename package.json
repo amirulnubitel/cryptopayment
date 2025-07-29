@@ -1,6 +1,6 @@
 {
 	"name": "coinlib-sdk",
-	"version": "2.0.2",
+	"version": "2.0.3",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
 	"main": "dist/cjs/coinlib/index.js",
@@ -60,11 +60,10 @@
 		"prepare": "npm run build",
 		"wallet:generate": "npx tsx test/wallet-generator.ts",
 		"balance:check": "npx tsx test/balance-checker.ts",
-		"tx:check": "npx tsx test/transaction-checker.ts",
-		"tx:history": "npx tsx test/transaction-history-tester.ts",
+		"tx:id": "npx tsx test/transaction-checker.ts",
+		"tx:address": "npx tsx test/transaction-history-tester.ts",
 		"fee:estimate": "npx tsx test/fee-rate-tester.ts",
 		"create:transaction": "npx tsx test/create-broadcast-transaction.ts",
-		"network": "npx tsx examples/network-support-usage.ts",
 		"ripple:test": "npx tsx test/ripple-connection-tester.ts"
 	},
 	"engines": {

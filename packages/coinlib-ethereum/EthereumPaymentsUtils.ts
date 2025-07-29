@@ -107,7 +107,7 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 
 	protected newContract(...args: ConstructorParameters<typeof Contract>) {
 		const contract = new Contract(...args);
-		contract.setProvider(this.eth.currentProvider);
+		contract.setProvider(this.web3.currentProvider);
 		return contract;
 	}
 

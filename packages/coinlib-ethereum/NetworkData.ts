@@ -72,7 +72,7 @@ export class NetworkData {
 	}
 
 	async getAddressDetails(address: string, options?: GetAddressDetailsOptions) {
-		return this.blockBookService.getAddressDetails(address, options);
+		return this.callBlockbookWithWeb3Fallback("getAddressDetails", address, options);
 	}
 
 	async getGasAndNonceForNewTx(

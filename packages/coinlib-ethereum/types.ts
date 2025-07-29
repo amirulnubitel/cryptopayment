@@ -2,7 +2,7 @@ import * as t from "io-ts";
 import { enumCodec, extendCodec, instanceofCodec, Logger, Numeric, optional, requiredOptionalCodec } from "../ts-common/index.js";
 
 import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, BaseConfig, ResolvedFeeOption, FeeOption, FeeOptionCustom, KeyPairsConfigParam, CreateTransactionOptions, NetworkTypeT, createUnitConverters, BlockInfo, BigNumber } from "../coinlib-common/index.js";
-import { BlockbookEthereum, BlockInfoEthereum } from "blockbook-client";
+import { BlockbookEthereum, BlockInfoEthereum, GetAddressDetailsOptions } from "blockbook-client";
 import Web3 from "web3";
 
 export enum EthereumAddressFormat {
@@ -453,13 +453,10 @@ export interface EthereumStandardizedERC20Transaction extends EthereumStandardiz
 export interface EthereumNetworkDataProvider {
 	getBlock(id?: string | number, includeTransactionObjects?: boolean): Promise<BlockInfo>;
 	getCurrentBlockNumber(): Promise<number>;
-
 	getNextNonce(address: string): Promise<Numeric>;
-
 	getAddressBalance(address: string): Promise<string>;
 	getAddressBalanceERC20(address: string, tokenAddress: string): Promise<string>;
-
+	getAddressDetails(address: string, options?: GetAddressDetailsOptions): Promise<any>;
 	getERC20Transaction(txId: string, tokenAddress: string): Promise<EthereumStandardizedERC20Transaction>;
-
 	getTransaction(txId: string): Promise<EthereumStandardizedTransaction>;
 }

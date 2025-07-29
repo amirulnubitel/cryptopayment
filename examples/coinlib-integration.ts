@@ -26,8 +26,8 @@ import {
 	TransactionStatus,
 	bip39,
 	FeeLevel,
+	CoinSupportInfo,
 } from "../packages/coinlib/index.js";
-// import coinConfig from "../../json/coin-supported.json";
 
 export interface GeneratedWallet {
 	currency: string;
@@ -50,8 +50,6 @@ export interface TransactionRequest {
 	feeRate?: number | string; // Can be a number for specific rate or string for fee level (low, medium, high)
 	extraId?: string; // For coins like XRP that require destination tags
 }
-
-// (type parameter) UnsignedTransaction in BasePayments<Config extends BaseConfig, UnsignedTransaction extends BaseUnsignedTransaction, SignedTransaction extends BaseSignedTransaction, BroadcastResult extends BaseBroadcastResult, TransactionInfo extends BaseTransactionInfo>
 
 export interface TransactionDetails {
 	txid: string;
@@ -289,14 +287,9 @@ export class WalletService {
 				throw new Error("Invalid mnemonic phrase");
 			}
 
-			// Check if the currency is supported
-			if (!this.coinPayments.isNetworkSupported(currency)) {
-				throw new Error(`Currency ${currency} is not supported on ${this.config.network} network`);
-			}
-
 			const paymentsHelper = this.coinPayments.forNetwork(currency);
-			const payport = await paymentsHelper.getPayport(derivationIndex || 0);
 
+			const payport = await paymentsHelper.getPayport(derivationIndex || 0);
 			// Extract private key using the comprehensive method
 			const privateKey = await this.extractPrivateKey(paymentsHelper, derivationIndex || 0, currency);
 
@@ -304,12 +297,12 @@ export class WalletService {
 			const { publicKey, wif } = this.extractKeyData(paymentsHelper, derivationIndex || 0, currency);
 			return {
 				currency,
-				name: this.getCoinName(currency),
+				name: this.getCoinInfo(currency)?.name || "Unknown Coin",
 				address: payport.address,
 				privateKey: privateKey,
 				publicKey: publicKey,
 				mnemonic,
-				derivationPath: `m/44'/${this.getCoinTypeFromSymbol(currency)}'/${derivationIndex || 0}'/0/0`,
+				derivationPath: this.coinPayments.getCoinWithDerivationInfo(currency, 0, derivationIndex) || "",
 				network: this.config.network === NetworkType.Testnet ? "testnet" : "mainnet",
 				...(payport.extraId && { extraId: payport.extraId }), // Include extraId for coins like XRP
 				...(wif && { wif }), // Include WIF format if available
@@ -349,12 +342,6 @@ export class WalletService {
 
 		for (const currency of currencies) {
 			try {
-				// Check if coin is supported before attempting generation
-				if (!this.coinPayments.isNetworkSupported(currency)) {
-					console.warn(`Currency ${currency} is not supported on ${this.config.network} network, skipping`);
-					continue;
-				}
-
 				const wallet = await this.generateWalletFromMnemonic(seedPhrase, currency, derivationIndex);
 				wallets.push(wallet);
 				console.debug(`Successfully generated ${currency} wallet: ${wallet.address}`);
@@ -376,11 +363,6 @@ export class WalletService {
 	 */
 	async getPayport(index: number, symbol: SupportedCoinPaymentsSymbol): Promise<{ address: string; extraId?: string }> {
 		try {
-			// Check if coin is supported
-			if (!this.coinPayments.isNetworkSupported(symbol)) {
-				throw new Error(`Currency ${symbol} is not supported on ${this.config.network} network`);
-			}
-
 			const paymentsHelper = this.coinPayments.forNetwork(symbol);
 
 			// Initialize connection if needed
@@ -405,16 +387,8 @@ export class WalletService {
 	 */
 	async getBalance(address: string, currency: SupportedCoinPaymentsSymbol): Promise<BalanceResult & { address: string; currency: SupportedCoinPaymentsSymbol }> {
 		try {
-			// const isSupported = this.isCoinSupportedNetwork(currency);
-			// if (!isSupported) {
-			// 	throw new Error(`Currency ${currency} is not supported on network ${this.config.network}`);
-			// }
-			const paymentsHelper = this.coinPayments.forNetwork(currency, {
-				tokenAddress: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
-				symbol: "USDC",
-				name: "USD Coin (ERC-20)",
-				decimals: 18,
-			});
+			const paymentsHelper = this.coinPayments.forNetwork(currency);
+
 			const balance = await paymentsHelper.getBalance({ address });
 
 			return { address, currency, ...balance };
@@ -465,11 +439,6 @@ export class WalletService {
 				throw new Error(`Invalid amount: ${amount}`);
 			}
 
-			// Check if coin is supported
-			if (!this.coinPayments.isNetworkSupported(currency)) {
-				throw new Error(`Currency ${currency} is not supported on ${this.config.network} network`);
-			}
-
 			const paymentsHelper = this.coinPayments.forNetwork(currency);
 
 			// Initialize connection if needed
@@ -495,14 +464,14 @@ export class WalletService {
 			}
 
 			// Map string fee level to FeeLevel enum
-			const feeLevelMap: Record<string, FeeLevel.Low | FeeLevel.Medium | FeeLevel.High> = {
+			const feeLevelMap: Record<string, FeeLevel> = {
 				low: FeeLevel.Low,
 				medium: FeeLevel.Medium,
 				high: FeeLevel.High,
 			};
 
 			// Create a temporary transaction to estimate fees
-			const createTxOptions = {
+			const createTxOptions: any = {
 				feeLevel: feeLevelMap[feeLevel] || FeeLevel.Medium,
 			};
 
@@ -536,11 +505,6 @@ export class WalletService {
 			const numericAmount = parseFloat(amount);
 			if (isNaN(numericAmount) || numericAmount <= 0) {
 				throw new Error(`Invalid amount: ${amount}`);
-			}
-
-			// Check if coin is supported
-			if (!this.coinPayments.isNetworkSupported(symbol)) {
-				throw new Error(`Currency ${symbol} is not supported on ${this.config.network} network`);
 			}
 
 			const paymentsHelper = this.coinPayments.forNetwork(symbol);
@@ -581,7 +545,7 @@ export class WalletService {
 				if (typeof feeRate === "string") {
 					// Fee level (low, medium, high)
 					if (["low", "medium", "high"].includes(feeRate)) {
-						const feeLevelMap: Record<string, FeeLevel.Low | FeeLevel.Medium | FeeLevel.High> = {
+						const feeLevelMap: Record<string, FeeLevel> = {
 							low: FeeLevel.Low,
 							medium: FeeLevel.Medium,
 							high: FeeLevel.High,
@@ -636,11 +600,6 @@ export class WalletService {
 				throw new Error("Missing currency");
 			}
 
-			// Check if coin is supported
-			if (!this.coinPayments.isNetworkSupported(currency)) {
-				throw new Error(`Currency ${currency} is not supported on ${this.config.network} network`);
-			}
-
 			// Use the same CoinPayments instance that was used to create the transaction
 			const paymentsHelper = this.coinPayments.forNetwork(currency);
 
@@ -672,11 +631,6 @@ export class WalletService {
 			}
 			if (!currency) {
 				throw new Error("Missing currency");
-			}
-
-			// Check if coin is supported
-			if (!this.coinPayments.isNetworkSupported(currency)) {
-				throw new Error(`Currency ${currency} is not supported on ${this.config.network} network`);
 			}
 
 			const paymentsHelper = this.coinPayments.forNetwork(currency);
@@ -738,17 +692,6 @@ export class WalletService {
 			}
 			if (!currency) {
 				throw new Error("Currency is required");
-			}
-
-			// Validate address format
-			const isValidAddress = await this.validateAddress(address, currency);
-			if (!isValidAddress) {
-				throw new Error(`Invalid address format for ${currency}: ${address}`);
-			}
-
-			// Check if coin is supported
-			if (!this.coinPayments.isNetworkSupported(currency)) {
-				throw new Error(`Currency ${currency} is not supported on ${this.config.network} network`);
 			}
 
 			const paymentsHelper = this.coinPayments.forNetwork(currency);
@@ -857,9 +800,8 @@ export class WalletService {
 	validateAddress(address: string, currency: SupportedCoinPaymentsSymbol): boolean {
 		try {
 			// Check if coin is supported first
-			if (!this.coinPayments.isNetworkSupported(currency)) {
-				console.warn(`Cannot validate address for unsupported coin: ${currency}`);
-				return false;
+			if (!this.coinPayments.isNetworkConfigured(currency)) {
+				throw new Error(`Cannot validate address for unsupported coin: ${currency}`);
 			}
 
 			const paymentsHelper = this.coinPayments.forNetwork(currency);
@@ -874,71 +816,45 @@ export class WalletService {
 	/**
 	 * Get coins that are actually supported by the current network configuration
 	 */
-	isCoinSupported(currency: SupportedCoinPaymentsSymbol): boolean {
+	isCoinSupported(currency: any): boolean {
 		try {
-			return this.coinPayments.isNetworkSupported(currency);
-		} catch (error) {
-			console.warn(`Error checking support for coin ${currency}:`, error);
+			return this.coinPayments.isNetworkConfigured(currency);
+		} catch {
 			return false;
 		}
 	}
 
 	/**
-	 * Get supported coins configuration
+	 * Get supported coins details
 	 */
-	getSupportedCoins(): SupportedCoinPaymentsSymbol[] {
-		// Define the known cryptocurrency symbols from the coinlib-sdk
-		const knownCurrencies: SupportedCoinPaymentsSymbol[] = ["BTC", "ETH", "XRP", "XLM", "TRX", "LTC", "BCH", "DOGE"] as SupportedCoinPaymentsSymbol[];
-
-		// Filter to only return currencies that are actually supported by the current network
-		return knownCurrencies.filter((currency) => {
-			try {
-				return this.coinPayments.isNetworkSupported(currency);
-			} catch (error) {
-				console.warn(`Currency ${currency} not supported on ${this.config.network} network:`, error);
-				return false;
-			}
-		});
+	getSupportedCoins(): CoinSupportInfo[] {
+		try {
+			return this.coinPayments.getAllSupportedCoins();
+		} catch {
+			return [];
+		}
 	}
 
 	/**
-	 * Get coins that are actually supported by the current network configuration
+	 * Get supported coins currency
 	 */
-	getEnabledCoins(): SupportedCoinPaymentsSymbol[] {
-		return this.getSupportedCoins();
+	getSupportedCoinsAll(): string[] {
+		try {
+			const supportedCurrencies = this.getSupportedCoins();
+			return supportedCurrencies.map((coin) => coin.symbol);
+		} catch {
+			return [];
+		}
 	}
 
 	/**
-	 * Helper method to get coin name from symbol
+	 * Get coin information
 	 */
-	getCoinName(symbol: SupportedCoinPaymentsSymbol): string {
-		const coinNames: Record<string, string> = {
-			BTC: "Bitcoin",
-			ETH: "Ethereum",
-			XRP: "Ripple",
-			XLM: "Stellar",
-			TRX: "Tron",
-			LTC: "Litecoin",
-			BCH: "Bitcoin Cash",
-			DOGE: "Dogecoin",
-		};
-		return coinNames[symbol] || symbol;
-	}
-
-	/**
-	 * Helper method to get coin type for derivation path
-	 */
-	private getCoinTypeFromSymbol(symbol: SupportedCoinPaymentsSymbol): number {
-		const coinTypes: Record<string, number> = {
-			BTC: 0,
-			ETH: 60,
-			LTC: 2,
-			BCH: 145,
-			XRP: 144,
-			TRX: 195,
-			XLM: 148,
-			DOGE: 3,
-		};
-		return coinTypes[symbol] || 0;
+	getCoinInfo(symbol: SupportedCoinPaymentsSymbol): CoinSupportInfo | null {
+		try {
+			return this.coinPayments.getCoinInfo(symbol);
+		} catch {
+			return null;
+		}
 	}
 }

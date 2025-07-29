@@ -155,13 +155,13 @@ async function testTransactionHistory() {
 
 		try {
 			// Check if network is supported
-			if (!coinPayments.isNetworkSupported(addressConfig.coin)) {
+			if (!coinPayments.isNetworkConfigured(addressConfig.coin)) {
 				result.networkSupported = false;
 				result.error = `Coin ${addressConfig.coin} not supported`;
 				console.log(`   ❌ ${addressConfig.coin} not supported by coinlib`);
 			} else {
 				result.networkSupported = true;
-				const payments = coinPayments.forNetwork(addressConfig.coin);
+				const payments = coinPayments.forNetwork(addressConfig?.coin as any);
 
 				// Initialize connection if needed
 				if (typeof payments.init === "function") {
