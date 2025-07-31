@@ -1,6 +1,6 @@
 import url from "url";
 
-import { Log } from "../../utils";
+import { Log } from "../../../utils/src";
 
 import { getFreePort } from "../getFreePort";
 import { HttpServer, ParamsValidatorHandler, RequestHandler, allowReferers, parseBodyJSON, parseBodyText } from "../http";

@@ -1,4 +1,4 @@
-import { AccountInfoParams } from "../../blockchain-link-types";
+import { AccountInfoParams } from "../../../blockchain-link-types/src";
 
 import BlockchainLink from "../../src";
 import SolanaWorker, { SolanaAPI } from "../../src/workers/solana";

@@ -1,4 +1,4 @@
-import { BackendWebsocketServerMock } from "../../e2e-utils";
+import { BackendWebsocketServerMock } from "../../../e2e-utils/src";
 
 import {
 	//  blockfrostWorkerFactory,

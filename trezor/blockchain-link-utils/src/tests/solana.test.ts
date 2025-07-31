@@ -1,4 +1,4 @@
-import { TokenTransfer, Transaction } from "../../blockchain-link-types/src";
+import { TokenTransfer, Transaction } from "../../../blockchain-link-types/src";
 
 import { ApiTokenAccount, extractAccountBalanceDiff, getAmount, getDetails, getNativeEffects, getTargets, getTokenNameAndSymbol, getTokens, getTxType, transformTokenInfo, transformTransaction } from "../solana";
 import { ParsedTransactionWithMeta, SolanaValidParsedTxWithMeta } from "../solana-types";

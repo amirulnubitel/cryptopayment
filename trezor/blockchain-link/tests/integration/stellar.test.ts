@@ -1,7 +1,7 @@
 import { Horizon, Keypair } from "@stellar/stellar-sdk";
 
-import { toStroops } from "../../blockchain-link-utils/src/stellar";
-import * as utils from "../../blockchain-link-utils/src/stellar";
+import { toStroops } from "../../../blockchain-link-utils/src/stellar";
+import * as utils from "../../../blockchain-link-utils/src/stellar";
 
 import BlockchainLink from "../../src";
 import StellarWorker from "../../src/workers/stellar";

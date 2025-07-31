@@ -1,4 +1,4 @@
-import { CustomError } from "../../blockchain-link-types/src/constants/errors";
+import { CustomError } from "../../../blockchain-link-types/src/constants/errors";
 
 describe("Custom errors", () => {
 	it("Error with predefined code and predefined message", () => {

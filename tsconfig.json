@@ -6,6 +6,8 @@
       "jsx": "preserve",
       "module": "ESNext",
       "moduleResolution": "Bundler",
+      "outDir": "./dist",
+      "rootDir": "./trezor",
       "target": "ES2023",
       "removeComments": true,
       "noUnusedLocals": true,
@@ -33,7 +35,8 @@
       "emitDeclarationOnly": true
    },
    "include": [
-      "trezor/**/*"
+      "./trezor",
+      "./trezor/blockchain-link/tests/unit/fixtures/**/*.json"
    ],
    "exclude": [
       "**/node_modules",

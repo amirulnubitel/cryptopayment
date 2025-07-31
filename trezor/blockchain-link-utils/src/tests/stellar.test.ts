@@ -1,6 +1,6 @@
 import { Horizon } from "@stellar/stellar-sdk";
 
-import { BigNumber } from "../../utils";
+import { BigNumber } from "../../../utils/src";
 
 import { buildSendTransaction, toStroops, transformTransaction } from "../stellar";
 import { fixtures } from "./fixtures/stellar";
