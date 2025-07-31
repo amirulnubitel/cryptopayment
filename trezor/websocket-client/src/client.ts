@@ -1,6 +1,6 @@
 import WebSocket from "ws";
 
-import { TypedEmitter, createDeferred, createDeferredManager } from "../..//utils/src";
+import { TypedEmitter, createDeferred, createDeferredManager } from "../../utils/src";
 
 type WebsocketOptions = {
 	url: string;
