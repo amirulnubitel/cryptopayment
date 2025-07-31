@@ -1,494 +1,473 @@
-import url from 'url';
+import url from "url";
 
-import { Log } from '@trezor/utils';
+import { Log } from "../../utils";
 
-import { getFreePort } from '../getFreePort';
-import {
-    HttpServer,
-    ParamsValidatorHandler,
-    RequestHandler,
-    allowReferers,
-    parseBodyJSON,
-    parseBodyText,
-} from '../http';
+import { getFreePort } from "../getFreePort";
+import { HttpServer, ParamsValidatorHandler, RequestHandler, allowReferers, parseBodyJSON, parseBodyText } from "../http";
 
 type Events = {
-    foo: (arg: string) => void;
+	foo: (arg: string) => void;
 };
 
 const muteLogger = {
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn(),
-    debug: jest.fn(),
+	info: jest.fn(),
+	warn: jest.fn(),
+	error: jest.fn(),
+	debug: jest.fn(),
 } as any as Log;
 
-describe('HttpServer', () => {
-    let server: HttpServer<Events>;
-    beforeEach(() => {
-        server = new HttpServer<Events>({
-            logger: muteLogger,
-        });
-    });
+describe("HttpServer", () => {
+	let server: HttpServer<Events>;
+	beforeEach(() => {
+		server = new HttpServer<Events>({
+			logger: muteLogger,
+		});
+	});
 
-    afterEach(
-        () =>
-            new Promise<void>(done => {
-                server.stop().finally(() => {
-                    done();
-                });
-            }),
-    );
+	afterEach(
+		() =>
+			new Promise<void>((done) => {
+				server.stop().finally(() => {
+					done();
+				});
+			})
+	);
 
-    test('getServerAddress before server start', () => {
-        expect(() => server.getServerAddress()).toThrow();
-    });
+	test("getServerAddress before server start", () => {
+		expect(() => server.getServerAddress()).toThrow();
+	});
 
-    test('getServerAddress after server start', async () => {
-        await server.start();
-        expect(server.getServerAddress()).toMatchObject({
-            address: '127.0.0.1',
-            family: 'IPv4',
-            port: expect.any(Number),
-        });
-    });
+	test("getServerAddress after server start", async () => {
+		await server.start();
+		expect(server.getServerAddress()).toMatchObject({
+			address: "127.0.0.1",
+			family: "IPv4",
+			port: expect.any(Number),
+		});
+	});
 
-    test('getInfo', async () => {
-        await server.start();
-        expect(server.getInfo()).toMatchObject({
-            url: expect.any(String),
-        });
-    });
+	test("getInfo", async () => {
+		await server.start();
+		expect(server.getInfo()).toMatchObject({
+			url: expect.any(String),
+		});
+	});
 
-    test('a port can be passed to the constructor', async () => {
-        server = new HttpServer<Events>({ logger: muteLogger, port: 65526 });
-        await server.start();
-        expect(server.getServerAddress()).toMatchObject({
-            port: 65526,
-        });
-    });
+	test("a port can be passed to the constructor", async () => {
+		server = new HttpServer<Events>({ logger: muteLogger, port: 65526 });
+		await server.start();
+		expect(server.getServerAddress()).toMatchObject({
+			port: 65526,
+		});
+	});
 
-    test('register a route and getRouterAddress', async () => {
-        const handler = jest.fn((_request, response, _next) => {
-            response.end('ok');
-        });
-        server.get('/foo', [handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(`http://${address.address}:${address.port}/foo`);
-        expect(res.status).toEqual(200);
-        expect(handler).toHaveBeenCalled();
+	test("register a route and getRouterAddress", async () => {
+		const handler = jest.fn((_request, response, _next) => {
+			response.end("ok");
+		});
+		server.get("/foo", [handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo`);
+		expect(res.status).toEqual(200);
+		expect(handler).toHaveBeenCalled();
 
-        expect(server.getRouteAddress('/foo')).toEqual(
-            `http://${address.address}:${address.port}/foo`,
-        );
-    });
+		expect(server.getRouteAddress("/foo")).toEqual(`http://${address.address}:${address.port}/foo`);
+	});
 
-    test('set response headers in a custom middleware handler', async () => {
-        const middlewareHandler = jest.fn((request, response, next) => {
-            response.setHeader('foo', 'bar');
-            next(request, response);
-        });
-        const handler = jest.fn((_request, response) => {
-            response.end('ok');
-        });
-        server.get('/foo', [middlewareHandler, handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(`http://${address.address}:${address.port}/foo`);
-        expect(res.headers.get('foo')).toEqual('bar');
-    });
+	test("set response headers in a custom middleware handler", async () => {
+		const middlewareHandler = jest.fn((request, response, next) => {
+			response.setHeader("foo", "bar");
+			next(request, response);
+		});
+		const handler = jest.fn((_request, response) => {
+			response.end("ok");
+		});
+		server.get("/foo", [middlewareHandler, handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo`);
+		expect(res.headers.get("foo")).toEqual("bar");
+	});
 
-    test('calling endpoint which as no defined handler', async () => {
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
+	test("calling endpoint which as no defined handler", async () => {
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
 
-        fetch(`http://${address.address}:${address.port}/foo`).catch(_err => {});
+		fetch(`http://${address.address}:${address.port}/foo`).catch((_err) => {});
 
-        await new Promise(resolve => setTimeout(resolve, 1000));
+		await new Promise((resolve) => setTimeout(resolve, 1000));
 
-        server.stop();
+		server.stop();
 
-        await new Promise<void>(resolve => {
-            server.on('server/closed', () => {
-                resolve();
-            });
-        });
-    });
+		await new Promise<void>((resolve) => {
+			server.on("server/closed", () => {
+				resolve();
+			});
+		});
+	});
 
-    test('aborting request', async () => {
-        const controller = new AbortController();
-        const { signal } = controller;
-        server.get('/foo', [
-            (_request, response) => {
-                setTimeout(() => response.end('ok'), 1000);
-            },
-        ]);
-        await server.start();
+	test("aborting request", async () => {
+		const controller = new AbortController();
+		const { signal } = controller;
+		server.get("/foo", [
+			(_request, response) => {
+				setTimeout(() => response.end("ok"), 1000);
+			},
+		]);
+		await server.start();
 
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        fetch(`http://${address.address}:${address.port}/foo`, { signal }).catch(_err => {});
-        await new Promise(resolve => setTimeout(resolve, 500));
-        controller.abort();
-        await new Promise(resolve => setTimeout(resolve, 500));
-        expect(muteLogger.info).toHaveBeenLastCalledWith('Request GET /foo aborted');
-    });
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		fetch(`http://${address.address}:${address.port}/foo`, { signal }).catch((_err) => {});
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		controller.abort();
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		expect(muteLogger.info).toHaveBeenLastCalledWith("Request GET /foo aborted");
+	});
 
-    test('allowReferer middleware lets request with allowed referer through', async () => {
-        const handler = jest.fn((_request, response) => {
-            response.end('ok');
-        });
+	test("allowReferer middleware lets request with allowed referer through", async () => {
+		const handler = jest.fn((_request, response) => {
+			response.end("ok");
+		});
 
-        server.get('/foo', [allowReferers(['*']), allowReferers(['*.meow.com']), handler]);
+		server.get("/foo", [allowReferers(["*"]), allowReferers(["*.meow.com"]), handler]);
 
-        server.get('/foo-bar', [
-            // empty string is allowed origin when referer is not defined
-            allowReferers(['']),
-            handler,
-        ]);
-        await server.start();
+		server.get("/foo-bar", [
+			// empty string is allowed origin when referer is not defined
+			allowReferers([""]),
+			handler,
+		]);
+		await server.start();
 
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res1 = await fetch(`http://${address.address}:${address.port}/foo`, {
-            headers: {
-                referer: 'http://sub.meow.com',
-            },
-        });
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res1 = await fetch(`http://${address.address}:${address.port}/foo`, {
+			headers: {
+				referer: "http://sub.meow.com",
+			},
+		});
 
-        const res2 = await fetch(`http://${address.address}:${address.port}/foo-bar`);
+		const res2 = await fetch(`http://${address.address}:${address.port}/foo-bar`);
 
-        expect(res1.status).toEqual(200);
-        expect(res2.status).toEqual(200);
-    });
+		expect(res1.status).toEqual(200);
+		expect(res2.status).toEqual(200);
+	});
 
-    test('handler order', async () => {
-        const calledHandlers: string[] = [];
-        const handler =
-            (name: string, end?: boolean): RequestHandler<any, any> =>
-            (req, res, next) => {
-                calledHandlers.push(name);
-                if (end) res.end('ok');
-                else next(req, res);
-            };
+	test("handler order", async () => {
+		const calledHandlers: string[] = [];
+		const handler =
+			(name: string, end?: boolean): RequestHandler<any, any> =>
+			(req, res, next) => {
+				calledHandlers.push(name);
+				if (end) res.end("ok");
+				else next(req, res);
+			};
 
-        server.use([handler('use1'), handler('use2')]);
-        server.post('/foo', [
-            (_req, res) => {
-                calledHandlers.push('post1');
-                res.end('ok');
-            },
-        ]);
-        server.get('/foo', [handler('get1', true)]);
+		server.use([handler("use1"), handler("use2")]);
+		server.post("/foo", [
+			(_req, res) => {
+				calledHandlers.push("post1");
+				res.end("ok");
+			},
+		]);
+		server.get("/foo", [handler("get1", true)]);
 
-        await server.start();
-        const { address, port } = server.getServerAddress();
+		await server.start();
+		const { address, port } = server.getServerAddress();
 
-        await fetch(`http://${address}:${port}/foo`);
+		await fetch(`http://${address}:${port}/foo`);
 
-        expect(calledHandlers).toStrictEqual(['use1', 'use2', 'get1']);
-    });
+		expect(calledHandlers).toStrictEqual(["use1", "use2", "get1"]);
+	});
 
-    test('handlers with params and body validation', async () => {
-        type Session = `${number}`;
-        type Body = { foo: 'bar' }[];
+	test("handlers with params and body validation", async () => {
+		type Session = `${number}`;
+		type Body = { foo: "bar" }[];
 
-        const paramsValidator: ParamsValidatorHandler<{
-            session: Session;
-        }> = (request, response, next) => {
-            if (
-                typeof request.params.session === 'string' &&
-                /^\d+$/.test(request.params.session)
-            ) {
-                next(request as Parameters<typeof next>[0], response);
-            } else {
-                response.statusCode = 400;
-                response.end(JSON.stringify({ error: 'Invalid params' }));
-            }
-        };
-        const bodyValidator: RequestHandler<JSON, Body> = (request, response, next) => {
-            if (Array.isArray(request.body)) {
-                next({ ...request, body: request.body }, response);
-            } else {
-                response.statusCode = 400;
-                response.end(JSON.stringify({ error: 'Invalid body' }));
-            }
-        };
+		const paramsValidator: ParamsValidatorHandler<{
+			session: Session;
+		}> = (request, response, next) => {
+			if (typeof request.params.session === "string" && /^\d+$/.test(request.params.session)) {
+				next(request as Parameters<typeof next>[0], response);
+			} else {
+				response.statusCode = 400;
+				response.end(JSON.stringify({ error: "Invalid params" }));
+			}
+		};
+		const bodyValidator: RequestHandler<JSON, Body> = (request, response, next) => {
+			if (Array.isArray(request.body)) {
+				next({ ...request, body: request.body }, response);
+			} else {
+				response.statusCode = 400;
+				response.end(JSON.stringify({ error: "Invalid body" }));
+			}
+		};
 
-        const isSession = jest.fn((_val: Session) => {});
-        const isValidJSON = jest.fn((_val: Body) => {});
+		const isSession = jest.fn((_val: Session) => {});
+		const isValidJSON = jest.fn((_val: Body) => {});
 
-        // case with params validator and body parser
-        server.post('/foo-1/:session', [
-            paramsValidator,
-            parseBodyJSON,
-            bodyValidator,
-            ({ body, params }, res) => {
-                isSession(params.session);
-                isValidJSON(body);
-                res.end('ok');
-            },
-        ]);
+		// case with params validator and body parser
+		server.post("/foo-1/:session", [
+			paramsValidator,
+			parseBodyJSON,
+			bodyValidator,
+			({ body, params }, res) => {
+				isSession(params.session);
+				isValidJSON(body);
+				res.end("ok");
+			},
+		]);
 
-        // case with params validator without body parser
-        server.post('/foo-2/:session', [
-            paramsValidator,
-            ({ body, params }, res) => {
-                isSession(params.session);
-                // @ts-expect-error body = unknown
-                isValidJSON(body);
-                res.end('ok');
-            },
-        ]);
+		// case with params validator without body parser
+		server.post("/foo-2/:session", [
+			paramsValidator,
+			({ body, params }, res) => {
+				isSession(params.session);
+				// @ts-expect-error body = unknown
+				isValidJSON(body);
+				res.end("ok");
+			},
+		]);
 
-        // case without params validator with body parser
-        server.post('/foo-3/:session', [
-            parseBodyJSON,
-            bodyValidator,
-            ({ body, params }, res) => {
-                // @ts-expect-error params = unknown
-                isSession(params.session);
-                isValidJSON(body);
-                res.end('ok');
-            },
-        ]);
+		// case without params validator with body parser
+		server.post("/foo-3/:session", [
+			parseBodyJSON,
+			bodyValidator,
+			({ body, params }, res) => {
+				// @ts-expect-error params = unknown
+				isSession(params.session);
+				isValidJSON(body);
+				res.end("ok");
+			},
+		]);
 
-        // case without params validator and without body parser
-        server.post('/foo-4/:session', [
-            ({ body, params }, res) => {
-                // @ts-expect-error params = unknown
-                isSession(params.session);
-                // @ts-expect-error body = unknown
-                isValidJSON(body);
-                res.end('ok');
-            },
-        ]);
+		// case without params validator and without body parser
+		server.post("/foo-4/:session", [
+			({ body, params }, res) => {
+				// @ts-expect-error params = unknown
+				isSession(params.session);
+				// @ts-expect-error body = unknown
+				isValidJSON(body);
+				res.end("ok");
+			},
+		]);
 
-        await server.start();
-        const { address, port } = server.getServerAddress();
+		await server.start();
+		const { address, port } = server.getServerAddress();
 
-        const post = (path: string, body: any) =>
-            fetch(`http://${address}:${port}/${path}`, {
-                method: 'POST',
-                body: body ? JSON.stringify(body) : undefined,
-            });
+		const post = (path: string, body: any) =>
+			fetch(`http://${address}:${port}/${path}`, {
+				method: "POST",
+				body: body ? JSON.stringify(body) : undefined,
+			});
 
-        let res;
-        res = await post('foo-1/321', { foo: 'bar' }); // body != array, fails in bodyValidator
-        expect(res.status).toEqual(400);
-        expect(await res.json()).toEqual({ error: 'Invalid body' });
+		let res;
+		res = await post("foo-1/321", { foo: "bar" }); // body != array, fails in bodyValidator
+		expect(res.status).toEqual(400);
+		expect(await res.json()).toEqual({ error: "Invalid body" });
 
-        res = await post('foo-1/321', undefined); // body != array, fails in parseBodyJSON
-        expect(res.status).toEqual(400);
-        const { error } = await res.json();
-        expect(error).toMatch('Invalid body');
+		res = await post("foo-1/321", undefined); // body != array, fails in parseBodyJSON
+		expect(res.status).toEqual(400);
+		const { error } = await res.json();
+		expect(error).toMatch("Invalid body");
 
-        res = await post('foo-1/not-a-number', { foo: 'bar' });
-        expect(res.status).toEqual(400);
-        expect(await res.json()).toEqual({ error: 'Invalid params' });
+		res = await post("foo-1/not-a-number", { foo: "bar" });
+		expect(res.status).toEqual(400);
+		expect(await res.json()).toEqual({ error: "Invalid params" });
 
-        res = await post('foo-1/321', [{ foo: 'bar' }]);
-        expect(res.status).toEqual(200);
+		res = await post("foo-1/321", [{ foo: "bar" }]);
+		expect(res.status).toEqual(200);
 
-        expect(isSession).toHaveBeenLastCalledWith('321');
-        expect(isValidJSON).toHaveBeenLastCalledWith([{ foo: 'bar' }]);
+		expect(isSession).toHaveBeenLastCalledWith("321");
+		expect(isValidJSON).toHaveBeenLastCalledWith([{ foo: "bar" }]);
 
-        res = await post('foo-2/321', {});
-        expect(res.status).toEqual(200);
-        expect(isSession).toHaveBeenLastCalledWith('321');
-        expect(isValidJSON).toHaveBeenLastCalledWith(undefined);
+		res = await post("foo-2/321", {});
+		expect(res.status).toEqual(200);
+		expect(isSession).toHaveBeenLastCalledWith("321");
+		expect(isValidJSON).toHaveBeenLastCalledWith(undefined);
 
-        res = await post('foo-3/not-a-number', []);
-        expect(res.status).toEqual(200);
-        expect(isSession).toHaveBeenLastCalledWith('not-a-number');
-        expect(isValidJSON).toHaveBeenLastCalledWith([]);
+		res = await post("foo-3/not-a-number", []);
+		expect(res.status).toEqual(200);
+		expect(isSession).toHaveBeenLastCalledWith("not-a-number");
+		expect(isValidJSON).toHaveBeenLastCalledWith([]);
 
-        res = await post('foo-4/not-a-number', {});
-        expect(res.status).toEqual(200);
-        expect(isSession).toHaveBeenLastCalledWith('not-a-number');
-        expect(isValidJSON).toHaveBeenLastCalledWith(undefined);
-    });
+		res = await post("foo-4/not-a-number", {});
+		expect(res.status).toEqual(200);
+		expect(isSession).toHaveBeenLastCalledWith("not-a-number");
+		expect(isValidJSON).toHaveBeenLastCalledWith(undefined);
+	});
 
-    test('endpoint with params returns params in response', async () => {
-        const handler = jest.fn((request, response) => {
-            response.end(JSON.stringify(request.params));
-        });
-        server.get('/foo/:id', [handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(`http://${address.address}:${address.port}/foo/123`);
-        expect(res.status).toEqual(200);
-        expect(await res.json()).toEqual({ id: '123' });
-    });
+	test("endpoint with params returns params in response", async () => {
+		const handler = jest.fn((request, response) => {
+			response.end(JSON.stringify(request.params));
+		});
+		server.get("/foo/:id", [handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo/123`);
+		expect(res.status).toEqual(200);
+		expect(await res.json()).toEqual({ id: "123" });
+	});
 
-    test('sending request body, parsing it as JSON using parseBodyJSON and returning it in response', async () => {
-        const handler = jest.fn((request, response) => {
-            response.end(JSON.stringify(request.body));
-        });
-        server.post('/foo', [parseBodyJSON, handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(`http://${address.address}:${address.port}/foo`, {
-            method: 'POST',
-            body: JSON.stringify({ foo: 'bar' }),
-        });
-        expect(res.status).toEqual(200);
-        expect(await res.json()).toEqual({ foo: 'bar' });
-    });
+	test("sending request body, parsing it as JSON using parseBodyJSON and returning it in response", async () => {
+		const handler = jest.fn((request, response) => {
+			response.end(JSON.stringify(request.body));
+		});
+		server.post("/foo", [parseBodyJSON, handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo`, {
+			method: "POST",
+			body: JSON.stringify({ foo: "bar" }),
+		});
+		expect(res.status).toEqual(200);
+		expect(await res.json()).toEqual({ foo: "bar" });
+	});
 
-    test('sending request body, parsing it as text using parseBodyText and returning it in response', async () => {
-        const handler = jest.fn((request, response) => {
-            response.end(request.body);
-        });
-        server.post('/foo', [parseBodyText, handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(`http://${address.address}:${address.port}/foo`, {
-            method: 'POST',
-            body: 'foo',
-        });
-        expect(res.status).toEqual(200);
-        expect(await res.text()).toEqual('foo');
-    });
+	test("sending request body, parsing it as text using parseBodyText and returning it in response", async () => {
+		const handler = jest.fn((request, response) => {
+			response.end(request.body);
+		});
+		server.post("/foo", [parseBodyText, handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo`, {
+			method: "POST",
+			body: "foo",
+		});
+		expect(res.status).toEqual(200);
+		expect(await res.text()).toEqual("foo");
+	});
 
-    test('query string as array', async () => {
-        const handler = jest.fn((request, response) => {
-            const { search } = url.parse(request.url, true);
-            response.end(search);
-        });
-        server.post('/foo', [parseBodyText, handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(`http://${address.address}:${address.port}/foo?a=1&a=2&b=3`, {
-            method: 'POST',
-            body: 'foo',
-        });
-        expect(res.status).toEqual(200);
-        expect(await res.text()).toEqual('?a=1&a=2&b=3');
-    });
+	test("query string as array", async () => {
+		const handler = jest.fn((request, response) => {
+			const { search } = url.parse(request.url, true);
+			response.end(search);
+		});
+		server.post("/foo", [parseBodyText, handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo?a=1&a=2&b=3`, {
+			method: "POST",
+			body: "foo",
+		});
+		expect(res.status).toEqual(200);
+		expect(await res.text()).toEqual("?a=1&a=2&b=3");
+	});
 
-    test('should get query string as url when using encoded parameters', async () => {
-        const handler = jest.fn((request, response) => {
-            const { search } = url.parse(request.url, true);
-            response.end(search);
-        });
-        server.post('/foo', [parseBodyText, handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(
-            `http://${address.address}:${address.port}/foo?c=%2Fredirect%2Fdetail`,
-            {
-                method: 'POST',
-                body: 'foo',
-            },
-        );
-        expect(res.status).toEqual(200);
-        expect(await res.text()).toEqual('?c=%2Fredirect%2Fdetail');
-    });
+	test("should get query string as url when using encoded parameters", async () => {
+		const handler = jest.fn((request, response) => {
+			const { search } = url.parse(request.url, true);
+			response.end(search);
+		});
+		server.post("/foo", [parseBodyText, handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo?c=%2Fredirect%2Fdetail`, {
+			method: "POST",
+			body: "foo",
+		});
+		expect(res.status).toEqual(200);
+		expect(await res.text()).toEqual("?c=%2Fredirect%2Fdetail");
+	});
 
-    test('should not get query string as url when using invalid encoded parameters', async () => {
-        const handler = jest.fn((request, response) => {
-            const { search } = url.parse(request.url, true);
-            response.end(search);
-        });
-        server.post('/foo', [parseBodyText, handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(`http://${address.address}:${address.port}/foo?c=%E0%A4%A`, {
-            method: 'POST',
-            body: 'foo',
-        });
-        expect(res.status).toEqual(403);
-        expect(await res.text()).toEqual('');
-    });
+	test("should not get query string as url when using invalid encoded parameters", async () => {
+		const handler = jest.fn((request, response) => {
+			const { search } = url.parse(request.url, true);
+			response.end(search);
+		});
+		server.post("/foo", [parseBodyText, handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo?c=%E0%A4%A`, {
+			method: "POST",
+			body: "foo",
+		});
+		expect(res.status).toEqual(403);
+		expect(await res.text()).toEqual("");
+	});
 
-    test('query string sanitization', async () => {
-        const handler = jest.fn((request, response) => {
-            const { search } = url.parse(request.url, true);
-            response.end(search);
-        });
-        server.post('/foo', [parseBodyText, handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(
-            `http://${address.address}:${address.port}/foo?ok=meow&notok=javascript:alert(1)`,
-            {
-                method: 'POST',
-                body: 'foo',
-            },
-        );
-        expect(res.status).toEqual(403);
-    });
+	test("query string sanitization", async () => {
+		const handler = jest.fn((request, response) => {
+			const { search } = url.parse(request.url, true);
+			response.end(search);
+		});
+		server.post("/foo", [parseBodyText, handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo?ok=meow&notok=javascript:alert(1)`, {
+			method: "POST",
+			body: "foo",
+		});
+		expect(res.status).toEqual(403);
+	});
 
-    test('params segment sanitization', async () => {
-        const handler = jest.fn((request, response) => {
-            response.end(JSON.stringify(request.params));
-        });
-        server.post('/foo/:id', [parseBodyText, handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        const res = await fetch(
-            `http://${address.address}:${address.port}/foo/javascript:alert(1)`,
-            {
-                method: 'POST',
-                body: 'foo',
-            },
-        );
-        expect(res.status).toEqual(403);
-    });
+	test("params segment sanitization", async () => {
+		const handler = jest.fn((request, response) => {
+			response.end(JSON.stringify(request.params));
+		});
+		server.post("/foo/:id", [parseBodyText, handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		const res = await fetch(`http://${address.address}:${address.port}/foo/javascript:alert(1)`, {
+			method: "POST",
+			body: "foo",
+		});
+		expect(res.status).toEqual(403);
+	});
 
-    test('any registered route is active  by default and can be deactivated', async () => {
-        const handler = jest.fn((_request, response) => {
-            response.end('ok');
-        });
-        server.get('/foo', [handler]);
-        server.get('/bar', [handler]);
-        await server.start();
-        const address = server.getServerAddress();
-        expect(address).toBeDefined();
-        let res = await fetch(`http://${address.address}:${address.port}/foo`);
-        expect(res.status).toEqual(200);
-        res = await fetch(`http://${address.address}:${address.port}/bar`);
-        expect(res.status).toEqual(200);
+	test("any registered route is active  by default and can be deactivated", async () => {
+		const handler = jest.fn((_request, response) => {
+			response.end("ok");
+		});
+		server.get("/foo", [handler]);
+		server.get("/bar", [handler]);
+		await server.start();
+		const address = server.getServerAddress();
+		expect(address).toBeDefined();
+		let res = await fetch(`http://${address.address}:${address.port}/foo`);
+		expect(res.status).toEqual(200);
+		res = await fetch(`http://${address.address}:${address.port}/bar`);
+		expect(res.status).toEqual(200);
 
-        server.deactivateRoute('/foo');
-        res = await fetch(`http://${address.address}:${address.port}/foo`);
-        expect(res.status).toEqual(404);
-        res = await fetch(`http://${address.address}:${address.port}/bar`);
-        expect(res.status).toEqual(200);
-    });
+		server.deactivateRoute("/foo");
+		res = await fetch(`http://${address.address}:${address.port}/foo`);
+		expect(res.status).toEqual(404);
+		res = await fetch(`http://${address.address}:${address.port}/bar`);
+		expect(res.status).toEqual(200);
+	});
 
-    test('port negotiation, first available port is occupied, second is free', async () => {
-        const [freePort1, freePort2] = await getFreePort(2);
-        // start server using 'ports' array. first port is empty and will be used
-        server = new HttpServer<Events>({ logger: muteLogger, port: freePort1 });
-        await server.start();
-        expect(server.getServerAddress()).toMatchObject({
-            port: freePort1,
-        });
+	test("port negotiation, first available port is occupied, second is free", async () => {
+		const [freePort1, freePort2] = await getFreePort(2);
+		// start server using 'ports' array. first port is empty and will be used
+		server = new HttpServer<Events>({ logger: muteLogger, port: freePort1 });
+		await server.start();
+		expect(server.getServerAddress()).toMatchObject({
+			port: freePort1,
+		});
 
-        const server2 = new HttpServer<Events>({
-            logger: muteLogger,
-            ports: [freePort1, freePort2],
-        });
+		const server2 = new HttpServer<Events>({
+			logger: muteLogger,
+			ports: [freePort1, freePort2],
+		});
 
-        await server2.start();
-        expect(server2.getServerAddress()).toMatchObject({
-            port: freePort2,
-        });
+		await server2.start();
+		expect(server2.getServerAddress()).toMatchObject({
+			port: freePort2,
+		});
 
-        await Promise.all([server.stop(), server2.stop()]);
-    });
+		await Promise.all([server.stop(), server2.stop()]);
+	});
 });
