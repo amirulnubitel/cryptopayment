@@ -36,6 +36,7 @@
    },
    "include": [
       "./trezor",
+      "./trezor/index.ts",
       "./trezor/blockchain-link/tests/unit/fixtures/**/*.json"
    ],
    "exclude": [
