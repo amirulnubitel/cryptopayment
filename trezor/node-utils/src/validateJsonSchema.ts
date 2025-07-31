@@ -1,28 +1,28 @@
-import Ajv from 'ajv';
+import Ajv from "ajv";
 
 // checks that a config meets the criteria specified by the schema
 export const validateJsonSchema = (config: string, schema: string) => {
-    const ajv = new Ajv();
+	const ajv = new Ajv();
 
-    let parsedConfig;
-    let parsedSchema;
+	let parsedConfig;
+	let parsedSchema;
 
-    try {
-        parsedConfig = JSON.parse(config);
-    } catch (err) {
-        throw Error(`Invalid config JSON format: ${err.message}`);
-    }
+	try {
+		parsedConfig = JSON.parse(config);
+	} catch (err) {
+		throw Error(`Invalid config JSON format: ${err instanceof Error ? err.message : String(err)}`);
+	}
 
-    try {
-        parsedSchema = JSON.parse(schema);
-    } catch (err) {
-        throw Error(`Invalid schema JSON format: ${err.message}`);
-    }
+	try {
+		parsedSchema = JSON.parse(schema);
+	} catch (err) {
+		throw Error(`Invalid schema JSON format: ${err instanceof Error ? err.message : String(err)}`);
+	}
 
-    const validate = ajv.compile(parsedSchema);
-    const isValid = validate(parsedConfig);
+	const validate = ajv.compile(parsedSchema);
+	const isValid = validate(parsedConfig);
 
-    if (!isValid) {
-        throw Error(`Config is invalid: ${JSON.stringify(validate.errors)}`);
-    }
+	if (!isValid) {
+		throw Error(`Config is invalid: ${JSON.stringify(validate.errors)}`);
+	}
 };

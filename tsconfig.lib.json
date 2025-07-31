@@ -1,0 +1,30 @@
+{
+   "extends": "./tsconfig.json",
+   "compilerOptions": {
+      "module": "commonjs",
+      "moduleResolution": "node",
+      "target": "ES2022",
+      "importHelpers": true,
+      "composite": false,
+      "incremental": false,
+      "declarationMap": true,
+      "noEmit": false,
+      "emitDeclarationOnly": false
+   },
+   "exclude": [
+      "**/node_modules",
+      "**/lib",
+      "**/libESM",
+      "**/libDev",
+      "**/build",
+      "**/build-electron",
+      "**/dist",
+      "**/coverage",
+      "**/public",
+      "**/tests",
+      "**/__tests__",
+      "**/__fixtures__",
+      "**/__mocks__/**",
+      "**/*.test.ts"
+   ]
+}

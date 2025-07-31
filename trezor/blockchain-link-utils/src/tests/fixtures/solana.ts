@@ -1,4 +1,4 @@
-import { BigNumber } from "../../utils/src/bigNumber";
+import { BigNumber } from "../../../../utils/src/bigNumber";
 
 import { TOKEN_PROGRAM_PUBLIC_KEY } from "../../solana";
 

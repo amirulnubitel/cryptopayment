@@ -1,6 +1,6 @@
-import type { AccountAddresses, Transaction } from "../../blockchain-link-types";
-import type { Transaction as BlockbookTransaction } from "../../blockchain-link-types/src/blockbook";
-import type { DeepPartial } from "../../type-utils";
+import type { AccountAddresses, Transaction } from "../../../../blockchain-link-types/src";
+import type { Transaction as BlockbookTransaction } from "../../../../blockchain-link-types/src/blockbook";
+import type { DeepPartial } from "../../../../type-utils/src";
 
 const token = {
 	amount: "",

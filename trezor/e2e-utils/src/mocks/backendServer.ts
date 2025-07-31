@@ -1,6 +1,6 @@
 import WebSocket, { WebSocketServer } from "ws";
 
-import { getFreePort } from "../../../node-utils";
+import { getFreePort } from "../../../node-utils/src";
 
 import { blockbook } from "../fixtures/blockbook";
 import { blockfrost } from "../fixtures/blockfrost";
@@ -118,8 +118,8 @@ export class BackendWebsocketServerMock extends WebSocketServer {
 			console.warn("wtf?", this, data);
 
 			throw new Error(`Unknown backendType ${this.backendType}`);
-		} catch (error) {
-			console.error(`EnhancedServer.processRequest: ${error.message}`);
+		} catch (e) {
+			console.error(`EnhancedServer.processRequest: ${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
 

@@ -1,37 +1,59 @@
 {
    "compilerOptions": {
-      "target": "ES2022",
-      "module": "esnext",
-      "lib": [
-         "ES2022",
-         "DOM"
+      "allowJs": true,
+      "allowSyntheticDefaultImports": true,
+      "allowUnreachableCode": false,
+      "jsx": "preserve",
+      "module": "ESNext",
+      "moduleResolution": "Bundler",
+      "target": "ES2023",
+      "removeComments": true,
+      "noUnusedLocals": true,
+      "noUnusedParameters": true,
+      "skipLibCheck": true,
+      "sourceMap": true,
+      "strict": true,
+      "strictNullChecks": true,
+      "noErrorTruncation": true,
+      "noFallthroughCasesInSwitch": true,
+      "useUnknownInCatchVariables": false,
+      "resolveJsonModule": true,
+      "forceConsistentCasingInFileNames": true,
+      "isolatedModules": true,
+      "types": [
+         "jest",
+         "node"
       ],
+      "esModuleInterop": true,
+      "composite": true,
       "declaration": true,
       "declarationMap": true,
-      "sourceMap": true,
-      "outDir": "./dist",
-      "rootDir": "./trezor",
-      "strict": true,
-      "esModuleInterop": true,
-      "allowSyntheticDefaultImports": true,
-      "skipLibCheck": true,
-      "forceConsistentCasingInFileNames": true,
-      "moduleResolution": "node",
-      "resolveJsonModule": true,
-      "allowImportingTsExtensions": false,
-      "noEmit": false,
-      "isolatedModules": true,
-      "experimentalDecorators": true,
-      "emitDecoratorMetadata": true,
-      "baseUrl": "./trezor"
+      "incremental": true,
+      "noEmitOnError": true,
+      "emitDeclarationOnly": true
    },
    "include": [
       "trezor/**/*"
    ],
    "exclude": [
-      "node_modules",
-      "dist",
-      "**/*.test.ts",
-      "**/*.spec.ts"
-   ]
+      "**/node_modules",
+      "**/lib",
+      "**/libESM",
+      "**/libDev",
+      "**/build",
+      "**/build-electron",
+      "**/build-webextension",
+      "**/dist",
+      "**/coverage",
+      "**/public",
+      "**/protobuf-patches",
+      "**/trezor-common",
+      "**/jest.config.*js"
+   ],
+   "ts-node": {
+      "compilerOptions": {
+         "module": "CommonJS",
+         "moduleResolution": "node"
+      }
+   }
 }
