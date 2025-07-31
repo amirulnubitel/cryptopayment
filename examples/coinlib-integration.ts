@@ -27,7 +27,7 @@ import {
 	bip39,
 	FeeLevel,
 	CoinSupportInfo,
-} from "../packages/coinlib/index.js";
+} from "../trezor/index.js";
 
 export interface GeneratedWallet {
 	currency: string;

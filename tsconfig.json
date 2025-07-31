@@ -10,7 +10,7 @@
       "declarationMap": true,
       "sourceMap": true,
       "outDir": "./dist",
-      "rootDir": "./packages",
+      "rootDir": "./trezor",
       "strict": true,
       "esModuleInterop": true,
       "allowSyntheticDefaultImports": true,
@@ -23,24 +23,10 @@
       "isolatedModules": true,
       "experimentalDecorators": true,
       "emitDecoratorMetadata": true,
-      "baseUrl": "./packages",
-      "paths": {
-         "@coinlib/*": [
-            "*/index"
-         ],
-         "@coinlib/common": [
-            "coinlib-common"
-         ],
-         "@coinlib/types": [
-            "coinlib-types"
-         ],
-         "@ts-common": [
-            "ts-common"
-         ]
-      }
+      "baseUrl": "./trezor"
    },
    "include": [
-      "packages/**/*"
+      "trezor/**/*"
    ],
    "exclude": [
       "node_modules",

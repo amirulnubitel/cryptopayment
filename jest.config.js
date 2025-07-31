@@ -1,15 +1,15 @@
 export default {
 	preset: "ts-jest",
 	testEnvironment: "node",
-	roots: ["<rootDir>/packages"],
+	roots: ["<rootDir>/trezor"],
 	testMatch: ["**/__tests__/**/*.ts", "**/?(*.)+(spec|test).ts"],
 	transform: {
 		"^.+\\.ts$": "ts-jest",
 	},
-	collectCoverageFrom: ["packages/**/*.ts", "!packages/**/*.d.ts", "!packages/**/*.test.ts", "!packages/**/*.spec.ts"],
+	collectCoverageFrom: ["trezor/**/*.ts", "!trezor/**/*.d.ts", "!trezor/**/*.test.ts", "!trezor/**/*.spec.ts"],
 	moduleNameMapper: {
-		"^@coinlib/(.*)$": "<rootDir>/packages/$1",
-		"^@ts-common$": "<rootDir>/packages/ts-common",
+		"^@coinlib/(.*)$": "<rootDir>/trezor/$1",
+		"^@ts-common$": "<rootDir>/trezor/ts-common",
 	},
 	setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
 };
