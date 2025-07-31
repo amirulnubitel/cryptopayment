@@ -17,6 +17,8 @@ import { prioritizeEndpoints } from "./utils";
 
 // self is not declared in TS Webworker lib typings
 declare const self: { postMessage: (...args: any[]) => any };
+declare const WorkerGlobalScope: any;
+declare const importScripts: any;
 
 // detect if script is running in worker context
 export const CONTEXT = (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) || typeof importScripts !== "undefined" ? "worker" : "main";

@@ -47,7 +47,7 @@ const getAccountUtxo: Api<Req, Res> = async (client, descriptor) => {
 		receive
 			.concat(change)
 			.filter((a) => a.history.length)
-			.map(({ address, path, scripthash }) => client.request("blockchain.scripthash.listunspent", scripthash).then((utxos) => utxos.map(transformUtxo(height, { address, path }))))
+			.map(({ address, path, scripthash }) => client.request("blockchain.scripthash.listunspent", scripthash).then((utxos: any) => utxos.map(transformUtxo(height, { address, path }))))
 	).then((res) => res.flat());
 
 	return result;

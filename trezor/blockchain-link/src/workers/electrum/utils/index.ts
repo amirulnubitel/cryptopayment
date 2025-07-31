@@ -1,5 +1,5 @@
-import type { Response } from "../../../../blockchain-link-types/src";
-import type { ElectrumAPI } from "../../../../blockchain-link-types/src/electrum";
+import type { Response } from "../../../../../blockchain-link-types/src";
+import type { ElectrumAPI } from "../../../../../blockchain-link-types/src/electrum";
 
 export * from "./addressManager";
 export * from "./discovery";

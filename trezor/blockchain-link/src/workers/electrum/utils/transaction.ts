@@ -1,6 +1,6 @@
-import type { Transaction as BlockbookTransaction } from "../../../../blockchain-link-types/src/blockbook";
-import type { ElectrumAPI, HistoryTx, TransactionVerbose, TxCoinbase, TxIn, TxOut } from "../../../../blockchain-link-types/src/electrum";
-import { arrayDistinct, arrayToDictionary } from "../../../../utils";
+import type { Transaction as BlockbookTransaction } from "../../../../../blockchain-link-types/src/blockbook";
+import type { ElectrumAPI, HistoryTx, TransactionVerbose, TxCoinbase, TxIn, TxOut } from "../../../../../blockchain-link-types/src/electrum";
+import { arrayDistinct, arrayToDictionary } from "../../../../../utils/src";
 
 import { btcToSat } from "./transform";
 

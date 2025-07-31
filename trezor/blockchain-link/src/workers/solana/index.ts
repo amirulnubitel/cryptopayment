@@ -37,16 +37,16 @@ import {
 import { getTokenSize as _getTokenSize } from "@solana-program/token";
 import { getTokenSize as _getToken2022Size } from "@solana-program/token-2022";
 
-import type { AccountInfo, Response, SubscriptionAccountInfo, TokenInfo, Transaction } from "../../../../blockchain-link-types";
+import type { AccountInfo, Response, SubscriptionAccountInfo, TokenInfo, Transaction } from "../../../../blockchain-link-types/src";
 import { MESSAGES, RESPONSES } from "../../../../blockchain-link-types/src/constants";
 import { CustomError } from "../../../../blockchain-link-types/src/constants/errors";
 import type * as MessageTypes from "../../../../blockchain-link-types/src/messages";
 import type { SolanaTokenAccountInfo, TokenDetailByMint } from "../../../../blockchain-link-types/src/solana";
-import { solanaUtils } from "../../../../blockchain-link-utils";
+import { solanaUtils } from "../../../../blockchain-link-utils/src";
 import { type TokenProgramName, tokenProgramsInfo, transformTokenInfo } from "../../../../blockchain-link-utils/src/solana";
 import type { ParsedTransactionWithMeta, SolanaValidParsedTxWithMeta } from "../../../../blockchain-link-utils/src/solana-types";
-import { IntervalId } from "../../../../type-utils";
-import { BigNumber, createDeferred, createLazy } from "../../../../utils";
+import { IntervalId } from "../../../../type-utils/src";
+import { BigNumber, createDeferred, createLazy } from "../../../../utils/src";
 
 import { BaseWorker, CONTEXT, ContextType } from "../baseWorker";
 import { getBaseFee, getPriorityFee } from "./utils/fee";
@@ -291,7 +291,7 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 		const transactions: Transaction[] = await Promise.all(
 			page.map(async (tx) => {
 				const tokens = await Promise.all(
-					tx.tokens.map(async (transfer) => {
+					tx.tokens.map(async (transfer: any) => {
 						// token account address is derived from the wallet address who is owner of that account
 						const from = transfer.from !== payload.descriptor ? await getATAOwnerAddress(address(transfer.from)) : transfer.from;
 						const to = transfer.to !== payload.descriptor ? await getATAOwnerAddress(address(transfer.to)) : transfer.to;
@@ -535,8 +535,8 @@ const extractTokenAccounts = (accounts: SubscriptionAccountInfo[]): Subscription
 		.map((account) =>
 			(
 				account.tokens?.map(
-					(token) =>
-						token.accounts?.map((tokenAccount) => ({
+					(token: any) =>
+						token.accounts?.map((tokenAccount: any) => ({
 							descriptor: tokenAccount.publicKey,
 						})) || []
 				) || []
@@ -645,8 +645,8 @@ const unsubscribeAccounts = ({ state }: Context, accounts: SubscriptionAccountIn
 		}
 
 		// unsubscribe token accounts as well
-		a.tokens?.forEach((t) => {
-			t.accounts?.forEach((ta) => {
+		a.tokens?.forEach((t: any) => {
+			t.accounts?.forEach((ta: any) => {
 				const tokenAccount = subscribedAccounts.find((sa) => sa.descriptor === ta.publicKey);
 				if (tokenAccount?.subscriptionId != null) {
 					abortSubscription(tokenAccount.subscriptionId);

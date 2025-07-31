@@ -250,7 +250,7 @@ const pushTransaction = async ({ connect, payload }: Request<MessageTypes.PushTr
 			type: RESPONSES.PUSH_TRANSACTION,
 			payload: resp.hash,
 		} as const;
-	} catch (e) {
+	} catch (e: any) {
 		const txResultCode: string = e?.response?.data?.extras?.result_codes?.transaction || "unknown";
 		const opResultCode: string = e?.response?.data?.extras?.result_codes?.operations?.[0] || "unknown";
 		throw new Error(`transaction result code: ${txResultCode}, operation result code: ${opResultCode}`);

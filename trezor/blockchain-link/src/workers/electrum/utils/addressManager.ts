@@ -1,6 +1,6 @@
-import type { AccountAddresses, SubscriptionAccountInfo } from "../../../../blockchain-link-types/src";
-import { arrayDistinct, isNotUndefined, objectPartition } from "../../../../utils";
-import type { Network } from "../../../../utxo-lib";
+import type { AccountAddresses, SubscriptionAccountInfo } from "../../../../../blockchain-link-types/src";
+import { arrayDistinct, isNotUndefined, objectPartition } from "../../../../../utils/src";
+import type { Network } from "../../../../../utxo-lib/src";
 
 import { addressToScripthash } from "./transform";
 

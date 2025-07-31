@@ -1,4 +1,4 @@
-import type { ElectrumAPI, HistoryTx } from "../../../../blockchain-link-types/src/electrum";
+import type { ElectrumAPI, HistoryTx } from "../../../../../blockchain-link-types/src/electrum";
 
 import { addressToScripthash } from "./transform";
 

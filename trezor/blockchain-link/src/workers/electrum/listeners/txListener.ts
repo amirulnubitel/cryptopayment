@@ -74,7 +74,8 @@ export const txListener = (worker: BaseWorker<ElectrumAPI>) => {
 			state.removeSubscription("notification");
 		}
 
-		await Promise.all(shToUnsubscribe.map((scripthash) => api().request("blockchain.scripthash.unsubscribe", scripthash)));
+		// Note: Electrum doesn't support unsubscribe, subscriptions are automatically cleaned up on disconnect
+		// await Promise.all(shToUnsubscribe.map((scripthash) => api().request("blockchain.scripthash.unsubscribe", scripthash)));
 
 		return { subscribed: false };
 	};

@@ -1,4 +1,4 @@
-import { Network, address as a, crypto as c } from "../../../../utxo-lib";
+import { Network, address as a, crypto as c } from "../../../../../utxo-lib/src";
 
 export const btcToSat = (btc: number) => Math.round(100000000 * btc).toString();
 
