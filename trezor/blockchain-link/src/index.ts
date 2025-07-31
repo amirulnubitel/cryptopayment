@@ -1,10 +1,10 @@
 import type { BlockchainSettings } from "../../blockchain-link-types/src";
-import { MESSAGES, RESPONSES } from "@trezor/blockchain-link-types/src/constants";
-import { CustomError } from "@trezor/blockchain-link-types/src/constants/errors";
-import type { Events } from "@trezor/blockchain-link-types/src/events";
-import type * as MessageTypes from "@trezor/blockchain-link-types/src/messages";
-import type * as ResponseTypes from "@trezor/blockchain-link-types/src/responses";
-import { Throttler, TypedEmitter, createDeferred, createDeferredManager, createLazy } from "@trezor/utils";
+import { MESSAGES, RESPONSES } from "../../blockchain-link-types/src/constants";
+import { CustomError } from "../../blockchain-link-types/src/constants/errors";
+import type { Events } from "../../blockchain-link-types/src/events";
+import type * as MessageTypes from "../../blockchain-link-types/src/messages";
+import type * as ResponseTypes from "../../blockchain-link-types/src/responses";
+import { Throttler, TypedEmitter, createDeferred, createDeferredManager, createLazy } from "../../utils/src";
 
 const workerWrapper = (factory: BlockchainSettings["worker"]): Worker | Promise<Worker> => {
 	if (typeof factory === "function") return factory();
@@ -311,8 +311,8 @@ export type BlockchainLinkParams<T extends keyof BlockchainLinkInterface> = Bloc
 export type BlockchainLinkResponse<T extends keyof BlockchainLinkInterface> = BlockchainLinkInterface[T] extends (...args: any[]) => any ? (ReturnType<BlockchainLinkInterface[T]> extends Promise<infer R> ? R : never) : never;
 
 // reexport types
-export type { Message } from "@trezor/blockchain-link-types/src/messages";
-export type { Response, BlockEvent, NotificationEvent, FiatRatesEvent } from "@trezor/blockchain-link-types/src/responses";
+export type { Message } from "../../blockchain-link-types/src/messages";
+export type { Response, BlockEvent, NotificationEvent, FiatRatesEvent } from "../../blockchain-link-types/src/responses";
 export type {
 	Address,
 	AccountAddresses,
@@ -330,4 +330,4 @@ export type {
 	Transaction,
 	TransactionDetail,
 	Utxo,
-} from "@trezor/blockchain-link-types/src/common";
+} from "../../blockchain-link-types/src/common";
