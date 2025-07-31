@@ -9,384 +9,383 @@
  * 5. WebSocket support for real-time blockchain events
  * 6. Type-safe interfaces for all operations
  * 7. Production-ready error handling and validation
+ * 8. API Support
  */
 
 import { EventEmitter } from "events";
 import BlockchainLink from "../blockchain-link/src";
-// import BlockbookWorker from "../blockchain-link/src/workers/blockbook";
-import type { BlockchainSettings } from "../blockchain-link-types/src";
-import { NetworkManager } from "./network";
+import type { BlockchainSettings, AccountInfo, Transaction, Utxo, AccountBalanceHistory, EstimateFeeParams, AccountInfoParams, ServerInfo, FiatRatesBySymbol, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, AccountBalanceHistoryParams, RpcCallParams } from "../blockchain-link-types/src";
+import { NetworkManager, NetworkType, SupportedCoinPaymentsSymbol, BaseConfig, DEFAULT_CONFIGS, NETWORK_CONFIGS } from "./network";
 
-// Re-export types
-export type { NetworkType, SupportedCoinPaymentsSymbol, FeeLevel, TransactionStatus, BaseConfig, NetworkConfig, CoinInfo } from "./network";
+// Re-export types and enums
+export type { SupportedCoinPaymentsSymbol, BaseConfig } from "./network";
+export { NetworkType } from "./network";
 
-export * from "./types";
+export type { AccountInfo, Transaction, Utxo, AccountBalanceHistory, TokenInfo, ServerInfo, FiatRatesBySymbol, EstimateFeeParams, AccountInfoParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, AccountBalanceHistoryParams, RpcCallParams } from "../blockchain-link-types/src";
 
-// BIP39 utility functions
-export const bip39 = {
-	generateMnemonic: (_strength: number = 128): string => {
-		// This should be implemented with a proper BIP39 library
-		// For now, return a placeholder
-		throw new Error("BIP39 implementation required");
-	},
-	validateMnemonic: (_mnemonic: string): boolean => {
-		// This should be implemented with a proper BIP39 library
-		// For now, return a placeholder
-		throw new Error("BIP39 implementation required");
-	},
-	mnemonicToSeedSync: (_mnemonic: string): Buffer => {
-		// This should be implemented with a proper BIP39 library
-		// For now, return a placeholder
-		throw new Error("BIP39 implementation required");
-	},
-};
+/**
+ * Configuration interface for CoinPaymentsSDK
+ */
+export interface CoinPaymentsConfig extends BaseConfig {
+	coins?: SupportedCoinPaymentsSymbol[];
+	customSettings?: Partial<BlockchainSettings>;
+	autoConnect?: boolean;
+	retryConnection?: boolean;
+	maxRetries?: number;
+}
 
 /**
  * Enhanced BlockchainLink wrapper for cryptocurrency operations
  */
 export class CoinPaymentsSDK extends EventEmitter {
 	private blockchainLinks: Map<string, BlockchainLink> = new Map();
-	private config: any;
+	private config: CoinPaymentsConfig;
+	private isInitialized: boolean = false;
 
-	constructor(config: any) {
+	constructor(config: CoinPaymentsConfig) {
 		super();
-		this.config = config;
+		this.config = {
+			...DEFAULT_CONFIGS[config.network || NetworkType.Mainnet],
+			...config,
+			autoConnect: config.autoConnect ?? true,
+			retryConnection: config.retryConnection ?? true,
+			maxRetries: config.maxRetries ?? 3,
+		};
 	}
 
 	/**
-	 * Initialize blockchain connection for a specific coin
+	 * Initialize the SDK with specified coins or all supported coins
 	 */
-	private async initBlockchainLink(symbol: string): Promise<BlockchainLink> {
-		if (this.blockchainLinks.has(symbol)) {
-			return this.blockchainLinks.get(symbol)!;
+	async initialize(coins?: SupportedCoinPaymentsSymbol[]): Promise<void> {
+		if (this.isInitialized) {
+			throw new Error("SDK is already initialized");
 		}
 
-		if (!NetworkManager.isSupported(symbol)) {
-			throw new Error(`Unsupported network symbol: ${symbol}`);
+		const coinsToInit = coins || this.config.coins || NetworkManager.getMainnetSymbol();
+
+		try {
+			await Promise.all(coinsToInit.map((coin) => this.initializeCoin(coin)));
+			this.isInitialized = true;
+			this.emit("initialized", { coins: coinsToInit });
+		} catch (error) {
+			this.emit("error", error);
+			throw error;
+		}
+	}
+
+	/**
+	 * Initialize a specific cryptocurrency
+	 */
+	private async initializeCoin(coin: SupportedCoinPaymentsSymbol): Promise<void> {
+		if (this.blockchainLinks.has(coin)) {
+			return;
 		}
 
-		const networkConfig = NetworkManager.getNetworkConfig(symbol);
-		const settings: BlockchainSettings = {
-			...networkConfig,
-			debug: this.config.debug ?? false,
-		};
+		try {
+			const networkConfig = NetworkManager.getNetworkConfig(this.config.network, coin);
+			const settings: BlockchainSettings = {
+				...networkConfig,
+				...this.config.customSettings,
+				debug: this.config.debug ?? networkConfig.debug,
+			};
 
-		const link = new BlockchainLink(settings);
+			const blockchainLink = new BlockchainLink(settings);
 
-		// Connect to the blockchain
+			// Set up event listeners
+			blockchainLink.on("connected", () => {
+				this.emit("connected", { coin });
+			});
+
+			blockchainLink.on("disconnected", () => {
+				this.emit("disconnected", { coin });
+			});
+
+			blockchainLink.on("error" as any, (error: Error) => {
+				this.emit("error", { coin, error });
+			});
+
+			blockchainLink.on("notification", (notification: any) => {
+				this.emit("notification", { coin, ...notification });
+			});
+
+			this.blockchainLinks.set(coin, blockchainLink);
+
+			if (this.config.autoConnect) {
+				await blockchainLink.connect();
+			}
+		} catch (error) {
+			throw new Error(`Failed to initialize ${coin}: ${error instanceof Error ? error.message : "Unknown error"}`);
+		}
+	}
+
+	/**
+	 * Connect to a specific coin network
+	 */
+	async connect(coin: SupportedCoinPaymentsSymbol): Promise<void> {
+		const link = this.getBlockchainLink(coin);
 		await link.connect();
+	}
 
-		this.blockchainLinks.set(symbol, link);
+	/**
+	 * Disconnect from a specific coin network
+	 */
+	async disconnect(coin: SupportedCoinPaymentsSymbol): Promise<void> {
+		const link = this.getBlockchainLink(coin);
+		await link.disconnect();
+	}
+
+	/**
+	 * Disconnect from all networks
+	 */
+	async disconnectAll(): Promise<void> {
+		await Promise.all(Array.from(this.blockchainLinks.values()).map((link) => link.disconnect()));
+	}
+
+	/**
+	 * Get server information for a specific coin
+	 */
+	async getServerInfo(coin: SupportedCoinPaymentsSymbol): Promise<ServerInfo> {
+		const link = this.getBlockchainLink(coin);
+		return await link.getInfo();
+	}
+
+	/**
+	 * Get account information
+	 */
+	async getAccountInfo(coin: SupportedCoinPaymentsSymbol, params: AccountInfoParams): Promise<AccountInfo> {
+		const link = this.getBlockchainLink(coin);
+		return await link.getAccountInfo(params);
+	}
+
+	/**
+	 * Get account balance history
+	 */
+	async getAccountBalanceHistory(coin: SupportedCoinPaymentsSymbol, params: AccountBalanceHistoryParams): Promise<AccountBalanceHistory[]> {
+		const link = this.getBlockchainLink(coin);
+		return await link.getAccountBalanceHistory(params);
+	}
+
+	/**
+	 * Get UTXOs for account (Bitcoin-like cryptocurrencies)
+	 */
+	async getAccountUtxo(coin: SupportedCoinPaymentsSymbol, descriptor: string): Promise<Utxo[]> {
+		const link = this.getBlockchainLink(coin);
+		return await link.getAccountUtxo(descriptor);
+	}
+
+	/**
+	 * Get transaction details
+	 */
+	async getTransaction(coin: SupportedCoinPaymentsSymbol, txid: string): Promise<Transaction> {
+		const link = this.getBlockchainLink(coin);
+		return await link.getTransaction(txid);
+	}
+
+	/**
+	 * Get transaction hex
+	 */
+	async getTransactionHex(coin: SupportedCoinPaymentsSymbol, txid: string): Promise<string> {
+		const link = this.getBlockchainLink(coin);
+		return await link.getTransactionHex(txid);
+	}
+
+	/**
+	 * Estimate transaction fees
+	 */
+	async estimateFee(coin: SupportedCoinPaymentsSymbol, params: EstimateFeeParams = {}): Promise<any> {
+		const link = this.getBlockchainLink(coin);
+		return await link.estimateFee(params);
+	}
+
+	/**
+	 * Push (broadcast) transaction to network
+	 */
+	async pushTransaction(coin: SupportedCoinPaymentsSymbol, txHex: string): Promise<string> {
+		const link = this.getBlockchainLink(coin);
+		return await link.pushTransaction(txHex);
+	}
+
+	/**
+	 * Subscribe to address/account notifications
+	 */
+	async subscribe(coin: SupportedCoinPaymentsSymbol, descriptor: string): Promise<{ subscribed: boolean }> {
+		const link = this.getBlockchainLink(coin);
+		return await link.subscribe({
+			type: "addresses",
+			addresses: [descriptor],
+		});
+	}
+
+	/**
+	 * Unsubscribe from address/account notifications
+	 */
+	async unsubscribe(coin: SupportedCoinPaymentsSymbol, descriptor: string): Promise<{ subscribed: boolean }> {
+		const link = this.getBlockchainLink(coin);
+		return await link.unsubscribe({
+			type: "addresses",
+			addresses: [descriptor],
+		});
+	}
+
+	/**
+	 * Subscribe to block notifications
+	 */
+	async subscribeToBlocks(coin: SupportedCoinPaymentsSymbol): Promise<{ subscribed: boolean }> {
+		const link = this.getBlockchainLink(coin);
+		return await link.subscribe({
+			type: "block",
+		});
+	}
+
+	/**
+	 * Unsubscribe from block notifications
+	 */
+	async unsubscribeFromBlocks(coin: SupportedCoinPaymentsSymbol): Promise<{ subscribed: boolean }> {
+		const link = this.getBlockchainLink(coin);
+		return await link.unsubscribe({
+			type: "block",
+		});
+	}
+
+	/**
+	 * Get current fiat rates
+	 */
+	async getCurrentFiatRates(coin: SupportedCoinPaymentsSymbol, params: GetCurrentFiatRatesParams = {}): Promise<{ ts: number; rates: FiatRatesBySymbol }> {
+		const link = this.getBlockchainLink(coin);
+		return await link.getCurrentFiatRates(params);
+	}
+
+	/**
+	 * Get fiat rates for timestamps
+	 */
+	async getFiatRatesForTimestamps(coin: SupportedCoinPaymentsSymbol, params: GetFiatRatesForTimestampsParams): Promise<any> {
+		const link = this.getBlockchainLink(coin);
+		return await link.getFiatRatesForTimestamps(params);
+	}
+
+	/**
+	 * Make RPC call (Ethereum-like networks)
+	 */
+	async rpcCall(coin: SupportedCoinPaymentsSymbol, params: RpcCallParams): Promise<any> {
+		const link = this.getBlockchainLink(coin);
+		return await link.rpcCall(params);
+	}
+
+	/**
+	 * Get blockchain link instance for a coin
+	 */
+	private getBlockchainLink(coin: SupportedCoinPaymentsSymbol): BlockchainLink {
+		if (!this.isInitialized) {
+			throw new Error("SDK not initialized. Call initialize() first.");
+		}
+
+		const link = this.blockchainLinks.get(coin);
+		if (!link) {
+			throw new Error(`Blockchain link not found for ${coin}. Make sure the coin is initialized.`);
+		}
 		return link;
 	}
 
 	/**
-	 * Get payments interface for a specific network
+	 * Check if a coin is supported and initialized
 	 */
-	forNetwork(symbol: string, _options?: any): BlockchainPayments {
-		return new BlockchainPayments(symbol, this);
+	isInitializedCoin(coin: SupportedCoinPaymentsSymbol): boolean {
+		return this.blockchainLinks.has(coin);
 	}
 
 	/**
-	 * Check if network is configured
+	 * Get list of initialized coins
 	 */
-	isNetworkConfigured(symbol: string): boolean {
-		return NetworkManager.isSupported(symbol);
-	}
-
-	/**
-	 * Check if network is supported
-	 */
-	isNetworkSupported(symbol: string): boolean {
-		return NetworkManager.isSupported(symbol);
-	}
-
-	/**
-	 * Get all supported coins
-	 */
-	getAllSupportedCoins(): Array<{
-		symbol: string;
-		name: string;
-		decimals: number;
-		network: string;
-		servers: string[];
-		worker: string | (() => any);
-	}> {
-		return NetworkManager.getSupportedCoins().map((symbol) => {
-			const coinInfo = NetworkManager.getCoinInfo(symbol);
-			return {
-				symbol: coinInfo.symbol,
-				name: coinInfo.name,
-				decimals: 8, // Default decimals, this should be configurable per coin
-				network: coinInfo.network,
-				servers: coinInfo.servers,
-				worker: coinInfo.worker,
-			};
-		});
+	getInitializedCoins(): SupportedCoinPaymentsSymbol[] {
+		return Array.from(this.blockchainLinks.keys()) as SupportedCoinPaymentsSymbol[];
 	}
 
 	/**
 	 * Get coin information
 	 */
-	getCoinInfo(symbol: string): {
-		symbol: string;
-		name: string;
-		decimals: number;
-		network: string;
-		servers: string[];
-		worker: string | (() => any);
-	} | null {
-		if (!NetworkManager.isSupported(symbol)) {
-			return null;
-		}
-
-		const coinInfo = NetworkManager.getCoinInfo(symbol);
-		return {
-			symbol: coinInfo.symbol,
-			name: coinInfo.name,
-			decimals: 8, // Default decimals, this should be configurable per coin
-			network: coinInfo.network,
-			servers: coinInfo.servers,
-			worker: coinInfo.worker,
-		};
+	getCoinInfo(coin: SupportedCoinPaymentsSymbol) {
+		return NetworkManager.getCoinInfo(this.config.network, coin);
 	}
 
 	/**
-	 * Get derivation info for a coin
+	 * Get all supported coins for current network
 	 */
-	getCoinWithDerivationInfo(symbol: string, account: number, index: number): string {
-		// This should return proper derivation path based on coin type
-		// For now, return a standard BIP44 path
-		const coinType = this.getCoinType(symbol);
-		return `m/44'/${coinType}'/${account}'/0/${index}`;
+	getSupportedCoins(): SupportedCoinPaymentsSymbol[] {
+		return this.config.network === NetworkType.Mainnet ? NetworkManager.getMainnetSymbol() : NetworkManager.getTestnetSymbol();
 	}
 
 	/**
-	 * Get blockchain link for a coin
+	 * Check if SDK is initialized
 	 */
-	async getBlockchainLink(symbol: string): Promise<BlockchainLink> {
-		return await this.initBlockchainLink(symbol);
+	get initialized(): boolean {
+		return this.isInitialized;
 	}
 
 	/**
-	 * Get coin type for BIP44 derivation
+	 * Get current network type
 	 */
-	private getCoinType(symbol: string): number {
-		// BIP44 coin types - this should be expanded
-		const coinTypes: Record<string, number> = {
-			BTC: 0,
-			ETH: 60,
-			LTC: 2,
-			DOGE: 3,
-			DASH: 5,
-			XRP: 144,
-			ADA: 1815,
-			SOL: 501,
-		};
-
-		if (!NetworkManager.isSupported(symbol)) {
-			return 0;
-		}
-
-		const mainnetSymbol = NetworkManager.getMainnetSymbol(symbol);
-		return coinTypes[mainnetSymbol] || 0;
+	get network(): NetworkType {
+		return this.config.network;
 	}
 
 	/**
 	 * Cleanup resources
 	 */
 	async destroy(): Promise<void> {
-		for (const [symbol, link] of this.blockchainLinks) {
-			try {
-				await link.disconnect();
-				link.dispose();
-			} catch (error) {
-				console.warn(`Error disposing blockchain link for ${symbol}:`, error);
-			}
-		}
+		await this.disconnectAll();
 		this.blockchainLinks.clear();
 		this.removeAllListeners();
+		this.isInitialized = false;
 	}
 }
 
-/**
- * Blockchain-specific payments implementation
- */
-export class BlockchainPayments {
-	constructor(private symbol: string, private coinPayments: CoinPaymentsSDK) {}
-
-	async getPayport(_index: number): Promise<{ address: string; extraId?: string }> {
-		// This is a simplified implementation
-		// In reality, you'd need to derive addresses based on the coin type
-		throw new Error(`getPayport not implemented for ${this.symbol}`);
-	}
-
-	async getBalance(payport: { address: string; extraId?: string }): Promise<{
-		confirmedBalance: string;
-		unconfirmedBalance: string;
-		sweepable: boolean;
-	}> {
-		const link = await this.coinPayments.getBlockchainLink(this.symbol);
-
-		const accountInfo = await link.getAccountInfo({
-			descriptor: payport.address,
+// Utility functions for easy coin management
+export class CoinUtils {
+	/**
+	 * Create a quick instance for a single coin
+	 */
+	static async createSingleCoin(coin: SupportedCoinPaymentsSymbol, network: NetworkType = NetworkType.Mainnet, customConfig?: Partial<CoinPaymentsConfig>): Promise<CoinPaymentsSDK> {
+		const sdk = new CoinPaymentsSDK({
+			network,
+			coins: [coin],
+			...customConfig,
 		});
-
-		return {
-			confirmedBalance: accountInfo.balance,
-			unconfirmedBalance: accountInfo.availableBalance,
-			sweepable: !accountInfo.empty,
-		};
+		await sdk.initialize([coin]);
+		return sdk;
 	}
 
-	async createTransaction(
-		_fromIndex: number,
-		_to: any,
-		_amount: string,
-		_options?: any
-	): Promise<{
-		id: string;
-		amount: string;
-		fee: string;
-		fromAddress: string;
-		toAddress: string;
-		data: any;
-	}> {
-		// This should be implemented based on the specific coin requirements
-		throw new Error(`createTransaction not implemented for ${this.symbol}`);
+	/**
+	 * Create instance for multiple coins
+	 */
+	static async createMultiCoin(coins: SupportedCoinPaymentsSymbol[], network: NetworkType = NetworkType.Mainnet, customConfig?: Partial<CoinPaymentsConfig>): Promise<CoinPaymentsSDK> {
+		const sdk = new CoinPaymentsSDK({
+			network,
+			coins,
+			...customConfig,
+		});
+		await sdk.initialize(coins);
+		return sdk;
 	}
 
-	async signTransaction(_unsignedTx: { id: string; amount: string; fee: string; fromAddress: string; toAddress: string; data: any }): Promise<{
-		id: string;
-		amount: string;
-		fee: string;
-		fromAddress: string;
-		toAddress: string;
-		data: any;
-	}> {
-		// This should be implemented based on the specific coin requirements
-		throw new Error(`signTransaction not implemented for ${this.symbol}`);
-	}
-
-	async broadcastTransaction(signedTx: { id: string; amount: string; fee: string; fromAddress: string; toAddress: string; data: any }): Promise<{ id: string }> {
-		const link = await this.coinPayments.getBlockchainLink(this.symbol);
-
-		const result = await link.pushTransaction(signedTx.data.hex || signedTx.data);
-
-		return {
-			id: result,
-		};
-	}
-
-	async getTransactionInfo(
-		txid: string,
-		_options?: any
-	): Promise<{
-		id: string;
-		amount: string | null;
-		fee: string | null;
-		isExecuted: boolean;
-		isConfirmed: boolean;
-		confirmations: number;
-		confirmationId: string | null;
-		confirmationTimestamp: string | null;
-		fromAddress: string | null;
-		toAddress: string | null;
-		fromIndex: number | null;
-		toIndex: number | null;
-		data: any;
-	}> {
-		const link = await this.coinPayments.getBlockchainLink(this.symbol);
-
-		const tx = await link.getTransaction(txid);
-
-		return {
-			id: tx.txid,
-			amount: null, // This should be calculated from tx data
-			fee: null, // This should be calculated from tx data
-			isExecuted: true,
-			isConfirmed: (tx.blockHeight || 0) > 0,
-			confirmations: 0, // This should be calculated
-			confirmationId: tx.blockHash || null,
-			confirmationTimestamp: tx.blockTime ? new Date(tx.blockTime * 1000).toISOString() : null,
-			fromAddress: null, // This should be extracted from tx data
-			toAddress: null, // This should be extracted from tx data
-			fromIndex: null,
-			toIndex: null,
-			data: tx,
-		};
-	}
-
-	async getTransactionHistory(
-		address: string,
-		options?: {
-			page?: number;
-			limit?: number;
-			direction?: "sent" | "received" | "all";
+	/**
+	 * Check if coin is supported in network
+	 */
+	static isSupported(coin: SupportedCoinPaymentsSymbol, network: NetworkType): boolean {
+		try {
+			NetworkManager.getNetworkConfig(network, coin);
+			return true;
+		} catch {
+			return false;
 		}
-	): Promise<{
-		transactions: Array<{
-			id: string;
-			timestamp: string;
-			amount: string;
-			fee: string;
-			fromAddress: string;
-			toAddress: string;
-			status: string;
-		}>;
-		total: number;
-		page: number;
-		limit: number;
-		totalPages: number;
-	}> {
-		const link = await this.coinPayments.getBlockchainLink(this.symbol);
-
-		const accountInfo = await link.getAccountInfo({
-			descriptor: address,
-			page: options?.page,
-			pageSize: options?.limit || 25,
-		});
-
-		const transactions = (accountInfo.history.transactions || []).map((tx) => ({
-			id: tx.txid,
-			timestamp: tx.blockTime ? new Date(tx.blockTime * 1000).toISOString() : new Date().toISOString(),
-			amount: tx.amount,
-			fee: tx.fee,
-			fromAddress: "",
-			toAddress: "",
-			status: tx.blockHeight ? "confirmed" : "pending",
-		}));
-
-		return {
-			transactions,
-			total: accountInfo.history.total,
-			page: accountInfo.page?.index || 1,
-			limit: accountInfo.page?.size || 25,
-			totalPages: accountInfo.page?.total || 1,
-		};
 	}
 
-	isValidAddress(address: string): boolean {
-		// This should be implemented based on the specific coin requirements
-		// For now, return a basic validation
-		return address.length > 10;
-	}
-
-	async init(): Promise<void> {
-		// Initialize the blockchain connection
-		await this.coinPayments.getBlockchainLink(this.symbol);
-	}
-
-	async destroy(): Promise<void> {
-		// Cleanup is handled by CoinPayments.destroy()
+	/**
+	 * Get all coins supported in a network
+	 */
+	static getSupportedCoins(network: NetworkType): SupportedCoinPaymentsSymbol[] {
+		return NETWORK_CONFIGS[network].map((config) => config.coin);
 	}
 }
-
-// Legacy alias for backwards compatibility
-export const CoinPayments = CoinPaymentsSDK;
-
-// Export blockchain link for direct access
-export { BlockchainLink };
 
 // Default export
 export default CoinPaymentsSDK;

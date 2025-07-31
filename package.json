@@ -58,13 +58,10 @@
 		"lint:fix": "eslint packages/**/*.ts --fix",
 		"dev": "npm run build:watch",
 		"prepare": "npm run build",
-		"wallet:generate": "npx tsx test/wallet-generator.ts",
-		"balance:check": "npx tsx test/balance-checker.ts",
-		"tx:id": "npx tsx test/transaction-checker.ts",
-		"tx:address": "npx tsx test/transaction-history-tester.ts",
-		"fee:estimate": "npx tsx test/fee-rate-tester.ts",
-		"create:transaction": "npx tsx test/create-broadcast-transaction.ts",
-		"ripple:test": "npx tsx test/ripple-connection-tester.ts"
+		"test:sdk": "npx tsx test/coinpayments-sdk-test.ts",
+		"test:sdk:quick": "npx tsx test/quick-test.ts",
+		"test:sdk:interactive": "npx tsx test/coinpayments-sdk-test.ts --interactive",
+		"demo:sdk": "npx tsx test/demo.ts"
 	},
 	"engines": {
 		"node": ">=22.0.0"
