@@ -1,45 +1,10 @@
 {
-	"network": "mainnet",
+	"network": "testnet",
 	"addresses": [
 		{
-			"coin": "BTC",
-			"address": "14vbdGfYS7UKMvc4334UZDvTMPFA2G7zCB",
-			"description": "Genesis block address (Bitcoin)"
-		},
-		{
-			"coin": "ETH",
-			"address": "0xf36cb348e99139e80a40ccafe85548bce986ec61",
-			"description": "Ethereum Foundation address"
-		},
-		{
-			"coin": "XRP",
-			"address": "rEKgHxPWWPxb4naHAttqaj3K4Xc6mWC9ZH",
-			"description": "Sample Ripple address"
-		},
-		{
-			"coin": "XLM",
-			"address": "GD6XL2SLUT65NT2OJ7JFIIIS6L66ZU6FTIXYVHYJZTH7JUGZQZO7WKAR",
-			"description": "Sample Stellar address"
-		},
-		{
-			"coin": "TRX",
-			"address": "TFTWNgDBkQ5wQoP8RXpRznnHvAVV8x5jLu",
-			"description": "Sample Tron address"
-		},
-		{
-			"coin": "LTC",
-			"address": "ltc1qyf73fu692x372auk48ds4xt2dfldw8f0ue32x2",
-			"description": "Sample Litecoin address"
-		},
-		{
-			"coin": "BCH",
-			"address": "bitcoincash:qqt3grkyaywm55ky704vmm9575dx730mhq2m7r3gyy",
-			"description": "Sample Bitcoin Cash address"
-		},
-		{
-			"coin": "DOGE",
-			"address": "D6ZiEbnbQhVyaknjo3nf8j2jxFeSyUHr67",
-			"description": "Sample Dogecoin address"
+			"coin": "USDC",
+			"address": "0xBecA4c4462B4d07cF498adDE873b42ECBb4DC4Cd",
+			"description": "Genesis block address (USDC)"
 		}
 	],
 	"options": {
