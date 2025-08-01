@@ -40,4 +40,5 @@ module.exports = {
 		"^uuid$": require.resolve("uuid"), // https://stackoverflow.com/questions/73203367/jest-syntaxerror-unexpected-token-export-with-uuid-library
 		"^uint8array-tools$": require.resolve("uint8array-tools"), // same case as with uuid
 	},
+	testEnvironment: "node",
 };
