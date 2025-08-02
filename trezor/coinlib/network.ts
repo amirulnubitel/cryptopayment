@@ -19,7 +19,39 @@ export enum NetworkType {
 }
 
 // Supported cryptocurrency symbols
-export type SupportedCoinPaymentsSymbol = "ARB" | "BASE" | "BCH" | "BSC" | "BTC" | "BTG" | "CPU" | "DASH" | "DGB" | "DOGE" | "ETC" | "ETH" | "FJC" | "LTC" | "MONA" | "NMC" | "OP" | "POL" | "PPC" | "RITO" | "RVN" | "SYS" | "TEST" | "VIPS" | "VTC" | "ZEC" | "ADA" | "XRP" | "XLM" | "SOL";
+export type SupportedCoinPaymentsSymbol =
+	// Bitcoin family (UTXO-based)
+	| "BTC"
+	| "LTC"
+	| "VTO"
+	| "DOGE"
+	| "DASH"
+	| "PPC"
+	| "NMC"
+	| "DGB"
+	| "MONA"
+	| "VTC"
+	| "SYS"
+	| "FJC"
+	| "BCH"
+	| "BTG"
+	| "RVN"
+	| "VIPS"
+	| "CPU"
+	| "RITO"
+	// Ethereum family (Account-based)
+	| "ETH"
+	| "ETC"
+	| "BSC"
+	| "ARB"
+	| "BASE"
+	| "OP"
+	| "POL"
+	// Other major cryptocurrencies
+	| "XRP"
+	| "XLM"
+	| "ADA"
+	| "SOL";
 
 // Fee levels
 export enum FeeLevel {
@@ -96,6 +128,13 @@ export const NETWORK_CONFIGS: Record<NetworkType, (BlockchainSettings & { coin: 
 			debug: false,
 		},
 		{
+			name: "Vertocoin",
+			worker: BlockbookWorker,
+			coin: "VTO",
+			server: ["https://explorer.vertomax.com"],
+			debug: false,
+		},
+		{
 			name: "Fujicoin",
 			worker: BlockbookWorker,
 			coin: "FJC",
@@ -163,13 +202,6 @@ export const NETWORK_CONFIGS: Record<NetworkType, (BlockchainSettings & { coin: 
 			worker: BlockbookWorker,
 			coin: "VTC",
 			server: ["https://vtc1.trezor.io", "https://vtc2.trezor.io", "https://vtc3.trezor.io", "https://vtc4.trezor.io", "https://vtc5.trezor.io"],
-			debug: false,
-		},
-		{
-			name: "Zcash",
-			worker: BlockbookWorker,
-			coin: "ZEC",
-			server: ["https://zec1.trezor.io", "https://zec2.trezor.io", "https://zec3.trezor.io", "https://zec4.trezor.io", "https://zec5.trezor.io"],
 			debug: false,
 		},
 		{

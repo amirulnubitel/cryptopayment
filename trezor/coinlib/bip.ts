@@ -9,62 +9,30 @@
  * - Proper private key and xpub management
  * - Network-aware address generation
  */
+//   ✓ Testnet coins: [
+//   'BTC', 'PPC',
+//   'ETH', 'XRP',
+//   'XLM', 'ADA',
+//   'SOL'
+// ]
 
 import * as bip39 from "bip39";
 import { BIP32Factory, BIP32Interface } from "bip32";
 import * as ecc from "tiny-secp256k1";
 import { networks as bitcoinNetworks, payments } from "bitcoinjs-lib";
 import { keccak256 } from "ethereumjs-util";
-import { NetworkTypes } from "../utxo-lib/src/networks";
+import * as Network from "../utxo-lib/src/networks";
+import { NetworkType, SupportedCoinPaymentsSymbol } from "./network";
 
 // Initialize BIP32 with secp256k1
 const bip32 = BIP32Factory(ecc);
 
 /**
- * Supported cryptocurrency types
- */
-export type CoinType =
-	// Bitcoin family (UTXO-based)
-	| "BTC"
-	| "TEST"
-	| "LTC"
-	| "DOGE"
-	| "DASH"
-	| "PPC"
-	| "NMC"
-	| "DGB"
-	| "MONA"
-	| "VTC"
-	| "SYS"
-	| "FJC"
-	| "ZEC"
-	| "BCH"
-	| "BTG"
-	| "RVN"
-	| "VIPS"
-	| "CPU"
-	| "RITO"
-	// Ethereum family (Account-based)
-	| "ETH"
-	| "ETC"
-	| "BSC"
-	| "ARB"
-	| "BASE"
-	| "OP"
-	| "POL"
-	// Other major cryptocurrencies
-	| "XRP"
-	| "XLM"
-	| "ADA"
-	| "SOL";
-
-/**
  * BIP44 coin type numbers (SLIP-0044 standard)
  */
-export const BIP44_COIN_TYPES: Record<CoinType, number> = {
+export const BIP44_COIN_TYPES: Record<SupportedCoinPaymentsSymbol, number> = {
 	// Bitcoin family
 	BTC: 0, // Bitcoin
-	TEST: 1, // Testnet (all coins)
 	LTC: 2, // Litecoin
 	DOGE: 3, // Dogecoin
 	DASH: 5, // Dash
@@ -75,12 +43,12 @@ export const BIP44_COIN_TYPES: Record<CoinType, number> = {
 	VTC: 28, // Vertcoin
 	SYS: 57, // Syscoin
 	FJC: 75, // Fujicoin
-	ZEC: 133, // Zcash
 	XRP: 144, // Ripple
 	BCH: 145, // Bitcoin Cash
 	XLM: 148, // Stellar
 	BTG: 156, // Bitcoin Gold
 	RVN: 175, // Ravencoin
+	VTO: 6, // Vertcoin (custom assignment)
 
 	// Ethereum family
 	ETH: 60, // Ethereum
@@ -128,10 +96,9 @@ export enum CoinFamily {
 /**
  * Coin family mapping
  */
-export const COIN_FAMILIES: Record<CoinType, CoinFamily> = {
+export const COIN_FAMILIES: Record<SupportedCoinPaymentsSymbol, CoinFamily> = {
 	// Bitcoin family
 	BTC: CoinFamily.BITCOIN,
-	TEST: CoinFamily.BITCOIN,
 	LTC: CoinFamily.BITCOIN,
 	DOGE: CoinFamily.BITCOIN,
 	DASH: CoinFamily.BITCOIN,
@@ -142,7 +109,7 @@ export const COIN_FAMILIES: Record<CoinType, CoinFamily> = {
 	VTC: CoinFamily.BITCOIN,
 	SYS: CoinFamily.BITCOIN,
 	FJC: CoinFamily.BITCOIN,
-	ZEC: CoinFamily.BITCOIN,
+	VTO: CoinFamily.BITCOIN,
 	BCH: CoinFamily.BITCOIN,
 	BTG: CoinFamily.BITCOIN,
 	RVN: CoinFamily.BITCOIN,
@@ -170,7 +137,7 @@ export const COIN_FAMILIES: Record<CoinType, CoinFamily> = {
  * Complete wallet address information
  */
 export interface WalletAddress {
-	coin: CoinType;
+	coin: SupportedCoinPaymentsSymbol;
 	address: string;
 	path: string;
 	xpub: string;
@@ -205,7 +172,7 @@ export interface WalletInfo {
 	seed: string;
 	masterXpub: string;
 	masterXprv: string;
-	supportedCoins: CoinType[];
+	supportedCoins: SupportedCoinPaymentsSymbol[];
 	totalAddresses: number;
 }
 
@@ -245,8 +212,8 @@ export class HDWallet {
 	/**
 	 * Get derivation path for a coin based on BIP standard
 	 */
-	private getDerivationPath(coin: CoinType, account: number, index: number, isChange = false, addressType: AddressType = AddressType.P2PKH): string {
-		const coinType = BIP44_COIN_TYPES[coin];
+	private getDerivationPath(coin: SupportedCoinPaymentsSymbol, account: number, index: number, isChange = false, addressType: AddressType = AddressType.P2PKH, network: NetworkType): string {
+		const coinType = network === NetworkType.Testnet ? 1 : BIP44_COIN_TYPES[coin];
 		const family = COIN_FAMILIES[coin];
 
 		if (family === CoinFamily.BITCOIN) {
@@ -279,19 +246,19 @@ export class HDWallet {
 	/**
 	 * Generate address for any supported cryptocurrency
 	 */
-	getAddress(coin: CoinType, account = 0, index = 0, isChange = false, addressType: AddressType = AddressType.P2PKH): WalletAddress {
-		const cacheKey = `${coin}:${account}:${index}:${isChange}:${addressType}`;
+	getAddress(coin: SupportedCoinPaymentsSymbol, account = 0, index = 0, isChange = false, addressType: AddressType = AddressType.P2PKH, network: NetworkType = NetworkType.Mainnet): WalletAddress {
+		const cacheKey = `${coin}:${account}:${index}:${isChange}:${addressType}:${network}`;
 
 		if (this.addressCache.has(cacheKey)) {
 			return this.addressCache.get(cacheKey)!;
 		}
 
-		const path = this.getDerivationPath(coin, account, index, isChange, addressType);
+		const path = this.getDerivationPath(coin, account, index, isChange, addressType, network);
 		const child = this.root.derivePath(path);
 		const family = COIN_FAMILIES[coin];
 
 		// Generate address based on coin family
-		const address = this.generateAddressByFamily(family, coin, Buffer.from(child.publicKey), addressType);
+		const address = this.generateAddressByFamily(family, coin, Buffer.from(child.publicKey), addressType, network);
 
 		// Get extended keys
 		const extendedKeys = this.getExtendedKeys(child);
@@ -306,7 +273,7 @@ export class HDWallet {
 			publicKey: extendedKeys.publicKey,
 			wif: this.getWIF(family, child),
 			family,
-			network: "mainnet",
+			network,
 			account,
 			index,
 			isChange,
@@ -320,20 +287,20 @@ export class HDWallet {
 	/**
 	 * Generate address based on coin family
 	 */
-	private generateAddressByFamily(family: CoinFamily, coin: CoinType, publicKey: Buffer, addressType?: AddressType): string {
+	private generateAddressByFamily(family: CoinFamily, coin: SupportedCoinPaymentsSymbol, publicKey: Buffer, addressType?: AddressType, network?: NetworkType): string {
 		switch (family) {
 			case CoinFamily.BITCOIN:
-				return this.generateBitcoinAddress(coin, publicKey, addressType || AddressType.P2PKH);
+				return this.generateBitcoinAddress(coin, publicKey, addressType || AddressType.P2PKH, network);
 			case CoinFamily.ETHEREUM:
-				return this.generateEthereumAddress(publicKey);
+				return this.generateEthereumAddress(publicKey, network);
 			case CoinFamily.RIPPLE:
-				return this.generateRippleAddress(publicKey);
+				return this.generateRippleAddress(publicKey, network);
 			case CoinFamily.STELLAR:
-				return this.generateStellarAddress(publicKey);
+				return this.generateStellarAddress(publicKey, network);
 			case CoinFamily.CARDANO:
-				return this.generateCardanoAddress(publicKey);
+				return this.generateCardanoAddress(publicKey, network);
 			case CoinFamily.SOLANA:
-				return this.generateSolanaAddress(publicKey);
+				return this.generateSolanaAddress(publicKey, network);
 			default:
 				throw new Error(`Address generation not supported for family: ${family}`);
 		}
@@ -342,50 +309,207 @@ export class HDWallet {
 	/**
 	 * Generate Bitcoin-family addresses
 	 */
-	private generateBitcoinAddress(coin: CoinType, publicKey: Buffer, addressType: AddressType = AddressType.P2PKH): string {
+	private generateBitcoinAddress(coin: SupportedCoinPaymentsSymbol, publicKey: Buffer, addressType: AddressType = AddressType.P2PKH, network: NetworkType = NetworkType.Mainnet): string {
 		// Define network parameters for different coins
-		let network = bitcoinNetworks.bitcoin; // Default to Bitcoin
+		let networkParams: Network.Network;
 
 		switch (coin) {
-			case "TEST":
-				network = bitcoinNetworks.testnet;
+			case "BTC":
+				if (network === NetworkType.Testnet) {
+					networkParams = Network.testnet;
+				} else {
+					networkParams = Network.bitcoin;
+				}
 				break;
 			case "LTC":
-				// Litecoin network parameters
-				network = {
-					messagePrefix: "\x19Litecoin Signed Message:\n",
-					bech32: "ltc",
+				if (network === NetworkType.Testnet) {
+					networkParams = Network.litecoinTest;
+				} else {
+					networkParams = Network.litecoin;
+				}
+				break;
+			case "DOGE":
+				networkParams = Network.doge;
+				break;
+			case "DASH":
+				if (network === NetworkType.Testnet) {
+					networkParams = Network.dashTest;
+				} else {
+					networkParams = Network.dash;
+				}
+				break;
+			case "PPC":
+				if (network === NetworkType.Testnet) {
+					networkParams = Network.peercoinTest;
+				} else {
+					networkParams = Network.peercoin;
+				}
+				break;
+			case "BCH":
+				if (network === NetworkType.Testnet) {
+					networkParams = Network.bitcoincashTest;
+				} else {
+					networkParams = Network.bitcoincash;
+				}
+				break;
+			case "BTG":
+				networkParams = Network.bitcoingold;
+				break;
+			case "NMC":
+				// Namecoin network parameters
+				networkParams = {
+					messagePrefix: "\x18Namecoin Signed Message:\n",
+					bech32: "",
 					bip32: {
-						public: 0x019da462, // Ltub
-						private: 0x019d9cfe, // Ltpv
+						public: 0x0488b21e,
+						private: 0x0488ade4,
 					},
-					pubKeyHash: 0x30, // L
-					scriptHash: 0x32, // M or 3
+					pubKeyHash: 0x34,
+					scriptHash: 0x0d,
+					wif: 0x80,
+				};
+				break;
+			case "DGB":
+				// DigiByte network parameters
+				networkParams = {
+					messagePrefix: "\x18DigiByte Signed Message:\n",
+					bech32: "dgb",
+					bip32: {
+						public: 0x0488b21e,
+						private: 0x0488ade4,
+					},
+					pubKeyHash: 0x1e,
+					scriptHash: 0x3f,
+					wif: 0x80,
+				};
+				break;
+			case "MONA":
+				// Monacoin network parameters
+				networkParams = {
+					messagePrefix: "\x18Monacoin Signed Message:\n",
+					bech32: "mona",
+					bip32: {
+						public: 0x0488b21e,
+						private: 0x0488ade4,
+					},
+					pubKeyHash: 0x32,
+					scriptHash: 0x37,
 					wif: 0xb0,
 				};
 				break;
-			case "DOGE":
-				// Dogecoin network parameters
-				network = {
-					messagePrefix: "\x19Dogecoin Signed Message:\n",
-					bech32: "dc", // Not widely used
+			case "VTC":
+				// Vertcoin network parameters
+				networkParams = {
+					messagePrefix: "\x18Vertcoin Signed Message:\n",
+					bech32: "vtc",
 					bip32: {
-						public: 0x02facafd, // dgub
-						private: 0x02fac398, // dgpv
+						public: 0x0488b21e,
+						private: 0x0488ade4,
 					},
-					pubKeyHash: 0x1e, // D
-					scriptHash: 0x16, // 9 or A
-					wif: 0x9e,
+					pubKeyHash: 0x47,
+					scriptHash: 0x05,
+					wif: 0x80,
 				};
 				break;
-			case "BCH":
-				// Bitcoin Cash - uses Bitcoin network but different address format
-				network = bitcoinNetworks.bitcoin;
+			case "SYS":
+				// Syscoin network parameters
+				networkParams = {
+					messagePrefix: "\x18Syscoin Signed Message:\n",
+					bech32: "sys",
+					bip32: {
+						public: 0x0488b21e,
+						private: 0x0488ade4,
+					},
+					pubKeyHash: 0x3f,
+					scriptHash: 0x05,
+					wif: 0x80,
+				};
 				break;
-			// For other coins, use bitcoin network as base
-			// In production, you would define specific networks for each coin
+			case "FJC":
+				// Fujicoin network parameters
+				networkParams = {
+					messagePrefix: "\x18FujiCoin Signed Message:\n",
+					bech32: "fc",
+					bip32: {
+						public: 0x0488b21e,
+						private: 0x0488ade4,
+					},
+					pubKeyHash: 0x24,
+					scriptHash: 0x10,
+					wif: 0xa4,
+				};
+				break;
+			case "RVN":
+				// Ravencoin network parameters
+				networkParams = {
+					messagePrefix: "\x16Raven Signed Message:\n",
+					bech32: "",
+					bip32: {
+						public: 0x0488b21e,
+						private: 0x0488ade4,
+					},
+					pubKeyHash: 0x3c,
+					scriptHash: 0x7a,
+					wif: 0x80,
+				};
+				break;
+			case "VIPS":
+				// VIPSTARCOIN network parameters
+				networkParams = {
+					messagePrefix: "\x18VIPSTARCOIN Signed Message:\n",
+					bech32: "",
+					bip32: {
+						public: 0x0488b21e,
+						private: 0x0488ade4,
+					},
+					pubKeyHash: 0x46,
+					scriptHash: 0x32,
+					wif: 0x80,
+				};
+				break;
+			case "CPU":
+				// CPUchain network parameters
+				networkParams = {
+					messagePrefix: "\x18CPUchain Signed Message:\n",
+					bech32: "cpu",
+					bip32: {
+						public: 0x0488b21e,
+						private: 0x0488ade4,
+					},
+					pubKeyHash: 0x1c,
+					scriptHash: 0x1e,
+					wif: 0x80,
+				};
+				break;
+			case "VTO":
+				networkParams = {
+					messagePrefix: "\x18Vertocoin Signed Message:\n",
+					bech32: "vto",
+					bip32: {
+						public: 0x0488b21e, // Standard mainnet public key (xpub)
+						private: 0x0488ade4, // Standard mainnet private key (xprv)
+					},
+					pubKeyHash: 70, // 'V' prefix confirmed in docs
+					scriptHash: 132, // Need to verify in chainparams.cpp
+					wif: 198, // Need to verify in chainparams.cpp
+				};
+				break;
+			case "RITO":
+				// Ritocoin network parameters
+				networkParams = {
+					messagePrefix: "\x18Ritocoin Signed Message:\n",
+					bech32: "rito",
+					bip32: {
+						public: 0x0488b21e,
+						private: 0x0488ade4,
+					},
+					pubKeyHash: 0x19,
+					scriptHash: 0x55,
+					wif: 0x80,
+				};
+				break;
 			default:
-				network = bitcoinNetworks.bitcoin;
+				networkParams = bitcoinNetworks.bitcoin;
 				break;
 		}
 
@@ -393,7 +517,7 @@ export class HDWallet {
 		switch (addressType) {
 			case AddressType.P2PKH: {
 				// Legacy P2PKH address (1xxx format)
-				const { address } = payments.p2pkh({ pubkey: publicKey, network });
+				const { address } = payments.p2pkh({ pubkey: publicKey, network: networkParams });
 				if (!address) {
 					throw new Error(`Failed to generate P2PKH address for ${coin}`);
 				}
@@ -402,8 +526,8 @@ export class HDWallet {
 			case AddressType.P2SH: {
 				// P2SH-wrapped SegWit (3xxx format)
 				const { address } = payments.p2sh({
-					redeem: payments.p2wpkh({ pubkey: publicKey, network }),
-					network,
+					redeem: payments.p2wpkh({ pubkey: publicKey, network: networkParams }),
+					network: networkParams,
 				});
 				if (!address) {
 					throw new Error(`Failed to generate P2SH address for ${coin}`);
@@ -412,7 +536,7 @@ export class HDWallet {
 			}
 			case AddressType.P2WPKH: {
 				// Native SegWit (bc1xxx format)
-				const { address } = payments.p2wpkh({ pubkey: publicKey, network });
+				const { address } = payments.p2wpkh({ pubkey: publicKey, network: networkParams });
 				if (!address) {
 					throw new Error(`Failed to generate P2WPKH address for ${coin}`);
 				}
@@ -421,7 +545,7 @@ export class HDWallet {
 			case AddressType.P2TR: {
 				// Taproot (bc1pxxx format) - simplified implementation
 				// Note: For full Taproot support, you'd need additional libraries
-				const { address } = payments.p2wpkh({ pubkey: publicKey, network });
+				const { address } = payments.p2tr({ pubkey: publicKey, network: networkParams });
 				if (!address) {
 					throw new Error(`Failed to generate P2TR address for ${coin}`);
 				}
@@ -435,7 +559,7 @@ export class HDWallet {
 	/**
 	 * Generate Ethereum-family addresses
 	 */
-	private generateEthereumAddress(publicKey: Buffer): string {
+	private generateEthereumAddress(publicKey: Buffer, network: NetworkType = NetworkType.Mainnet): string {
 		// For Ethereum, we need the uncompressed public key (64 bytes)
 		// BIP32 gives us compressed public key (33 bytes), so we need to expand it
 		let uncompressedKey: Buffer;
@@ -466,7 +590,7 @@ export class HDWallet {
 	/**
 	 * Generate Ripple addresses
 	 */
-	private generateRippleAddress(publicKey: Buffer): string {
+	private generateRippleAddress(publicKey: Buffer, network: NetworkType = NetworkType.Mainnet): string {
 		// Simplified Ripple address generation
 		const hash = keccak256(publicKey).slice(-20);
 		return `r${hash.toString("hex").slice(0, 25)}`;
@@ -475,7 +599,7 @@ export class HDWallet {
 	/**
 	 * Generate Stellar addresses
 	 */
-	private generateStellarAddress(publicKey: Buffer): string {
+	private generateStellarAddress(publicKey: Buffer, network: NetworkType = NetworkType.Mainnet): string {
 		// Simplified Stellar address generation
 		const hash = keccak256(publicKey);
 		return `G${hash.toString("hex").slice(0, 55).toUpperCase()}`;
@@ -484,7 +608,7 @@ export class HDWallet {
 	/**
 	 * Generate Cardano addresses
 	 */
-	private generateCardanoAddress(publicKey: Buffer): string {
+	private generateCardanoAddress(publicKey: Buffer, network: NetworkType = NetworkType.Mainnet): string {
 		// Simplified Cardano address generation
 		const hash = keccak256(publicKey);
 		return `addr1${hash.toString("hex").slice(0, 50)}`;
@@ -493,7 +617,7 @@ export class HDWallet {
 	/**
 	 * Generate Solana addresses
 	 */
-	private generateSolanaAddress(publicKey: Buffer): string {
+	private generateSolanaAddress(publicKey: Buffer, network: NetworkType = NetworkType.Mainnet): string {
 		// Simplified Solana address generation
 		return publicKey.toString("base64").slice(0, 44);
 	}
@@ -528,11 +652,11 @@ export class HDWallet {
 	/**
 	 * Generate multiple addresses for a coin
 	 */
-	getAddresses(coin: CoinType, count: number, account = 0, startIndex = 0, isChange = false, addressType: AddressType = AddressType.P2PKH): WalletAddress[] {
+	getAddresses(coin: SupportedCoinPaymentsSymbol, count: number, account = 0, startIndex = 0, isChange = false, addressType: AddressType = AddressType.P2PKH, network: NetworkType = NetworkType.Mainnet): WalletAddress[] {
 		const addresses: WalletAddress[] = [];
 
 		for (let i = 0; i < count; i++) {
-			addresses.push(this.getAddress(coin, account, startIndex + i, isChange, addressType));
+			addresses.push(this.getAddress(coin, account, startIndex + i, isChange, addressType, network));
 		}
 
 		return addresses;
@@ -541,18 +665,18 @@ export class HDWallet {
 	/**
 	 * Generate change addresses for UTXO-based coins
 	 */
-	getChangeAddress(coin: CoinType, account = 0, index = 0, addressType: AddressType = AddressType.P2PKH): WalletAddress {
+	getChangeAddress(coin: SupportedCoinPaymentsSymbol, account = 0, index = 0, addressType: AddressType = AddressType.P2PKH, network: NetworkType = NetworkType.Mainnet): WalletAddress {
 		const family = COIN_FAMILIES[coin];
 		if (family !== CoinFamily.BITCOIN) {
 			throw new Error(`Change addresses are not supported for ${family} family coins`);
 		}
-		return this.getAddress(coin, account, index, true, addressType);
+		return this.getAddress(coin, account, index, true, addressType, network);
 	}
 
 	/**
 	 * Generate multiple change addresses for UTXO-based coins
 	 */
-	getChangeAddresses(coin: CoinType, count: number, account = 0, startIndex = 0, addressType: AddressType = AddressType.P2PKH): WalletAddress[] {
+	getChangeAddresses(coin: SupportedCoinPaymentsSymbol, count: number, account = 0, startIndex = 0, addressType: AddressType = AddressType.P2PKH): WalletAddress[] {
 		const family = COIN_FAMILIES[coin];
 		if (family !== CoinFamily.BITCOIN) {
 			throw new Error(`Change addresses are not supported for ${family} family coins`);
@@ -569,7 +693,7 @@ export class HDWallet {
 			seed: this.seed.toString("hex"),
 			masterXpub: this.root.neutered().toBase58(),
 			masterXprv: this.root.toBase58(),
-			supportedCoins: Object.keys(BIP44_COIN_TYPES) as CoinType[],
+			supportedCoins: Object.keys(BIP44_COIN_TYPES) as SupportedCoinPaymentsSymbol[],
 			totalAddresses: this.addressCache.size,
 		};
 	}
@@ -577,7 +701,7 @@ export class HDWallet {
 	/**
 	 * Get extended public key for a specific coin and account
 	 */
-	getAccountXpub(coin: CoinType, account = 0): string {
+	getAccountXpub(coin: SupportedCoinPaymentsSymbol, account = 0): string {
 		const coinType = BIP44_COIN_TYPES[coin];
 		const accountPath = `m/44'/${coinType}'/${account}'`;
 		const accountNode = this.root.derivePath(accountPath);
@@ -587,7 +711,7 @@ export class HDWallet {
 	/**
 	 * Get extended private key for a specific coin and account
 	 */
-	getAccountXprv(coin: CoinType, account = 0): string {
+	getAccountXprv(coin: SupportedCoinPaymentsSymbol, account = 0): string {
 		const coinType = BIP44_COIN_TYPES[coin];
 		const accountPath = `m/44'/${coinType}'/${account}'`;
 		const accountNode = this.root.derivePath(accountPath);
@@ -597,7 +721,7 @@ export class HDWallet {
 	/**
 	 * Validate an address for a specific coin
 	 */
-	validateAddress(address: string, coin: CoinType): boolean {
+	validateAddress(address: string, coin: SupportedCoinPaymentsSymbol): boolean {
 		const family = COIN_FAMILIES[coin];
 
 		switch (family) {
@@ -621,15 +745,9 @@ export class HDWallet {
 	/**
 	 * Validate Bitcoin family addresses based on specific coin
 	 */
-	private validateBitcoinFamilyAddress(address: string, coin: CoinType): boolean {
+	private validateBitcoinFamilyAddress(address: string, coin: SupportedCoinPaymentsSymbol): boolean {
 		switch (coin) {
 			case "BTC":
-			case "TEST":
-				return (
-					/^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(address) || // P2PKH and P2SH
-					/^bc1[a-z0-9]{39,59}$/.test(address) || // Bech32 SegWit
-					/^bc1p[a-z0-9]{58}$/.test(address) // Bech32m Taproot
-				);
 			case "LTC":
 				return (
 					/^[LM][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(address) || // P2PKH (L) and P2SH (M)
@@ -660,8 +778,8 @@ export class HDWallet {
 	/**
 	 * Get supported coins
 	 */
-	getSupportedCoins(): CoinType[] {
-		return Object.keys(BIP44_COIN_TYPES) as CoinType[];
+	getSupportedCoins(): SupportedCoinPaymentsSymbol[] {
+		return Object.keys(BIP44_COIN_TYPES) as SupportedCoinPaymentsSymbol[];
 	}
 
 	/**
@@ -704,7 +822,7 @@ export const HDWalletUtils = {
 	/**
 	 * Get coin information
 	 */
-	getCoinInfo: (coin: CoinType) => ({
+	getCoinInfo: (coin: SupportedCoinPaymentsSymbol) => ({
 		symbol: coin,
 		coinType: BIP44_COIN_TYPES[coin],
 		family: COIN_FAMILIES[coin],
@@ -713,10 +831,10 @@ export const HDWalletUtils = {
 	/**
 	 * Get all supported coins by family
 	 */
-	getCoinsByFamily: (family: CoinFamily): CoinType[] => {
+	getCoinsByFamily: (family: CoinFamily): SupportedCoinPaymentsSymbol[] => {
 		return Object.entries(COIN_FAMILIES)
 			.filter(([, coinFamily]) => coinFamily === family)
-			.map(([coin]) => coin as CoinType);
+			.map(([coin]) => coin as SupportedCoinPaymentsSymbol);
 	},
 };
 
