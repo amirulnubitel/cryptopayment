@@ -370,8 +370,6 @@ export interface SubscriptionAccountInfo {
 	tokens?: TokenInfo[]; // solana tokens
 }
 
-export type ChannelMessage<T> = T & { id: number };
-
 // Worker-related types
 export type SupportedBlockchain = "bitcoin" | "bitcoin-cash" | "litecoin" | "dogecoin" | "ethereum" | "ripple" | "stellar" | "solana" | "cardano" | "tron" | "blockbook" | "electrum";
 
