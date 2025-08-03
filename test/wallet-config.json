@@ -1,0 +1,80 @@
+{
+	"network": "mainnet",
+	"supportedCoins": [
+		{
+			"symbol": "BTC",
+			"name": "Bitcoin",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "ETH",
+			"name": "Ethereum",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "XRP",
+			"name": "Ripple",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "XLM",
+			"name": "Stellar",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "TRX",
+			"name": "Tron",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "LTC",
+			"name": "Litecoin",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "BCH",
+			"name": "Bitcoin Cash",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "DOGE",
+			"name": "Dogecoin",
+			"enabled": true,
+			"addressesToGenerate": 1
+		},
+		{
+			"symbol": "USDT",
+			"name": "Tether USD (ERC-20)",
+			"enabled": true,
+			"addressesToGenerate": 1,
+			"type": "erc20",
+			"tokenAddress": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+		},
+		{
+			"symbol": "USDC",
+			"name": "USD Coin (ERC-20)",
+			"enabled": true,
+			"addressesToGenerate": 1,
+			"type": "erc20",
+			"tokenAddress": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+		}
+	],
+	"outputOptions": {
+		"showMnemonic": true,
+		"showSeed": true,
+		"showPrivateKeys": true,
+		"showPublicKeys": true,
+		"exportToJSON": true,
+		"jsonFileName": "test-wallets.json",
+		"colorOutput": true
+	},
+	"customMnemonic": "expand cotton side explain height property coil quality honey inhale demise now",
+	"customSeed": null
+}
