@@ -1,5 +1,5 @@
 import { isMatchingError, isString, Logger } from "../ts-common/index.js";
-import { BlockbookEthereum, NormalizedTxEthereum } from "blockbook-client";
+import { BlockbookEthereum, NormalizedTxEthereum } from "../coinlib-client/index.js";
 import promiseRetry from "promise-retry";
 import { buffToHex, hexToBuff, numericToHex, strip0x, prepend0x } from "../coinlib-common/index.js";
 import { RLP } from "@ethereumjs/rlp";

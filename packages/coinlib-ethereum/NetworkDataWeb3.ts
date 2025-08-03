@@ -1,6 +1,6 @@
 import { BlockInfo, BigNumber } from "../coinlib-common/index.js";
 import { Logger, DelegateLogger, isNull, isNumber } from "../ts-common/index.js";
-import { GetAddressDetailsOptions } from "blockbook-client";
+import { GetAddressDetailsOptions } from "../coinlib-client/index.js";
 import Web3 from "web3";
 // TransactionConfig moved in web3 v4, use local interface
 interface TransactionConfig {

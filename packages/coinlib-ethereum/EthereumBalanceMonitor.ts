@@ -1,7 +1,7 @@
 import { BlockInfo, BalanceActivity, BalanceActivityCallback, BalanceMonitor, FilterBlockAddressesCallback, GetBalanceActivityOptions, RetrieveBalanceActivitiesResult, NewBlockCallback, BigNumber } from "../coinlib-common/index.js";
 import { isUndefined, Numeric } from "../ts-common/index.js";
 
-import { AddressDetailsEthereumTxs, NormalizedTxEthereum } from "blockbook-client";
+import { AddressDetailsEthereumTxs, NormalizedTxEthereum } from "../coinlib-client/index.js";
 import { EventEmitter } from "events";
 import _ from "lodash";
 import { BALANCE_ACTIVITY_EVENT } from "./constants.js";

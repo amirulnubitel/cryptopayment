@@ -2,7 +2,7 @@ import { BlockbookServerAPI } from "./bitcoinish/types.js";
 import * as t from "io-ts";
 import { BaseConfig, BaseSignedTransaction, FeeRate, BaseBroadcastResult, KeyPairsConfigParam } from "../coinlib-common/index.js";
 import { extendCodec, requiredOptionalCodec, instanceofCodec } from "../ts-common/index.js";
-import { BlockInfoBitcoin } from "blockbook-client";
+import { BlockInfoBitcoin } from "../coinlib-client/index.js";
 import { BitcoinishPaymentTx, BitcoinishTransactionInfo, BlockbookConfigServer, MultisigAddressType, SinglesigAddressType, BitcoinishTxOutput, BitcoinishUnsignedTransaction } from "./bitcoinish/index.js";
 import { PsbtInput } from "bip174/src/lib/interfaces";
 import { TransactionInput } from "bitcoinjs-lib/src/psbt";

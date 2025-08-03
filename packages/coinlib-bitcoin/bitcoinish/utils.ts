@@ -1,5 +1,5 @@
 import { NetworkType, UtxoInfo, AutoFeeLevels, FeeRate, FeeRateType, BigNumber, bip32MagicNumberToPrefix } from "../../coinlib-common/index.js";
-import { BlockbookBitcoin } from "blockbook-client";
+import { BlockbookBitcoin } from "../../coinlib-client/index.js";
 import { isString, Logger, isMatchingError, toBigNumber, assertType } from "../../ts-common/index.js";
 // import request from 'request-promise-native'
 import fetch from "node-fetch";

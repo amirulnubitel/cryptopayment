@@ -2,7 +2,7 @@ import * as t from "io-ts";
 import { enumCodec, extendCodec, instanceofCodec, Logger, Numeric, optional, requiredOptionalCodec } from "../ts-common/index.js";
 
 import { BaseTransactionInfo, BaseUnsignedTransaction, BaseSignedTransaction, BaseBroadcastResult, BaseConfig, ResolvedFeeOption, FeeOption, FeeOptionCustom, KeyPairsConfigParam, CreateTransactionOptions, NetworkTypeT, createUnitConverters, BlockInfo, BigNumber } from "../coinlib-common/index.js";
-import { BlockbookEthereum, BlockInfoEthereum, GetAddressDetailsOptions } from "blockbook-client";
+import { BlockbookEthereum, BlockInfoEthereum, GetAddressDetailsOptions } from "../coinlib-client/index.js";
 import Web3 from "web3";
 
 export enum EthereumAddressFormat {

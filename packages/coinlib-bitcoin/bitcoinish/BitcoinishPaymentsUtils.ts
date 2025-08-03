@@ -18,7 +18,7 @@ import {
 	NetworkType,
 } from "../../coinlib-common/index.js";
 import { isNil, assertType, Numeric, isUndefined } from "../../ts-common/index.js";
-import { GetBlockOptions } from "blockbook-client";
+import { GetBlockOptions } from "../../coinlib-client/index.js";
 
 import { DEFAULT_FEE_LEVEL_BLOCK_TARGETS, MIN_P2PKH_SWEEP_BYTES } from "./constants.js";
 import { BlockbookConnected } from "./BlockbookConnected.js";

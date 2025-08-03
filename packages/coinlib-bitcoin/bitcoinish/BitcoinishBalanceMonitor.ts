@@ -1,6 +1,6 @@
 import { UtxoInfo, BalanceActivity, BalanceActivityCallback, BalanceMonitor, GetBalanceActivityOptions, RetrieveBalanceActivitiesResult, NewBlockCallback, FilterBlockAddressesCallback, BlockInfo, BigNumber } from "../../coinlib-common/index.js";
 import { EventEmitter } from "events";
-import { AddressDetailsBitcoinTxs, NormalizedTxBitcoin, NormalizedTxBitcoinVin, NormalizedTxBitcoinVout } from "blockbook-client";
+import { AddressDetailsBitcoinTxs, NormalizedTxBitcoin, NormalizedTxBitcoinVin, NormalizedTxBitcoinVout } from "../../coinlib-client/index.js";
 import { isUndefined, Numeric } from "../../ts-common/index.js";
 
 import { BitcoinishBalanceMonitorConfig, BitcoinishBlock } from "./types.js";

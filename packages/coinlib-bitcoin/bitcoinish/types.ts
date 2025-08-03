@@ -2,7 +2,7 @@ import * as t from "io-ts";
 import { BaseUnsignedTransaction, BaseSignedTransaction, FeeRate, AutoFeeLevels, BaseTransactionInfo, BaseBroadcastResult, UtxoInfo, NetworkTypeT, FeeLevel } from "../../coinlib-common/index.js";
 import { extendCodec, nullable, instanceofCodec, requiredOptionalCodec, Logger, Numeric, enumCodec } from "../../ts-common/index.js";
 import { Signer as BitcoinjsSigner } from "bitcoinjs-lib";
-import { BlockbookBitcoin, BlockInfoBitcoin, NormalizedTxBitcoin, NormalizedTxBitcoinVin, NormalizedTxBitcoinVout } from "blockbook-client";
+import { BlockbookBitcoin, BlockInfoBitcoin, NormalizedTxBitcoin, NormalizedTxBitcoinVin, NormalizedTxBitcoinVout } from "../../coinlib-client/index.js";
 import { BitcoinishPaymentsUtils } from "./BitcoinishPaymentsUtils.js";
 
 export { BlockbookBitcoin, BlockInfoBitcoin, NormalizedTxBitcoin, NormalizedTxBitcoinVout, NormalizedTxBitcoinVin };

@@ -1,6 +1,6 @@
 import { PaymentsUtils, Payport, AutoFeeLevels, FeeRate, FeeRateType, NetworkType, BalanceResult, TransactionStatus, BlockInfo, GetTransactionHistoryOptions, TransactionHistoryResult, TransactionHistoryItem, BigNumber, buffToHex, hexToBuff, strip0x, prepend0x } from "../coinlib-common/index.js";
 import { Logger, DelegateLogger, assertType, Numeric } from "../ts-common/index.js";
-import { BlockbookEthereum } from "blockbook-client";
+import { BlockbookEthereum } from "../coinlib-client/index.js";
 import InputDataDecoder from "ethereum-input-data-decoder";
 import Web3 from "web3";
 import Contract from "web3-eth-contract";

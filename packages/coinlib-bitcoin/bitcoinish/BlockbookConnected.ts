@@ -1,6 +1,6 @@
 import { NetworkType } from "../../coinlib-common/index.js";
 import { Logger, assertType, DelegateLogger } from "../../ts-common/index.js";
-import { BlockbookBitcoin } from "blockbook-client";
+import { BlockbookBitcoin } from "../../coinlib-client/index.js";
 import { BlockbookConnectedConfig, BlockbookServerAPI } from "./types.js";
 import { resolveServer, retryIfDisconnected } from "./utils.js";
 
@@ -23,7 +23,7 @@ export abstract class BlockbookConnected {
 		if (this.server === null) {
 			throw new Error("Cannot access blockbook network when configured with null server");
 		}
-		return this.api;
+		return this.api as BlockbookBitcoin;
 	}
 
 	async init(): Promise<void> {

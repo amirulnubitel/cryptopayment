@@ -1,6 +1,6 @@
 import { AutoFeeLevels, BlockInfo, FunctionPropertyNames, NewBlockCallback, BigNumber } from "../coinlib-common/index.js";
 import { Logger, DelegateLogger, Numeric } from "../ts-common/index.js";
-import { GetAddressDetailsOptions, NormalizedTxEthereum } from "blockbook-client";
+import { GetAddressDetailsOptions, NormalizedTxEthereum } from "../coinlib-client/index.js";
 // import * as request from 'request-promise-native'
 import fetch from "node-fetch";
 // TransactionConfig moved in web3 v4, use local interface

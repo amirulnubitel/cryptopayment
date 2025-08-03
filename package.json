@@ -45,10 +45,9 @@
 		"hd-wallet"
 	],
 	"scripts": {
-		"build": "npm run clean && npm run build:cjs && npm run build:esm && npm run postbuild",
+		"build": "npm run clean && npm run build:cjs && npm run build:esm",
 		"build:cjs": "tsc -p tsconfig.cjs.json",
 		"build:esm": "tsc -p tsconfig.esm.json",
-		"postbuild": "node scripts/create-cjs-package.js",
 		"build:watch": "npm run build:cjs -- --watch",
 		"build:watch:esm": "npm run build:esm -- --watch",
 		"clean": "rimraf dist",
@@ -84,7 +83,6 @@
 		"bip32": "^5.0.0-rc.0",
 		"bip39": "^3.1.0",
 		"bitcoinjs-lib": "^6.1.7",
-		"blockbook-client": "^0.7.8",
 		"bn.js": "^5.2.2",
 		"bs58check": "^4.0.0",
 		"ecpair": "^3.0.0",
@@ -119,6 +117,7 @@
 		"@types/node": "^24.1.0",
 		"@types/node-fetch": "^2.6.12",
 		"@types/promise-retry": "^1.1.6",
+		"@types/qs": "^6.14.0",
 		"@typescript-eslint/eslint-plugin": "^8.38.0",
 		"@typescript-eslint/parser": "^8.38.0",
 		"eslint": "^9.32.0",

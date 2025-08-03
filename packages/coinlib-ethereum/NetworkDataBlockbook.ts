@@ -1,6 +1,6 @@
 import { BlockInfo, BigNumber } from "../coinlib-common/index.js";
 import { Logger } from "../ts-common/index.js";
-import { BlockbookEthereum, BlockInfoEthereum, GetAddressDetailsOptions, NormalizedTxEthereum, SpecificTxEthereum } from "blockbook-client";
+import { BlockbookEthereum, BlockInfoEthereum, GetAddressDetailsOptions, NormalizedTxEthereum, SpecificTxEthereum } from "../coinlib-client/index.js";
 
 import { EthereumBlockbookConnectedConfig, EthereumNetworkDataProvider, EthereumStandardizedERC20Transaction, EthereumStandardizedTransaction, NetworkDataProviders } from "./types.js";
 import { retryIfDisconnected, resolveServer, getBlockBookTxFromAndToAddress, deriveCreate1Address } from "./utils.js";

@@ -11,5 +11,4 @@ export default {
 		"^@coinlib/(.*)$": "<rootDir>/packages/$1",
 		"^@ts-common$": "<rootDir>/packages/ts-common",
 	},
-	setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
 };
