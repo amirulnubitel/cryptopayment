@@ -1,4 +1,4 @@
-import type { ServerInfo, Transaction, AccountInfo, Utxo, Address, AccountAddresses, Target, TokenTransfer, InternalTransfer, TransactionDetail, EnhancedVinVout } from "../types";
+import type { ServerInfo, Transaction, BlockbookUtxo, BlockbookTransaction, BlockbookAccountInfo, AccountInfo, Utxo, Address, AccountAddresses, Target, TokenTransfer, InternalTransfer, TransactionDetail, EnhancedVinVout } from "../types";
 
 // Transform Blockbook ServerInfo to our format
 export function transformServerInfo(info: any): Omit<ServerInfo, "url"> {
@@ -15,203 +15,224 @@ export function transformServerInfo(info: any): Omit<ServerInfo, "url"> {
 	};
 }
 
-// Transform Blockbook transaction to our format
-export function transformTransaction(tx: any, addressesOrDescriptor?: string | AccountAddresses): Transaction {
-	const addresses = typeof addressesOrDescriptor === "string" ? [addressesOrDescriptor] : addressesOrDescriptor ? [...addressesOrDescriptor.used, ...addressesOrDescriptor.unused, ...addressesOrDescriptor.change].map((a) => a.address) : [];
+/**
+ * Transform Blockbook transaction to standardized format
+ */
+export function transformTransaction(tx: BlockbookTransaction, addresses?: string | string[]): Transaction {
+	const addressList = Array.isArray(addresses) ? addresses : addresses ? [addresses] : [];
 
-	// Determine transaction type
-	let type: Transaction["type"] = "unknown";
-	let amount = "0";
-	const targets: Target[] = [];
-	const tokens: TokenTransfer[] = [];
-	const internalTransfers: InternalTransfer[] = [];
+	// Calculate transaction type based on inputs/outputs and known addresses
+	const type = getTransactionType(tx, addressList);
 
-	// Transform VIN/VOUT
-	const vin: EnhancedVinVout[] = (tx.vin || []).map((input: any) => ({
-		...input,
-		isAccountOwned: addresses.some((addr) => input.addresses?.includes(addr)),
-	}));
-
-	const vout: EnhancedVinVout[] = (tx.vout || []).map((output: any, index: number) => ({
-		...output,
-		isAccountOwned: addresses.some((addr) => output.addresses?.includes(addr)),
-	}));
-
-	// Calculate amounts and determine type
-	const inputAmount = vin.filter((v) => v.isAccountOwned).reduce((sum, v) => sum + parseFloat(v.value || "0"), 0);
-	const outputAmount = vout.filter((v) => v.isAccountOwned).reduce((sum, v) => sum + parseFloat(v.value || "0"), 0);
-
-	if (inputAmount > 0 && outputAmount > 0) {
-		type = "self";
-		amount = Math.abs(inputAmount - outputAmount).toString();
-	} else if (inputAmount > 0) {
-		type = "sent";
-		amount = inputAmount.toString();
-	} else if (outputAmount > 0) {
-		type = "recv";
-		amount = outputAmount.toString();
-	}
-
-	// Transform targets
-	vout.forEach((output, index) => {
-		targets.push({
-			n: index,
-			addresses: output.addresses,
-			isAddress: Boolean(output.addresses?.length),
-			amount: output.value,
-			coinbase: output.coinbase,
-			isAccountTarget: output.isAccountOwned,
-		});
-	});
-
-	// Transform token transfers
-	if (tx.tokenTransfers) {
-		tx.tokenTransfers.forEach((transfer: any) => {
-			tokens.push({
-				type: transfer.type || "unknown",
-				standard: transfer.standard,
-				amount: transfer.value || transfer.amount || "0",
-				contract: transfer.token || transfer.contract || "",
-				name: transfer.name,
-				symbol: transfer.symbol,
-				decimals: transfer.decimals || 0,
-				from: transfer.from,
-				to: transfer.to,
-			});
-		});
-	}
-
-	// Transform internal transfers
-	if (tx.internalTransfers) {
-		tx.internalTransfers.forEach((transfer: any) => {
-			internalTransfers.push({
-				type: transfer.type || "unknown",
-				amount: transfer.value || transfer.amount || "0",
-				from: transfer.from || "",
-				to: transfer.to || "",
-			});
-		});
-	}
-
-	const details: TransactionDetail = {
-		vin,
-		vout,
-		size: tx.size || 0,
-		totalInput: tx.value || "0",
-		totalOutput: tx.value || "0",
-	};
+	// Calculate amounts
+	const { amount, fee } = calculateTransactionAmounts(tx, addressList, type);
 
 	return {
 		type,
-		txid: tx.txid || tx.hash,
+		txid: tx.txid,
 		hex: tx.hex,
 		blockTime: tx.blockTime,
-		blockHeight: tx.blockHeight,
+		blockHeight: tx.blockHeight || 0,
 		blockHash: tx.blockHash,
 		lockTime: tx.lockTime,
 		amount,
-		fee: tx.fees || tx.fee || "0",
-		targets,
-		tokens,
-		rbf: tx.rbf,
-		ethereumSpecific: tx.ethereumSpecific,
-		internalTransfers,
-		cardanoSpecific: tx.cardanoSpecific,
-		solanaSpecific: tx.solanaSpecific,
-		details,
+		fee: tx.fees || "0",
+		targets: transformTargets(tx.vout, addressList),
+		tokens:
+			tx.tokenTransfers?.map((transfer) => ({
+				type: transfer.type as any,
+				amount: transfer.value || "0",
+				contract: transfer.contract || "",
+				name: transfer.name || "",
+				symbol: transfer.symbol || "",
+				decimals: transfer.decimals || 0,
+				from: transfer.from || "",
+				to: transfer.to || "",
+			})) || [],
+		internalTransfers:
+			tx.internalTransfers?.map((transfer) => ({
+				type: transfer.type as any,
+				amount: transfer.value || "0",
+				from: transfer.from || "",
+				to: transfer.to || "",
+			})) || [],
+		details: {
+			vin: tx.vin.map((vin) => ({
+				...vin,
+				isAccountOwned: isAddressOwned(vin.addresses?.[0], addressList),
+			})),
+			vout: tx.vout.map((vout) => ({
+				...vout,
+				isAccountOwned: isAddressOwned(vout.addresses?.[0], addressList),
+			})),
+			size: tx.size || 0,
+			totalInput: tx.valueIn || "0",
+			totalOutput: tx.value || "0",
+		},
+		ethereumSpecific: tx.ethereumSpecific
+			? {
+					status: tx.ethereumSpecific.status || 0,
+					nonce: tx.ethereumSpecific.nonce || 0,
+					gasLimit: (tx.ethereumSpecific.gasLimit || 0).toString(),
+					gasUsed: (tx.ethereumSpecific.gasUsed || 0).toString(),
+					gasPrice: tx.ethereumSpecific.gasPrice || "0",
+					data: tx.ethereumSpecific.data || "0x",
+			  }
+			: undefined,
 		vsize: tx.vsize,
-		feeRate: tx.feeRate,
-		rippleSpecific: tx.rippleSpecific,
-		stellarSpecific: tx.stellarSpecific,
+		feeRate: tx.fees && tx.size ? (parseInt(tx.fees) / tx.size).toString() : undefined,
 	};
 }
 
-// Transform Blockbook AccountInfo to our format
-export function transformAccountInfo(info: any): AccountInfo {
-	const addresses: AccountAddresses = {
-		change: (info.addresses?.change || []).map(transformAddress),
-		used: (info.addresses?.used || []).map(transformAddress),
-		unused: (info.addresses?.unused || []).map(transformAddress),
+/**
+ * Transform Blockbook account info to standardized format
+ */
+export function transformAccountInfo(info: BlockbookAccountInfo, addresses?: string | string[]): AccountInfo {
+	const addressList = Array.isArray(addresses) ? addresses : addresses ? [addresses] : [];
+	const accountAddresses: AccountAddresses = {
+		used: addressList.map((addr) => ({
+			address: addr,
+			path: "",
+			transfers: 0,
+			balance: "0",
+			sent: "0",
+			received: "0",
+		})),
+		unused: [],
+		change: [],
 	};
 
 	return {
-		descriptor: info.descriptor || info.address || "",
+		descriptor: info.address || (Array.isArray(addresses) ? addresses[0] : addresses) || "",
 		balance: info.balance || "0",
-		availableBalance: info.availableBalance || info.balance || "0",
-		empty: !info.txs || info.txs === 0,
-		tokens: info.tokens?.map(transformTokenInfo),
-		addresses: info.addresses ? addresses : undefined,
+		availableBalance: info.balance || "0",
+		empty: !info.balance || info.balance === "0",
 		history: {
 			total: info.txs || 0,
-			tokens: info.tokenTxs,
 			unconfirmed: info.unconfirmedTxs || 0,
-			transactions: info.transactions?.map((tx: any) => transformTransaction(tx, addresses)),
-			txids: info.txids,
-			addrTxCount: info.addrTxCount,
+			transactions: info.transactions?.map((tx) => transformTransaction(tx, addressList)) || [],
 		},
-		misc: {
-			nonce: info.nonce,
-			sequence: info.sequence,
-			stellarSequence: info.stellarSequence,
-			reserve: info.reserve,
-			rewards: info.rewards,
-			staking: info.staking,
-			owner: info.owner,
-			rent: info.rent,
+		tokens:
+			info.tokens?.map((token) => ({
+				type: token.type as "ERC20" | "ERC721" | "ERC1155",
+				standard: token.type,
+				contract: token.contract || "",
+				balance: token.balance || "0",
+				name: token.name || "",
+				symbol: token.symbol || "",
+				decimals: token.decimals || 0,
+			})) || [],
+		addresses: {
+			change: [],
+			used: addressList.map((addr) => ({
+				address: addr,
+				path: "",
+				transfers: 0,
+				balance: "0",
+				sent: "0",
+				received: "0",
+			})),
+			unused: [],
 		},
 		page: info.page
 			? {
-					index: info.page.index || 0,
-					size: info.page.size || 0,
-					total: info.page.total || 0,
+					index: info.page,
+					size: info.itemsOnPage || 0,
+					total: info.totalPages || 0,
 			  }
 			: undefined,
-		marker: info.marker,
-		stellarCursor: info.stellarCursor,
 	};
 }
 
-// Transform Blockbook Address to our format
-function transformAddress(addr: any): Address {
-	return {
-		address: addr.address || "",
-		path: addr.path || "",
-		transfers: addr.transfers || 0,
-		balance: addr.balance || "0",
-		sent: addr.sent || "0",
-		received: addr.received || "0",
-	};
-}
-
-// Transform Blockbook TokenInfo to our format
-function transformTokenInfo(token: any): any {
-	return {
-		type: token.type || "ERC20",
-		standard: token.standard || token.type || "ERC20",
-		contract: token.contract || token.address || "",
-		balance: token.balance,
-		name: token.name,
-		symbol: token.symbol,
-		decimals: token.decimals || 0,
-		accounts: token.accounts,
-		policyId: token.policyId,
-		fingerprint: token.fingerprint,
-		totalReceived: token.totalReceived,
-		totalSent: token.totalSent,
-	};
-}
-
-// Transform Blockbook UTXO to our format
-export function transformAccountUtxo(utxos: any[]): Utxo[] {
+/**
+ * Transform Blockbook UTXOs to standardized format
+ */
+export function transformAccountUtxo(utxos: BlockbookUtxo[]): Utxo[] {
 	return utxos.map((utxo) => ({
-		txid: utxo.txid || "",
-		vout: utxo.vout || 0,
-		amount: utxo.value || utxo.amount || "0",
-		blockHeight: utxo.height || utxo.blockHeight || 0,
+		txid: utxo.txid,
+		vout: utxo.vout,
+		amount: utxo.value,
+		blockHeight: utxo.height || 0,
 		address: utxo.address || "",
 		path: utxo.path || "",
 		confirmations: utxo.confirmations || 0,
-		coinbase: utxo.coinbase,
-		cardanoSpecific: utxo.cardanoSpecific,
+		coinbase: utxo.coinbase || false,
 	}));
+}
+
+/**
+ * Determine transaction type based on inputs and outputs
+ */
+function getTransactionType(tx: BlockbookTransaction, addresses: string[]): "sent" | "recv" | "self" | "unknown" {
+	if (!addresses.length) return "unknown";
+
+	const inputAddresses = tx.vin.flatMap((vin) => vin.addresses || []);
+	const outputAddresses = tx.vout.flatMap((vout) => vout.addresses || []);
+
+	const hasOwnInputs = inputAddresses.some((addr) => addresses.includes(addr));
+	const hasOwnOutputs = outputAddresses.some((addr) => addresses.includes(addr));
+
+	if (hasOwnInputs && hasOwnOutputs) {
+		// Check if all inputs and outputs are owned (self transaction)
+		const allInputsOwned = inputAddresses.every((addr) => addresses.includes(addr));
+		const allOutputsOwned = outputAddresses.every((addr) => addresses.includes(addr));
+
+		if (allInputsOwned && allOutputsOwned) {
+			return "self";
+		}
+		return "sent"; // Mixed - treat as sent
+	} else if (hasOwnInputs) {
+		return "sent";
+	} else if (hasOwnOutputs) {
+		return "recv";
+	}
+
+	return "unknown";
+}
+
+/**
+ * Calculate transaction amounts based on type and owned addresses
+ */
+function calculateTransactionAmounts(tx: BlockbookTransaction, addresses: string[], type: "sent" | "recv" | "self" | "unknown"): { amount: string; fee: string } {
+	if (!addresses.length) {
+		return { amount: tx.value || "0", fee: tx.fees || "0" };
+	}
+
+	let amount = "0";
+	const fee = tx.fees || "0";
+
+	if (type === "recv") {
+		// Sum all outputs to owned addresses
+		amount = tx.vout.filter((vout) => vout.addresses?.some((addr: string) => addresses.includes(addr))).reduce((sum, vout) => (BigInt(sum) + BigInt(vout.value || "0")).toString(), "0");
+	} else if (type === "sent") {
+		// Sum all outputs to non-owned addresses
+		amount = tx.vout.filter((vout) => !vout.addresses?.some((addr: string) => addresses.includes(addr))).reduce((sum, vout) => (BigInt(sum) + BigInt(vout.value || "0")).toString(), "0");
+	} else if (type === "self") {
+		// For self transactions, amount is typically the fee
+		amount = fee;
+	} else {
+		amount = tx.value || "0";
+	}
+
+	return { amount, fee };
+}
+
+/**
+ * Transform targets from transaction outputs
+ */
+function transformTargets(vouts: any[], addresses: string[]) {
+	return vouts.map((vout, index) => ({
+		n: index,
+		addresses: vout.addresses || [],
+		isAddress: !!vout.addresses?.length,
+		amount: vout.value || "0",
+		isAccountTarget: vout.addresses?.some((addr: string) => addresses.includes(addr)) || false,
+	}));
+}
+
+/**
+ * Check if an address is owned by the account
+ */
+function isAddressOwned(address: string | undefined, addresses: string[]): boolean {
+	return !!address && addresses.includes(address);
 }

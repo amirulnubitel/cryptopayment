@@ -1,6 +1,9 @@
 // Response types for blockchain client communication
-import type { ServerInfo, Transaction, AccountInfo, Utxo, AccountBalanceHistory, FiatRatesBySymbol } from "./blockchain";
+import type { ServerInfo, Transaction, AccountInfo, Utxo, AccountBalanceHistory, FiatRatesBySymbol, TokenInfo, SubscriptionAccountInfo, AccountAddresses, Address } from "./blockchain";
 import type { RESPONSES } from "./constants";
+
+// Re-export for compatibility
+export type AccountAddress = Address;
 
 export interface GetInfoResponse {
 	type: "getInfo";

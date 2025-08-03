@@ -1,8 +1,11 @@
-import type { BlockchainSettings, ChannelMessage, SubscriptionAccountInfo } from "./blockchain";
+import type { BlockchainSettings } from "./blockchain";
+import type { SubscriptionAccountInfo } from "./blockchain";
 import type { AccountInfoParams, AccountBalanceHistoryParams, EstimateFeeParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, GetFiatRatesTickersListParams, RpcCallParams } from "./params";
 import { MESSAGES } from "./constants";
 
 // messages sent from blockchain.js to worker
+
+export type ChannelMessage<T> = T & { id: number };
 
 export interface Connect {
 	type: typeof MESSAGES.CONNECT;

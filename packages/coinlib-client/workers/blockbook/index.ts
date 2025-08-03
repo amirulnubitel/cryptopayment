@@ -1,194 +1,473 @@
-import type { BlockbookServerInfo, BlockbookAccountInfo, BlockbookTransaction, BlockbookUtxo, BlockbookEstimateFee, BlockNotification, AddressNotification, FiatRatesNotification, MempoolTransactionNotification } from "../../types/blockbook";
-import type { AccountInfoParams, AccountBalanceHistoryParams, EstimateFeeParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, GetFiatRatesTickersListParams, RpcCallParams } from "../../types/params";
-import { BaseWorker } from "../BaseWorker";
-
-// Import BlockbookAPI class directly
+import type { Response } from "../../types/responses";
+import type { SubscriptionAccountInfo } from "../../types/blockchain";
+import type { BlockNotification, AddressNotification, FiatRatesNotification, MempoolTransactionNotification } from "../../types/blockbook";
+import { MESSAGES, RESPONSES } from "../../types/constants";
 import { CustomError } from "../../types/errors";
+import type * as MessageTypes from "../../types/messages";
+import * as commonUtils from "../../utils/transformers";
 
-export interface BlockbookAPIOptions {
-	url: string;
-	agent?: any;
-	headers?: Record<string, string>;
-	timeout?: number;
-}
+import { BlockbookAPI } from "./websocket";
+import { BaseWorker, CONTEXT, ContextType } from "../BaseWorker";
 
-// Simple WebSocket API implementation
-class BlockbookAPI {
-	private ws?: WebSocket;
-	private options: BlockbookAPIOptions;
-	private messageId = 0;
-	private pendingMessages = new Map<string | number, any>();
+type Context = ContextType<BlockbookAPI>;
+type Request<T> = T & Context;
 
-	constructor(options: BlockbookAPIOptions) {
-		this.options = { timeout: 30000, ...options };
-	}
+// Complete request handlers
+const getInfo = async (request: Request<MessageTypes.GetInfo>) => {
+	const api = await request.connect();
+	const info = await api.getServerInfo();
 
-	async connect(): Promise<void> {
-		return new Promise((resolve, reject) => {
-			try {
-				let wsUrl = this.options.url;
-				if (wsUrl.startsWith("http")) {
-					wsUrl = wsUrl.replace("http", "ws");
-				}
-				if (!wsUrl.endsWith("/websocket")) {
-					const suffix = wsUrl.endsWith("/") ? "websocket" : "/websocket";
-					wsUrl += suffix;
-				}
+	return {
+		type: RESPONSES.GET_INFO,
+		payload: commonUtils.transformServerInfo(info),
+	} as const;
+};
 
-				if (typeof WebSocket !== "undefined") {
-					this.ws = new WebSocket(wsUrl);
-				} else {
-					const WS = require("ws");
-					this.ws = new WS(wsUrl);
-				}
+const getBlockHash = async (request: Request<MessageTypes.GetBlockHash>) => {
+	const api = await request.connect();
+	const info = await api.getBlockHash(request.payload);
 
-				if (!this.ws) {
-					throw new Error("Failed to create WebSocket");
-				}
+	return {
+		type: RESPONSES.GET_BLOCK_HASH,
+		payload: info.hash,
+	} as const;
+};
 
-				this.ws.onopen = () => resolve();
-				this.ws.onerror = (error) => reject(new CustomError("websocket_error_message", String(error)));
-				this.ws.onclose = () => this.cleanup();
-			} catch (error) {
-				reject(new CustomError("websocket_error_message", error instanceof Error ? error.message : String(error)));
-			}
-		});
-	}
+const getBlock = async (request: Request<MessageTypes.GetBlock>) => {
+	const api = await request.connect();
+	const info = await api.getBlock(request.payload);
 
-	disconnect() {
-		if (this.ws) {
-			this.ws.close();
-			this.ws = undefined;
+	return {
+		type: RESPONSES.GET_BLOCK,
+		payload: info,
+	} as const;
+};
+
+const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => {
+	const { payload } = request;
+	const api = await request.connect();
+	const info = await api.getAccountInfo(payload);
+
+	return {
+		type: RESPONSES.GET_ACCOUNT_INFO,
+		payload: commonUtils.transformAccountInfo(info, payload.descriptor),
+	} as const;
+};
+
+const getAccountUtxo = async (request: Request<MessageTypes.GetAccountUtxo>) => {
+	const { payload } = request;
+	const api = await request.connect();
+	const utxos = await api.getAccountUtxo(payload);
+
+	return {
+		type: RESPONSES.GET_ACCOUNT_UTXO,
+		payload: commonUtils.transformAccountUtxo(utxos),
+	} as const;
+};
+
+const getAccountBalanceHistory = async (request: Request<MessageTypes.GetAccountBalanceHistory>) => {
+	const { payload } = request;
+	const api = await request.connect();
+	const history = await api.getAccountBalanceHistory(payload);
+
+	return {
+		type: RESPONSES.GET_ACCOUNT_BALANCE_HISTORY,
+		payload: history,
+	} as const;
+};
+
+const getCurrentFiatRates = async (request: Request<MessageTypes.GetCurrentFiatRates>) => {
+	const { payload } = request;
+	const api = await request.connect();
+	const fiatRates = await api.getCurrentFiatRates(payload);
+
+	return {
+		type: RESPONSES.GET_CURRENT_FIAT_RATES,
+		payload: fiatRates,
+	} as const;
+};
+
+const getFiatRatesForTimestamps = async (request: Request<MessageTypes.GetFiatRatesForTimestamps>) => {
+	const { payload } = request;
+	const api = await request.connect();
+	const { tickers } = await api.getFiatRatesForTimestamps(payload);
+
+	return {
+		type: RESPONSES.GET_FIAT_RATES_FOR_TIMESTAMPS,
+		payload: { tickers },
+	} as const;
+};
+
+const getFiatRatesTickersList = async (request: Request<MessageTypes.GetFiatRatesTickersList>) => {
+	const { payload } = request;
+	const api = await request.connect();
+	const tickers = await api.getFiatRatesTickersList(payload);
+
+	return {
+		type: RESPONSES.GET_FIAT_RATES_TICKERS_LIST,
+		payload: {
+			ts: tickers.ts,
+			availableCurrencies: tickers.available_currencies,
+		},
+	} as const;
+};
+
+const getTransaction = async (request: Request<MessageTypes.GetTransaction>) => {
+	const api = await request.connect();
+	const rawtx = await api.getTransaction(request.payload);
+	const tx = commonUtils.transformTransaction(rawtx);
+
+	return {
+		type: RESPONSES.GET_TRANSACTION,
+		payload: tx,
+	} as const;
+};
+
+const getTransactionHex = async (request: Request<MessageTypes.GetTransactionHex>) => {
+	const api = await request.connect();
+	const { hex } = await api.getTransaction(request.payload);
+	if (!hex) throw new CustomError(`Missing hex of ${request.payload}`);
+
+	return {
+		type: RESPONSES.GET_TRANSACTION_HEX,
+		payload: hex,
+	} as const;
+};
+
+const pushTransaction = async (request: Request<MessageTypes.PushTransaction>) => {
+	const api = await request.connect();
+	const resp = await api.pushTransaction(request.payload);
+
+	return {
+		type: RESPONSES.PUSH_TRANSACTION,
+		payload: resp.result,
+	} as const;
+};
+
+const estimateFee = async (request: Request<MessageTypes.EstimateFee>) => {
+	const api = await request.connect();
+	const resp = await api.estimateFee(request.payload);
+
+	return {
+		type: RESPONSES.ESTIMATE_FEE,
+		payload: resp,
+	} as const;
+};
+
+const rpcCall = async (request: Request<MessageTypes.RpcCall>) => {
+	const api = await request.connect();
+	const resp = await api.rpcCall(request.payload);
+
+	return {
+		type: RESPONSES.RPC_CALL,
+		payload: resp,
+	} as const;
+};
+
+// Event handlers for notifications
+const onNewBlock = ({ post }: Context, event: BlockNotification) => {
+	post({
+		id: -1,
+		type: RESPONSES.NOTIFICATION,
+		payload: {
+			type: "block",
+			payload: {
+				blockHeight: event.height,
+				blockHash: event.hash,
+			},
+		},
+	});
+};
+
+const onMempoolTx = ({ post }: Context, payload: MempoolTransactionNotification) => {
+	post({
+		id: -1,
+		type: RESPONSES.NOTIFICATION,
+		payload: {
+			type: "mempool",
+			payload,
+		},
+	});
+};
+
+const onTransaction = ({ state, post }: Context, event: AddressNotification) => {
+	if (!event.tx) return;
+	const descriptor = event.address;
+	// check if there is subscribed account with received address
+	const account = state.getAccount(descriptor);
+
+	// Transform AccountAddresses to string array for commonUtils.transformTransaction
+	const getAddressArray = (addresses: any): string[] => {
+		if (typeof addresses === "string") return [addresses];
+		if (Array.isArray(addresses)) return addresses;
+		if (addresses && typeof addresses === "object") {
+			// Handle AccountAddresses type
+			const allAddresses = [...(addresses.used || []), ...(addresses.unused || []), ...(addresses.change || [])].map((addr: any) => (typeof addr === "string" ? addr : addr.address));
+			return allAddresses;
 		}
-		this.cleanup();
+		return [];
+	};
+
+	post({
+		id: -1,
+		type: RESPONSES.NOTIFICATION,
+		payload: {
+			type: "notification",
+			payload: {
+				descriptor: account ? account.descriptor : descriptor,
+				tx: account ? commonUtils.transformTransaction(event.tx, getAddressArray(account.addresses ?? account.descriptor)) : commonUtils.transformTransaction(event.tx, descriptor),
+			},
+		},
+	});
+};
+
+const onNewFiatRates = ({ post }: Context, event: FiatRatesNotification) => {
+	post({
+		id: -1,
+		type: RESPONSES.NOTIFICATION,
+		payload: {
+			type: "fiatRates",
+			payload: {
+				rates: event.rates || {},
+			},
+		},
+	});
+};
+
+// Subscription handlers
+const subscribeAccounts = async (ctx: Context, accounts: SubscriptionAccountInfo[]) => {
+	const api = await ctx.connect();
+	const { state } = ctx;
+	state.addAccounts(accounts);
+	if (!state.getSubscription("notification")) {
+		api.on("notification", (ev) => onTransaction(ctx, ev));
+		state.addSubscription("notification");
 	}
 
-	isConnected(): boolean {
-		return this.ws?.readyState === 1;
+	return api.subscribeAddresses(state.getAddresses());
+};
+
+const subscribeAddresses = async (ctx: Context, addresses: string[]) => {
+	const api = await ctx.connect();
+	const { state } = ctx;
+	state.addAddresses(addresses);
+	if (!state.getSubscription("notification")) {
+		api.on("notification", (ev) => onTransaction(ctx, ev));
+		state.addSubscription("notification");
 	}
 
-	private cleanup() {
-		this.pendingMessages.clear();
+	return api.subscribeAddresses(state.getAddresses());
+};
+
+const subscribeBlock = async (ctx: Context) => {
+	if (ctx.state.getSubscription("block")) return { subscribed: true };
+	ctx.state.addSubscription("block");
+	const api = await ctx.connect();
+	api.on("block", (ev) => onNewBlock(ctx, ev));
+
+	return api.subscribeBlock();
+};
+
+const subscribeFiatRates = async (ctx: Context, currency?: string) => {
+	const api = await ctx.connect();
+	if (!ctx.state.getSubscription("fiatRates")) {
+		ctx.state.addSubscription("fiatRates");
+		api.on("fiatRates", (ev) => onNewFiatRates(ctx, ev));
 	}
 
-	private async sendMessage(method: string, params: any = {}): Promise<any> {
-		if (!this.isConnected()) {
-			throw new CustomError("websocket_not_initialized");
+	return api.subscribeFiatRates(currency);
+};
+
+const subscribeMempool = async (ctx: Context) => {
+	const api = await ctx.connect();
+	if (!ctx.state.getSubscription("mempool")) {
+		ctx.state.addSubscription("mempool");
+		api.on("mempool", (ev) => onMempoolTx(ctx, ev));
+	}
+
+	return api.subscribeMempool();
+};
+
+const subscribe = async (request: Request<MessageTypes.Subscribe>) => {
+	const { payload } = request;
+
+	let response: { subscribed: boolean };
+	if (payload.type === "accounts") {
+		response = await subscribeAccounts(request, payload.accounts);
+	} else if (payload.type === "addresses") {
+		response = await subscribeAddresses(request, payload.addresses);
+	} else if (payload.type === "block") {
+		response = await subscribeBlock(request);
+	} else if (payload.type === "fiatRates") {
+		response = await subscribeFiatRates(request, payload.currency);
+	} else if (payload.type === "mempool") {
+		response = await subscribeMempool(request);
+	} else {
+		throw new CustomError("invalid_param", "+type");
+	}
+
+	return {
+		type: RESPONSES.SUBSCRIBE,
+		payload: response,
+	} as const;
+};
+
+const unsubscribeAccounts = async ({ state, connect }: Context, accounts?: SubscriptionAccountInfo[]) => {
+	state.removeAccounts(accounts || state.getAccounts());
+
+	const api = await connect();
+	const subscribed = state.getAddresses();
+	if (subscribed.length < 1) {
+		api.removeAllListeners("notification");
+		state.removeSubscription("notification");
+		return api.unsubscribeAddresses();
+	}
+
+	return api.subscribeAddresses(subscribed);
+};
+
+const unsubscribeAddresses = async ({ state, connect }: Context, addresses?: string[]) => {
+	const api = await connect();
+	if (!addresses) {
+		state.removeAccounts(state.getAccounts());
+	}
+	const subscribed = state.removeAddresses(addresses || state.getAddresses());
+	if (subscribed.length < 1) {
+		api.removeAllListeners("notification");
+		state.removeSubscription("notification");
+		return api.unsubscribeAddresses();
+	}
+
+	return api.subscribeAddresses(subscribed);
+};
+
+const unsubscribeBlock = async ({ state, connect }: Context) => {
+	if (!state.getSubscription("block")) return { subscribed: false };
+	const api = await connect();
+	api.removeAllListeners("block");
+	state.removeSubscription("block");
+
+	return api.unsubscribeBlock();
+};
+
+const unsubscribeFiatRates = async ({ state, connect }: Context) => {
+	if (!state.getSubscription("fiatRates")) return { subscribed: false };
+	const api = await connect();
+	api.removeAllListeners("fiatRates");
+	state.removeSubscription("fiatRates");
+
+	return api.unsubscribeFiatRates();
+};
+
+const unsubscribeMempool = async ({ state, connect }: Context) => {
+	if (!state.getSubscription("mempool")) return { subscribed: false };
+	const api = await connect();
+	api.removeAllListeners("mempool");
+	state.removeSubscription("mempool");
+
+	return api.unsubscribeMempool();
+};
+
+const unsubscribe = async (request: Request<MessageTypes.Unsubscribe>) => {
+	const { payload } = request;
+	let response: { subscribed: boolean };
+	if (payload.type === "accounts") {
+		response = await unsubscribeAccounts(request, payload.accounts);
+	} else if (payload.type === "addresses") {
+		response = await unsubscribeAddresses(request, payload.addresses);
+	} else if (payload.type === "block") {
+		response = await unsubscribeBlock(request);
+	} else if (payload.type === "fiatRates") {
+		response = await unsubscribeFiatRates(request);
+	} else if (payload.type === "mempool") {
+		response = await unsubscribeMempool(request);
+	} else {
+		throw new CustomError("invalid_param", "+type");
+	}
+
+	return {
+		type: RESPONSES.UNSUBSCRIBE,
+		payload: response,
+	} as const;
+};
+
+// Main request handler
+const onRequest = (request: Request<MessageTypes.Message>) => {
+	switch (request.type) {
+		case MESSAGES.GET_INFO:
+			return getInfo(request);
+		case MESSAGES.GET_BLOCK_HASH:
+			return getBlockHash(request);
+		case MESSAGES.GET_BLOCK:
+			return getBlock(request);
+		case MESSAGES.GET_ACCOUNT_INFO:
+			return getAccountInfo(request);
+		case MESSAGES.GET_ACCOUNT_UTXO:
+			return getAccountUtxo(request);
+		case MESSAGES.GET_TRANSACTION:
+			return getTransaction(request);
+		case MESSAGES.GET_TRANSACTION_HEX:
+			return getTransactionHex(request);
+		case MESSAGES.GET_ACCOUNT_BALANCE_HISTORY:
+			return getAccountBalanceHistory(request);
+		case MESSAGES.GET_CURRENT_FIAT_RATES:
+			return getCurrentFiatRates(request);
+		case MESSAGES.GET_FIAT_RATES_FOR_TIMESTAMPS:
+			return getFiatRatesForTimestamps(request);
+		case MESSAGES.GET_FIAT_RATES_TICKERS_LIST:
+			return getFiatRatesTickersList(request);
+		case MESSAGES.ESTIMATE_FEE:
+			return estimateFee(request);
+		case MESSAGES.RPC_CALL:
+			return rpcCall(request);
+		case MESSAGES.PUSH_TRANSACTION:
+			return pushTransaction(request);
+		case MESSAGES.SUBSCRIBE:
+			return subscribe(request);
+		case MESSAGES.UNSUBSCRIBE:
+			return unsubscribe(request);
+		default:
+			throw new CustomError("worker_unknown_request", `+${request.type}`);
+	}
+};
+
+// Complete BlockbookWorker class
+class BlockbookWorker extends BaseWorker<BlockbookAPI> {
+	cleanup() {
+		if (this.api) {
+			this.api.dispose();
+			this.api.removeAllListeners();
 		}
-
-		const id = (++this.messageId).toString();
-		const message = { id, method, params };
-
-		return new Promise((resolve, reject) => {
-			const timeout = setTimeout(() => {
-				this.pendingMessages.delete(id);
-				reject(new CustomError("websocket_timeout"));
-			}, this.options.timeout || 30000);
-
-			this.pendingMessages.set(id, { resolve, reject, timeout });
-
-			if (this.ws) {
-				this.ws.send(JSON.stringify(message));
-			}
-		});
+		super.cleanup();
 	}
 
-	// API Methods - simplified implementations
-	async getServerInfo(): Promise<any> {
-		return this.sendMessage("getInfo");
-	}
-
-	async getBlockHash(height: number): Promise<{ hash: string }> {
-		return this.sendMessage("getBlockHash", { height });
-	}
-
-	async getBlock(id: string | number): Promise<any> {
-		return this.sendMessage("getBlock", { id: id.toString() });
-	}
-
-	async getAccountInfo(params: AccountInfoParams): Promise<any> {
-		return this.sendMessage("getAccountInfo", params);
-	}
-
-	async getAccountUtxo(descriptor: string): Promise<any[]> {
-		return this.sendMessage("getAccountUtxo", { descriptor });
-	}
-
-	async getTransaction(txid: string): Promise<any> {
-		return this.sendMessage("getTransaction", { txid });
-	}
-
-	async pushTransaction(hex: string): Promise<{ result: string }> {
-		return this.sendMessage("sendTransaction", { hex });
-	}
-
-	async estimateFee(params: EstimateFeeParams): Promise<any> {
-		return this.sendMessage("estimateFee", params);
-	}
-
-	async rpcCall(params: RpcCallParams): Promise<any> {
-		return this.sendMessage("rpcCall", params);
-	}
-
-	async getCurrentFiatRates(params: GetCurrentFiatRatesParams): Promise<any> {
-		return this.sendMessage("getCurrentFiatRates", params);
-	}
-
-	async getAccountBalanceHistory(params: AccountBalanceHistoryParams): Promise<any> {
-		return this.sendMessage("getBalanceHistory", params);
-	}
-
-	async getFiatRatesForTimestamps(params: GetFiatRatesForTimestampsParams): Promise<any> {
-		return this.sendMessage("getFiatRatesForTimestamps", params);
-	}
-
-	async getFiatRatesTickersList(params: GetFiatRatesTickersListParams): Promise<any> {
-		return this.sendMessage("getFiatRatesTickersList", params);
-	}
-
-	// Subscription methods - simplified
-	async subscribeAddresses(addresses: string[]): Promise<{ subscribed: boolean }> {
-		return this.sendMessage("subscribeAddresses", { addresses });
-	}
-
-	async unsubscribeAddresses(): Promise<{ subscribed: boolean }> {
-		return this.sendMessage("unsubscribeAddresses");
-	}
-
-	async subscribeBlock(): Promise<{ subscribed: boolean }> {
-		return this.sendMessage("subscribeNewBlock");
-	}
-
-	async unsubscribeBlock(): Promise<{ subscribed: boolean }> {
-		return this.sendMessage("unsubscribeNewBlock");
-	}
-
-	async subscribeFiatRates(currency?: string): Promise<{ subscribed: boolean }> {
-		return this.sendMessage("subscribeFiatRates", { currency });
-	}
-
-	async unsubscribeFiatRates(): Promise<{ subscribed: boolean }> {
-		return this.sendMessage("unsubscribeFiatRates");
-	}
-
-	async subscribeMempool(): Promise<{ subscribed: boolean }> {
-		return this.sendMessage("subscribeNewTransaction");
-	}
-
-	async unsubscribeMempool(): Promise<{ subscribed: boolean }> {
-		return this.sendMessage("unsubscribeNewTransaction");
-	}
-}
-
-// Simplified blockbook worker implementation
-export class BlockbookWorker extends BaseWorker<BlockbookAPI> {
 	protected isConnected(api: BlockbookAPI | undefined): api is BlockbookAPI {
-		return !!api && api.isConnected();
+		return api?.isConnected() ?? false;
 	}
 
-	protected async tryConnect(url: string): Promise<BlockbookAPI> {
-		const api = new BlockbookAPI({ url });
+	async tryConnect(url: string): Promise<BlockbookAPI> {
+		const { timeout, pingTimeout, keepAlive } = this.settings;
+
+		const api = new BlockbookAPI({
+			url,
+			timeout,
+			pingTimeout,
+			keepAlive: typeof keepAlive === "boolean" ? (keepAlive ? 60000 : undefined) : keepAlive,
+			agent: this.proxyAgent,
+		});
 		await api.connect();
+
+		api.on("disconnected", () => {
+			this.post({ id: -1, type: RESPONSES.DISCONNECTED, payload: true });
+			this.cleanup();
+		});
+
+		this.post({
+			id: -1,
+			type: RESPONSES.CONNECT,
+			payload: true,
+		});
+
 		return api;
 	}
 
@@ -196,244 +475,37 @@ export class BlockbookWorker extends BaseWorker<BlockbookAPI> {
 		if (this.api) {
 			this.api.disconnect();
 		}
-		this.cleanup();
 	}
 
-	async getInfo() {
-		const api = await this.connect();
-		const info = await api.getServerInfo();
-		return this.transformServerInfo(info);
-	}
+	async messageHandler(event: { data: MessageTypes.Message }) {
+		try {
+			// skip processed messages
+			if (await super.messageHandler(event)) return true;
 
-	async getBlockHash(height: number) {
-		const api = await this.connect();
-		const result = await api.getBlockHash(height);
-		return result.hash;
-	}
+			const request: Request<MessageTypes.Message> = {
+				...event.data,
+				connect: () => this.connect(),
+				post: (data: Response) => this.post(data),
+				state: this.state,
+			};
 
-	async getBlock(id: string | number) {
-		const api = await this.connect();
-		return await api.getBlock(id);
-	}
-
-	async getAccountInfo(params: AccountInfoParams) {
-		const api = await this.connect();
-		const info = await api.getAccountInfo(params);
-		return this.transformAccountInfo(info);
-	}
-
-	async getAccountUtxo(descriptor: string) {
-		const api = await this.connect();
-		const utxos = await api.getAccountUtxo(descriptor);
-		return this.transformUtxos(utxos);
-	}
-
-	async getTransaction(txid: string) {
-		const api = await this.connect();
-		const tx = await api.getTransaction(txid);
-		return this.transformTransaction(tx);
-	}
-
-	async getTransactionHex(txid: string) {
-		const api = await this.connect();
-		const tx = await api.getTransaction(txid);
-		return tx.hex || "";
-	}
-
-	async estimateFee(params: EstimateFeeParams) {
-		const api = await this.connect();
-		const fees = await api.estimateFee(params);
-		return this.transformEstimateFee(fees);
-	}
-
-	async pushTransaction(hex: string) {
-		const api = await this.connect();
-		const result = await api.pushTransaction(hex);
-		return result.result || result;
-	}
-
-	async getAccountBalanceHistory(params: AccountBalanceHistoryParams) {
-		const api = await this.connect();
-		return await api.getAccountBalanceHistory(params);
-	}
-
-	async getCurrentFiatRates(params: GetCurrentFiatRatesParams) {
-		const api = await this.connect();
-		return await api.getCurrentFiatRates(params);
-	}
-
-	async getFiatRatesForTimestamps(params: GetFiatRatesForTimestampsParams) {
-		const api = await this.connect();
-		return await api.getFiatRatesForTimestamps(params);
-	}
-
-	async getFiatRatesTickersList(params: GetFiatRatesTickersListParams) {
-		const api = await this.connect();
-		return await api.getFiatRatesTickersList(params);
-	}
-
-	async rpcCall(params: RpcCallParams) {
-		const api = await this.connect();
-		return await api.rpcCall(params);
-	}
-
-	async subscribe(type: string, params?: any) {
-		const api = await this.connect();
-
-		switch (type) {
-			case "addresses":
-				return await api.subscribeAddresses(params.addresses);
-			case "block":
-				return await api.subscribeBlock();
-			case "fiatRates":
-				return await api.subscribeFiatRates(params.currency);
-			case "mempool":
-				return await api.subscribeMempool();
-			default:
-				throw new Error(`Unknown subscription type: ${type}`);
+			const response = await onRequest(request);
+			this.post({ id: event.data.id, ...response } as any);
+		} catch (error) {
+			this.errorResponse(event.data.id, error);
 		}
 	}
+}
 
-	async unsubscribe(type: string, params?: any) {
-		const api = await this.connect();
+// Export worker factory used in src/index
+export default function Blockbook() {
+	return new BlockbookWorker();
+}
 
-		switch (type) {
-			case "addresses":
-				return await api.unsubscribeAddresses();
-			case "block":
-				return await api.unsubscribeBlock();
-			case "fiatRates":
-				return await api.unsubscribeFiatRates();
-			case "mempool":
-				return await api.unsubscribeMempool();
-			default:
-				return { subscribed: false };
-		}
-	}
+export { BlockbookWorker };
 
-	// Transform methods to convert blockbook format to our format
-	private transformServerInfo(info: BlockbookServerInfo) {
-		return {
-			url: "",
-			name: info.name,
-			shortcut: info.shortcut,
-			testnet: info.testnet,
-			version: info.version,
-			decimals: info.decimals,
-			blockHeight: info.bestHeight,
-			blockHash: info.bestHash,
-			network: info.shortcut,
-		};
-	}
-
-	private transformAccountInfo(info: BlockbookAccountInfo) {
-		// Transform blockbook account info to our format
-		return {
-			descriptor: info.address,
-			balance: info.balance,
-			availableBalance: info.balance,
-			empty: info.balance === "0",
-			history: {
-				total: info.txs,
-				unconfirmed: info.unconfirmedTxs,
-				transactions: info.transactions?.map((tx) => this.transformTransaction(tx)),
-			},
-			tokens: info.tokens?.map((token) => ({
-				type: token.type,
-				standard: token.type,
-				contract: token.contract || "",
-				balance: token.balance,
-				name: token.name,
-				symbol: token.symbol,
-				decimals: token.decimals || 0,
-			})),
-		};
-	}
-
-	private transformTransaction(tx: BlockbookTransaction) {
-		// Transform blockbook transaction to our format
-		return {
-			type: this.getTransactionType(tx),
-			txid: tx.txid,
-			hex: tx.hex,
-			blockTime: tx.blockTime,
-			blockHeight: tx.blockHeight,
-			blockHash: tx.blockHash,
-			lockTime: tx.lockTime,
-			amount: tx.value || "0",
-			fee: tx.fees || "0",
-			targets: this.transformTargets(tx.vout),
-			tokens:
-				tx.tokenTransfers?.map((transfer) => ({
-					type: transfer.type as any,
-					amount: transfer.value || "0",
-					contract: transfer.contract || "",
-					name: transfer.name,
-					symbol: transfer.symbol,
-					decimals: transfer.decimals || 0,
-					from: transfer.from,
-					to: transfer.to,
-				})) || [],
-			internalTransfers:
-				tx.internalTransfers?.map((transfer) => ({
-					type: transfer.type as any,
-					amount: transfer.value,
-					from: transfer.from,
-					to: transfer.to,
-				})) || [],
-			details: {
-				vin: tx.vin.map((vin) => ({
-					...vin,
-					isAccountOwned: false,
-				})),
-				vout: tx.vout.map((vout) => ({
-					...vout,
-					isAccountOwned: false,
-				})),
-				size: tx.size || 0,
-				totalInput: tx.valueIn || "0",
-				totalOutput: tx.value || "0",
-			},
-			ethereumSpecific: tx.ethereumSpecific,
-			vsize: tx.vsize,
-			feeRate: tx.fees && tx.size ? (parseInt(tx.fees) / tx.size).toString() : undefined,
-		};
-	}
-
-	private transformUtxos(utxos: BlockbookUtxo[]) {
-		return utxos.map((utxo) => ({
-			txid: utxo.txid,
-			vout: utxo.vout,
-			amount: utxo.value,
-			blockHeight: utxo.height || 0,
-			address: utxo.address || "",
-			path: utxo.path || "",
-			confirmations: utxo.confirmations,
-			coinbase: utxo.coinbase,
-		}));
-	}
-
-	private transformEstimateFee(fees: BlockbookEstimateFee | BlockbookEstimateFee[]) {
-		const feeArray = Array.isArray(fees) ? fees : [fees];
-		return feeArray.map((fee) => ({
-			feePerUnit: fee.result,
-		}));
-	}
-
-	private transformTargets(vouts: any[]) {
-		return vouts.map((vout, index) => ({
-			n: index,
-			addresses: vout.addresses,
-			isAddress: vout.isAddress,
-			amount: vout.value,
-		}));
-	}
-
-	private getTransactionType(tx: BlockbookTransaction): "sent" | "recv" | "self" | "unknown" {
-		// Simple heuristic - in a real implementation this would be more sophisticated
-		if (tx.vin.length > 0 && tx.vout.length > 0) {
-			return "unknown";
-		}
-		return "unknown";
-	}
+if (CONTEXT === "worker") {
+	// Initialize module if script is running in worker context
+	const module = new BlockbookWorker();
+	onmessage = module.messageHandler.bind(module);
 }
