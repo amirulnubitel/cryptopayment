@@ -253,7 +253,18 @@ export abstract class BaseBlockbook<NormalizedTx, SpecificTx, BlockInfo, Address
 
 		// Store the promise before awaiting to prevent a race case
 		this.wsPendingConnectPromise = new Promise<void>((resolve, reject) => {
-			this.ws = new WebSocket(node, { headers: { "User-Agent": USER_AGENT } });
+			const wsOptions = {
+				headers: {
+					"User-Agent": USER_AGENT,
+				},
+				// Prevent potential Node.js warnings
+				perMessageDeflate: false,
+				maxPayload: 1024 * 1024, // 1MB limit
+				// Add timeout for connection
+				handshakeTimeout: 10000,
+			};
+
+			this.ws = new WebSocket(node, wsOptions);
 			this.ws.once("open", () => {
 				this.logger.log(`socket connected to ${node}`);
 				this.wsConnected = true;
@@ -292,13 +303,26 @@ export abstract class BaseBlockbook<NormalizedTx, SpecificTx, BlockInfo, Address
 			if (this.debug) {
 				this.logger.debug(`socket message from ${node}`, data);
 			}
-			if (!isString(data)) {
-				this.logger.error(`Unrecognized websocket data type ${typeof data} received from ${node}`);
+
+			// Convert Buffer or other data types to string
+			let messageString: string;
+			if (Buffer.isBuffer(data)) {
+				messageString = data.toString("utf8");
+			} else if (typeof data === "string") {
+				messageString = data;
+			} else if (data instanceof ArrayBuffer) {
+				messageString = new TextDecoder().decode(data);
+			} else if (Array.isArray(data)) {
+				// Handle multiple buffers case
+				messageString = Buffer.concat(data as Buffer[]).toString("utf8");
+			} else {
+				this.logger.error(`Unrecognized websocket data type ${typeof data} received from ${node}`, data);
 				return;
 			}
+
 			let response;
 			try {
-				response = JSON.parse(data);
+				response = JSON.parse(messageString);
 			} catch (e) {
 				this.logger.error(`Failed to parse websocket data received from ${node}`, (e as Error).toString());
 				return;
@@ -310,7 +334,7 @@ export abstract class BaseBlockbook<NormalizedTx, SpecificTx, BlockInfo, Address
 			const result = response.data;
 			let errorMessage: string = "";
 			if (result?.error) {
-				errorMessage = result.error.message ?? data;
+				errorMessage = result.error.message ?? messageString;
 			}
 			const pendingRequest = this.pendingWsRequests[id];
 			if (pendingRequest) {

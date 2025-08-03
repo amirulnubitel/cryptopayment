@@ -3,7 +3,7 @@
 	"version": "2.0.3",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
-	"main": "dist/cjs/coinlib/index.js",
+	"main": "dist/esm/coinlib/index.js",
 	"module": "dist/esm/coinlib/index.js",
 	"types": "dist/esm/coinlib/index.d.ts",
 	"exports": {
@@ -45,9 +45,10 @@
 		"hd-wallet"
 	],
 	"scripts": {
-		"build": "npm run clean && npm run build:cjs && npm run build:esm",
+		"build": "npm run clean && npm run build:cjs && npm run build:esm && npm run postbuild",
 		"build:cjs": "tsc -p tsconfig.cjs.json",
 		"build:esm": "tsc -p tsconfig.esm.json",
+		"postbuild": "echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
 		"build:watch": "npm run build:cjs -- --watch",
 		"build:watch:esm": "npm run build:esm -- --watch",
 		"clean": "rimraf dist",
@@ -108,6 +109,7 @@
 		"web3-eth": "^4.11.1",
 		"web3-eth-contract": "^4.7.2",
 		"web3-utils": "^4.3.3",
+		"ws": "^8.18.0",
 		"xrpl": "^4.3.0"
 	},
 	"devDependencies": {
@@ -119,6 +121,7 @@
 		"@types/node-fetch": "^2.6.12",
 		"@types/promise-retry": "^1.1.6",
 		"@types/qs": "^6.14.0",
+		"@types/ws": "^8.5.12",
 		"@typescript-eslint/eslint-plugin": "^8.38.0",
 		"@typescript-eslint/parser": "^8.38.0",
 		"eslint": "^9.32.0",
