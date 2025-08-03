@@ -1,16 +1,8 @@
-import axios, { AxiosRequestConfig, AxiosError } from "axios";
+import axios, { AxiosRequestConfig } from "axios";
 import { isString } from "../ts-common/index.js";
 import qs from "qs";
 
 export const USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/89.0.4389.114 Safari/537.36";
-
-function tryParseJson(body: any): any {
-	try {
-		return JSON.parse(body);
-	} catch (e) {
-		return body;
-	}
-}
 
 export async function jsonRequest(host: string, method: "GET" | "POST", path: string, params?: object, body?: object, options?: Partial<AxiosRequestConfig>) {
 	if (!host.startsWith("http")) {
@@ -25,7 +17,7 @@ export async function jsonRequest(host: string, method: "GET" | "POST", path: st
 		responseType: "json",
 		...options,
 		headers: {
-			"user-agent": USER_AGENT,
+			"User-Agent": USER_AGENT,
 		},
 	};
 	try {
