@@ -19,14 +19,14 @@ import type {
 } from "./types/messages";
 import type { Response } from "./types/responses";
 import { MESSAGES, RESPONSES } from "./types/constants";
-import { CustomError, ERROR_CODES } from "./types/errors";
-import type { Events } from "./utils/events";
+import { CustomError } from "./types/errors";
+import type { BlockchainEvents } from "./types/events";
 import { TypedEmitter, createDeferred, createDeferredManager, createLazy, Throttler } from "./utils/events";
 
 const workerWrapper = (factory: BlockchainSettings["worker"]): Worker | Promise<Worker> => {
 	if (typeof factory === "function") return factory();
 	if (typeof factory === "string" && typeof Worker !== "undefined") return new Worker(factory);
-	throw new CustomError(ERROR_CODES.WORKER_NOT_FOUND);
+	throw new CustomError("worker_not_found");
 };
 
 // Initialize worker communication
@@ -35,13 +35,13 @@ const initWorker = async (settings: BlockchainSettings) => {
 	const worker = await workerWrapper(settings.worker);
 
 	if (typeof worker !== "object" || typeof worker.postMessage !== "function") {
-		throw new CustomError(ERROR_CODES.WORKER_INVALID);
+		throw new CustomError("worker_invalid");
 	}
 
 	const timeout = setTimeout(() => {
 		worker.onmessage = null;
 		worker.onerror = null;
-		dfd.reject(new CustomError(ERROR_CODES.WORKER_TIMEOUT));
+		dfd.reject(new CustomError("worker_timeout"));
 	}, settings.timeout || 30000);
 
 	worker.onmessage = (message: any) => {
@@ -65,13 +65,13 @@ const initWorker = async (settings: BlockchainSettings) => {
 		}
 
 		const message = error.message ? `Worker runtime error: Line ${error.lineno} in ${error.filename}: ${error.message}` : "Worker handshake error";
-		dfd.reject(new CustomError(ERROR_CODES.WORKER_RUNTIME, message));
+		dfd.reject(new CustomError("worker_runtime", message));
 	};
 
 	return dfd.promise;
 };
 
-export class BlockchainLink extends TypedEmitter<Events & Record<string, any[]>> {
+export class BlockchainLink extends TypedEmitter<BlockchainEvents & Record<string, any[]>> {
 	settings: BlockchainSettings;
 
 	private lazyWorker = createLazy(this.initWorker.bind(this), this.disposeWorker.bind(this));
@@ -260,7 +260,7 @@ export class BlockchainLink extends TypedEmitter<Events & Record<string, any[]>>
 	};
 
 	onEvent: (data: Response) => void = (data) => {
-		if (data.type === RESPONSES.CONNECTED) {
+		if (data.type === RESPONSES.CONNECT) {
 			this.emit("connected");
 		}
 		if (data.type === RESPONSES.DISCONNECTED) {
@@ -285,7 +285,7 @@ export class BlockchainLink extends TypedEmitter<Events & Record<string, any[]>>
 
 	onError: (error: { message?: string; lineno: number; filename: string }) => void = (error) => {
 		const message = error.message ? `Worker runtime error: Line ${error.lineno} in ${error.filename}: ${error.message}` : "Worker handshake error";
-		const e = new CustomError(ERROR_CODES.WORKER_RUNTIME, message);
+		const e = new CustomError("worker_runtime", message);
 		// Reject all pending responses
 		this.deferred.rejectAll(e);
 	};

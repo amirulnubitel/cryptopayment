@@ -1,5 +1,6 @@
 // Response types for blockchain client communication
 import type { ServerInfo, Transaction, AccountInfo, Utxo, AccountBalanceHistory, FiatRatesBySymbol } from "./blockchain";
+import type { RESPONSES } from "./constants";
 
 export interface GetInfoResponse {
 	type: "getInfo";
@@ -109,27 +110,197 @@ export interface RpcCallResponse {
 }
 
 export interface ConnectedResponse {
-	type: "connected";
+	id: number;
+	type: typeof RESPONSES.CONNECT;
+	payload: boolean;
 }
 
 export interface DisconnectedResponse {
-	type: "disconnected";
+	id: number;
+	type: typeof RESPONSES.DISCONNECTED;
 	payload: boolean;
 }
 
 export interface NotificationResponse {
-	type: "notification";
+	id: number;
+	type: typeof RESPONSES.NOTIFICATION;
 	payload: { type: "block"; payload: { blockHeight: number; blockHash: string } } | { type: "notification"; payload: { descriptor: string; tx: Transaction } } | { type: "mempool"; payload: any } | { type: "fiatRates"; payload: { rates: FiatRatesBySymbol } };
 }
 
-export interface ErrorResponse {
-	type: "error";
+// Response interfaces for worker communication
+
+export interface Connect {
+	type: typeof RESPONSES.CONNECT;
+	payload: boolean;
+}
+
+export interface Error {
+	type: typeof RESPONSES.ERROR;
 	payload: {
 		code: string;
 		message: string;
 	};
 }
 
+export interface GetInfo {
+	type: typeof RESPONSES.GET_INFO;
+	payload: ServerInfo;
+}
+
+export interface GetBlockHash {
+	type: typeof RESPONSES.GET_BLOCK_HASH;
+	payload: string;
+}
+
+export interface GetBlock {
+	type: typeof RESPONSES.GET_BLOCK;
+	payload: any; // Block type from blockbook
+}
+
+export interface GetAccountInfo {
+	type: typeof RESPONSES.GET_ACCOUNT_INFO;
+	payload: AccountInfo;
+}
+
+export interface GetAccountUtxo {
+	type: typeof RESPONSES.GET_ACCOUNT_UTXO;
+	payload: Utxo[];
+}
+
+export interface GetTransaction {
+	type: typeof RESPONSES.GET_TRANSACTION;
+	payload: Transaction;
+}
+
+export interface GetTransactionHex {
+	type: typeof RESPONSES.GET_TRANSACTION_HEX;
+	payload: string;
+}
+
+export interface GetAccountBalanceHistory {
+	type: typeof RESPONSES.GET_ACCOUNT_BALANCE_HISTORY;
+	payload: AccountBalanceHistory[];
+}
+
+export interface GetCurrentFiatRates {
+	type: typeof RESPONSES.GET_CURRENT_FIAT_RATES;
+	payload: {
+		ts: number;
+		rates: FiatRatesBySymbol;
+	};
+}
+
+export interface GetFiatRatesForTimestamps {
+	type: typeof RESPONSES.GET_FIAT_RATES_FOR_TIMESTAMPS;
+	payload: {
+		tickers: {
+			ts: number;
+			rates: FiatRatesBySymbol;
+		}[];
+	};
+}
+
+export interface GetFiatRatesTickersList {
+	type: typeof RESPONSES.GET_FIAT_RATES_TICKERS_LIST;
+	payload: {
+		ts: number;
+		availableCurrencies: string[];
+	};
+}
+
+export interface EstimateFee {
+	type: typeof RESPONSES.ESTIMATE_FEE;
+	payload: {
+		feePerUnit: string;
+		feePerTx?: string;
+		feePayer?: string;
+		feeLimit?: string;
+		eip1559?: {
+			baseFeePerGas: string;
+			maxFeePerGas: string;
+			maxPriorityFeePerGas: string;
+		};
+	}[];
+}
+
+export interface RpcCall {
+	type: typeof RESPONSES.RPC_CALL;
+	payload: {
+		data: string;
+	};
+}
+
+export interface Subscribe {
+	type: typeof RESPONSES.SUBSCRIBE;
+	payload: { subscribed: boolean };
+}
+
+export interface Unsubscribe {
+	type: typeof RESPONSES.UNSUBSCRIBE;
+	payload: { subscribed: boolean };
+}
+
+export interface PushTransaction {
+	type: typeof RESPONSES.PUSH_TRANSACTION;
+	payload: string;
+}
+
+// Event types
+export interface BlockEvent {
+	type: "block";
+	payload: {
+		blockHeight: number;
+		blockHash: string;
+	};
+}
+
+export interface MempoolEvent {
+	type: "mempool";
+	payload: any; // MempoolTransactionNotification
+}
+
+export interface NotificationEvent {
+	type: "notification";
+	payload: {
+		descriptor: string;
+		tx: Transaction;
+	};
+}
+
+export interface FiatRatesEvent {
+	type: "fiatRates";
+	payload: {
+		rates: FiatRatesBySymbol;
+	};
+}
+
+export interface Notification {
+	type: typeof RESPONSES.NOTIFICATION;
+	payload: BlockEvent | NotificationEvent | FiatRatesEvent | MempoolEvent;
+}
+
+interface WithoutPayload {
+	id: number;
+	type: typeof RESPONSES.CONNECTED;
+	payload?: typeof undefined;
+}
+
+export interface ErrorResponse {
+	id: number;
+	type: typeof RESPONSES.ERROR;
+	payload: {
+		code: string;
+		message: string;
+	};
+}
+
+export interface HandshakeResponse {
+	id: number;
+	type: typeof RESPONSES.HANDSHAKE;
+	payload?: undefined;
+}
+
+// Unified Response type
 export type Response =
 	| GetInfoResponse
 	| GetBlockHashResponse
@@ -150,4 +321,5 @@ export type Response =
 	| ConnectedResponse
 	| DisconnectedResponse
 	| NotificationResponse
-	| ErrorResponse;
+	| ErrorResponse
+	| HandshakeResponse;

@@ -1,6 +1,6 @@
 import EventEmitter from "events";
 
-export interface Events {
+export interface EmitterEvents {
 	connected: [];
 	disconnected: [];
 	block: [{ blockHeight: number; blockHash: string }];

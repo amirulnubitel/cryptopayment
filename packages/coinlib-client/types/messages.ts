@@ -1,174 +1,149 @@
-// Message types for blockchain client communication
+import type { BlockchainSettings, ChannelMessage, SubscriptionAccountInfo } from "./blockchain";
+import type { AccountInfoParams, AccountBalanceHistoryParams, EstimateFeeParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, GetFiatRatesTickersListParams, RpcCallParams } from "./params";
+import * as MESSAGES from "./constants";
 
-export interface GetInfo {
-	type: "getInfo";
-}
-
-export interface GetBlockHash {
-	type: "getBlockHash";
-	payload: {
-		height: number;
-	};
-}
-
-export interface GetBlock {
-	type: "getBlock";
-	payload: {
-		id: string | number;
-	};
-}
-
-export interface GetAccountInfo {
-	type: "getAccountInfo";
-	payload: {
-		descriptor: string;
-		details?: "basic" | "tokens" | "tokenBalances" | "txids" | "txs";
-		tokens?: "derived" | "used" | "nonzero";
-		page?: number;
-		pageSize?: number;
-		from?: number;
-		to?: number;
-		contractFilter?: string;
-		gap?: number;
-		marker?: {
-			ledger: number;
-			seq: number;
-		};
-		cursor?: string;
-	};
-}
-
-export interface GetAccountUtxo {
-	type: "getAccountUtxo";
-	payload: {
-		descriptor: string;
-		confirmed?: boolean;
-	};
-}
-
-export interface GetTransaction {
-	type: "getTransaction";
-	payload:
-		| {
-				txid: string;
-		  }
-		| string;
-}
-
-export interface GetTransactionHex {
-	type: "getTransactionHex";
-	payload:
-		| {
-				txid: string;
-		  }
-		| string;
-}
-
-export interface GetAccountBalanceHistory {
-	type: "getAccountBalanceHistory";
-	payload: {
-		descriptor: string;
-		from?: number;
-		to?: number;
-		currencies?: string[];
-		gap?: number;
-		groupBy?: number;
-	};
-}
-
-export interface GetCurrentFiatRates {
-	type: "getCurrentFiatRates";
-	payload: {
-		currencies?: string[];
-	};
-}
-
-export interface GetFiatRatesForTimestamps {
-	type: "getFiatRatesForTimestamps";
-	payload: {
-		currencies?: string[];
-		timestamps: number[];
-	};
-}
-
-export interface GetFiatRatesTickersList {
-	type: "getFiatRatesTickersList";
-	payload: {
-		timestamp?: number;
-	};
-}
-
-export interface EstimateFee {
-	type: "estimateFee";
-	payload: {
-		blocks?: number[];
-		specific?: {
-			conservative?: boolean;
-			txsize?: number;
-			from?: string;
-			to?: string;
-			data?: string;
-		};
-	};
-}
-
-export interface PushTransaction {
-	type: "pushTransaction";
-	payload:
-		| {
-				hex: string;
-		  }
-		| string;
-}
-
-export interface Subscribe {
-	type: "subscribe";
-	payload: { type: "accounts"; accounts: import("./blockchain").SubscriptionAccountInfo[] } | { type: "addresses"; addresses: string[] } | { type: "block" } | { type: "fiatRates"; currency?: string } | { type: "mempool" };
-}
-
-export interface Unsubscribe {
-	type: "unsubscribe";
-	payload: { type: "accounts"; accounts?: import("./blockchain").SubscriptionAccountInfo[] } | { type: "addresses"; addresses?: string[] } | { type: "block" } | { type: "fiatRates" } | { type: "mempool" };
-}
-
-export interface RpcCall {
-	type: "rpcCall";
-	payload: {
-		method: string;
-		params: any[];
-	};
-}
+// messages sent from blockchain.js to worker
 
 export interface Connect {
-	type: "connect";
+	type: typeof MESSAGES.MESSAGES.CONNECT;
 }
 
 export interface Disconnect {
-	type: "disconnect";
+	type: typeof MESSAGES.MESSAGES.DISCONNECT;
 }
 
-export interface Handshake {
-	type: "handshake";
-	settings?: any;
+export interface GetInfo {
+	type: typeof MESSAGES.MESSAGES.GET_INFO;
+}
+
+export interface GetBlockHash {
+	type: typeof MESSAGES.MESSAGES.GET_BLOCK_HASH;
+	payload: number;
+}
+
+export interface GetBlock {
+	type: typeof MESSAGES.MESSAGES.GET_BLOCK;
+	payload: number | string; // height or hash
+}
+
+export interface GetAccountInfo {
+	type: typeof MESSAGES.MESSAGES.GET_ACCOUNT_INFO;
+	payload: AccountInfoParams;
+}
+
+export interface GetAccountUtxo {
+	type: typeof MESSAGES.MESSAGES.GET_ACCOUNT_UTXO;
+	payload: string; // address or xpub
+}
+
+export interface GetTransaction {
+	type: typeof MESSAGES.MESSAGES.GET_TRANSACTION;
+	payload: string;
+}
+
+export interface GetTransactionHex {
+	type: typeof MESSAGES.MESSAGES.GET_TRANSACTION_HEX;
+	payload: string;
+}
+
+export interface GetFiatRatesTickersList {
+	type: typeof MESSAGES.MESSAGES.GET_FIAT_RATES_TICKERS_LIST;
+	payload: GetFiatRatesTickersListParams;
+}
+
+export interface GetAccountBalanceHistory {
+	type: typeof MESSAGES.MESSAGES.GET_ACCOUNT_BALANCE_HISTORY;
+	payload: AccountBalanceHistoryParams;
+}
+
+export interface GetCurrentFiatRates {
+	type: typeof MESSAGES.MESSAGES.GET_CURRENT_FIAT_RATES;
+	payload: GetCurrentFiatRatesParams;
+}
+
+export interface GetFiatRatesForTimestamps {
+	type: typeof MESSAGES.MESSAGES.GET_FIAT_RATES_FOR_TIMESTAMPS;
+	payload: GetFiatRatesForTimestampsParams;
+}
+
+export interface EstimateFee {
+	type: typeof MESSAGES.MESSAGES.ESTIMATE_FEE;
+	payload: EstimateFeeParams;
+}
+
+export interface RpcCall {
+	type: typeof MESSAGES.MESSAGES.RPC_CALL;
+	payload: RpcCallParams;
+}
+
+export interface Subscribe {
+	type: typeof MESSAGES.MESSAGES.SUBSCRIBE;
+	payload:
+		| {
+				type: "block";
+		  }
+		| {
+				type: "mempool";
+		  }
+		| {
+				type: "addresses";
+				addresses: string[];
+		  }
+		| {
+				type: "accounts";
+				accounts: SubscriptionAccountInfo[];
+		  }
+		| {
+				type: "fiatRates";
+				currency?: string;
+		  };
+}
+
+export interface Unsubscribe {
+	type: typeof MESSAGES.MESSAGES.UNSUBSCRIBE;
+	payload:
+		| {
+				type: "block";
+		  }
+		| {
+				type: "mempool";
+		  }
+		| {
+				type: "addresses";
+				addresses?: string[];
+		  }
+		| {
+				type: "accounts";
+				accounts?: SubscriptionAccountInfo[];
+		  }
+		| {
+				type: "fiatRates";
+		  };
+}
+
+export interface PushTransaction {
+	type: typeof MESSAGES.MESSAGES.PUSH_TRANSACTION;
+	payload: string;
 }
 
 export type Message =
-	| GetInfo
-	| GetBlockHash
-	| GetBlock
-	| GetAccountInfo
-	| GetAccountUtxo
-	| GetTransaction
-	| GetTransactionHex
-	| GetAccountBalanceHistory
-	| GetCurrentFiatRates
-	| GetFiatRatesForTimestamps
-	| GetFiatRatesTickersList
-	| EstimateFee
-	| PushTransaction
-	| Subscribe
-	| Unsubscribe
-	| RpcCall
-	| Connect
-	| Disconnect
-	| Handshake;
+	| ChannelMessage<{ type: typeof MESSAGES.MESSAGES.TERMINATE; payload?: typeof undefined }>
+	| ChannelMessage<{ type: typeof MESSAGES.MESSAGES.HANDSHAKE; settings: BlockchainSettings }>
+	| ChannelMessage<Connect>
+	| ChannelMessage<Disconnect>
+	| ChannelMessage<GetInfo>
+	| ChannelMessage<GetBlockHash>
+	| ChannelMessage<GetBlock>
+	| ChannelMessage<GetAccountInfo>
+	| ChannelMessage<GetAccountUtxo>
+	| ChannelMessage<GetTransaction>
+	| ChannelMessage<GetTransactionHex>
+	| ChannelMessage<GetCurrentFiatRates>
+	| ChannelMessage<GetFiatRatesForTimestamps>
+	| ChannelMessage<GetAccountBalanceHistory>
+	| ChannelMessage<GetFiatRatesTickersList>
+	| ChannelMessage<EstimateFee>
+	| ChannelMessage<RpcCall>
+	| ChannelMessage<Subscribe>
+	| ChannelMessage<Unsubscribe>
+	| ChannelMessage<PushTransaction>;

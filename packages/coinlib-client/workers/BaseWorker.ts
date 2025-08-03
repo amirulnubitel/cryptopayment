@@ -1,220 +1,209 @@
-import type { Message, Response } from "../types";
+// Abstract class extended by WorkerModule (see /src/workers/*/index.ts)
+// Provides an interface of WorkerGlobalScope to behave as regular WebWorker (see /src/index.ts)
+// Goal is to Make no difference from the implementation point of view between:
+// new BlockchainLink({ worker: () => new Worker('path-to-file.js') });
+// and
+// new BlockchainLink({ worker: () => new BlockchainLinkModule() });
+
+// Import socks-proxy-agent
+// import { SocksProxyAgent } from "socks-proxy-agent";
+
+import type { BlockchainSettings } from "../types/blockchain";
+import type { Response } from "../types/responses";
 import { MESSAGES, RESPONSES } from "../types/constants";
-import { CustomError, ERROR_CODES } from "../types/errors";
+import { CustomError } from "../types/errors";
+import type { Message } from "../types/messages";
 
-// Worker environment globals
-declare const importScripts: ((url: string) => void) | undefined;
+import { WorkerState } from "./state";
+import { prioritizeEndpoints } from "./utils";
 
-export interface WorkerState {
-	getAccount(descriptor: string): any;
-	addAccounts(accounts: any[]): void;
-	removeAccounts(accounts?: any[]): void;
-	getAccounts(): any[];
-	addAddresses(addresses: string[]): void;
-	removeAddresses(addresses?: string[]): string[];
-	getAddresses(): string[];
-	addSubscription(type: string): void;
-	removeSubscription(type: string): void;
-	getSubscription(type: string): boolean;
-}
+// self is not declared in TS Webworker lib typings
+declare const self: { postMessage: (...args: any[]) => any };
+declare const WorkerGlobalScope: any;
+declare const importScripts: any;
 
-export function createWorkerState(): WorkerState {
-	const accounts = new Map<string, any>();
-	const addresses = new Set<string>();
-	const subscriptions = new Set<string>();
+// detect if script is running in worker context
+export const CONTEXT = (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) || typeof importScripts !== "undefined" ? "worker" : "main";
 
-	return {
-		getAccount(descriptor: string) {
-			return accounts.get(descriptor);
-		},
+export type ContextType<API> = {
+	connect: () => Promise<API>;
+	post: (r: Response) => void;
+	state: WorkerState;
+};
 
-		addAccounts(newAccounts: any[]) {
-			for (const account of newAccounts) {
-				accounts.set(account.descriptor, account);
-				if (account.addresses) {
-					if (Array.isArray(account.addresses)) {
-						account.addresses.forEach((addr: string) => addresses.add(addr));
-					} else if (typeof account.addresses === "object") {
-						// Handle AccountAddresses structure
-						const addrs = account.addresses;
-						[...addrs.used, ...addrs.unused, ...addrs.change].forEach((addr) => addresses.add(addr.address));
-					}
-				}
-			}
-		},
+export abstract class BaseWorker<API> {
+	api: API | undefined;
+	proxyAgent: any | undefined; // SocksProxyAgent when available
+	settings: Partial<BlockchainSettings> = {};
+	state: WorkerState;
+	post: (data: Response) => void;
 
-		removeAccounts(accountsToRemove?: any[]) {
-			if (!accountsToRemove) {
-				accounts.clear();
-				addresses.clear();
-			} else {
-				for (const account of accountsToRemove) {
-					accounts.delete(account.descriptor);
-					if (account.addresses) {
-						if (Array.isArray(account.addresses)) {
-							account.addresses.forEach((addr: string) => addresses.delete(addr));
-						} else if (typeof account.addresses === "object") {
-							const addrs = account.addresses;
-							[...addrs.used, ...addrs.unused, ...addrs.change].forEach((addr) => addresses.delete(addr.address));
-						}
-					}
-				}
-			}
-		},
+	constructor() {
+		if (CONTEXT === "worker") {
+			// post will be processed by WorkerGlobalScope interface
+			this.post = (data: Response) => self.postMessage(data);
+		} else {
+			// post will be processed in handler provided by src/index
+			this.post = (data: Response) => this.onmessage({ data });
+		}
 
-		getAccounts() {
-			return Array.from(accounts.values());
-		},
+		this.state = new WorkerState();
 
-		addAddresses(newAddresses: string[]) {
-			newAddresses.forEach((addr) => addresses.add(addr));
-		},
-
-		removeAddresses(addressesToRemove?: string[]) {
-			if (!addressesToRemove) {
-				const result = Array.from(addresses);
-				addresses.clear();
-				return result;
-			} else {
-				addressesToRemove.forEach((addr) => addresses.delete(addr));
-				return Array.from(addresses);
-			}
-		},
-
-		getAddresses() {
-			return Array.from(addresses);
-		},
-
-		addSubscription(type: string) {
-			subscriptions.add(type);
-		},
-
-		removeSubscription(type: string) {
-			subscriptions.delete(type);
-		},
-
-		getSubscription(type: string) {
-			return subscriptions.has(type);
-		},
-	};
-}
-
-export abstract class BaseWorker<TApi = any> {
-	protected api?: TApi;
-	protected state: WorkerState;
-	protected proxyAgent?: any;
-
-	constructor(protected settings?: any) {
-		this.state = createWorkerState();
+		// send handshake to src/index
+		// timeout is required, onmessage handler is set after initialization
+		setTimeout(() => {
+			this.post({ id: -1, type: MESSAGES.HANDSHAKE });
+		}, 10);
 	}
 
-	abstract tryConnect(url: string): Promise<TApi>;
-	abstract isConnected(api: TApi | undefined): api is TApi;
-	abstract disconnect(): void;
+	debug(...args: any[]) {
+		if (!this.settings.debug) return;
+		const debugPrefix = `[Worker "${this.settings.name}"]:`;
+		const fn: keyof typeof console = args[0];
+		if (fn === "warn" || fn === "error") {
+			// eslint-disable-next-line no-console
+			console[fn](debugPrefix, ...args.slice(1));
+		} else {
+			// eslint-disable-next-line no-console
+			console.log(debugPrefix, ...args);
+		}
+	}
 
 	cleanup() {
 		this.api = undefined;
+		this.state.cleanup();
 	}
 
-	protected post(data: Response & { id?: number }) {
-		if (typeof postMessage !== "undefined") {
-			postMessage(data);
-		}
-	}
+	protected abstract isConnected(api: API | undefined): api is API;
 
-	protected errorResponse(id: number, error: any) {
-		const message = error instanceof Error ? error.message : String(error);
-		const code = error instanceof CustomError ? error.code : ERROR_CODES.BACKEND_ERROR;
+	protected abstract tryConnect(url: string): Promise<API>;
 
-		this.post({
-			id,
-			type: RESPONSES.ERROR,
-			payload: { code, message },
-		} as any);
-	}
+	private connectPromise?: Promise<API>;
 
-	async connect(): Promise<TApi> {
+	connect(): Promise<API> {
 		if (this.isConnected(this.api)) {
-			return this.api;
+			return Promise.resolve(this.api);
 		}
 
-		const urls = this.settings?.server || [];
-		if (urls.length === 0) {
-			throw new CustomError(ERROR_CODES.CONNECTION_FAILED, "No server URLs provided");
-		}
+		if (!this.connectPromise) {
+			const urls = Array.isArray(this.settings.server) ? this.settings.server.filter((url) => typeof url === "string") : [];
 
-		let lastError: Error | undefined;
-
-		for (const url of urls) {
-			try {
-				this.api = await this.tryConnect(url);
-				return this.api;
-			} catch (error) {
-				lastError = error instanceof Error ? error : new Error(String(error));
-				this.cleanup();
+			if (urls.length < 1) {
+				throw new CustomError("connect", "Endpoint not set");
 			}
+
+			const endpoints = prioritizeEndpoints(urls);
+			this.connectPromise = this.connectRecursive(endpoints)
+				.then((api) => {
+					this.debug("Connected");
+					this.api = api;
+
+					return api;
+				})
+				.finally(() => {
+					this.connectPromise = undefined;
+				});
 		}
 
-		throw lastError || new CustomError(ERROR_CODES.CONNECTION_FAILED);
+		return this.connectPromise;
 	}
 
-	async messageHandler(event: { data: Message & { id: number } }): Promise<boolean> {
+	private connectRecursive([url, ...rest]: string[]): Promise<API> {
+		if (!url) {
+			throw new CustomError("connect", "All backends are down");
+		}
+
+		// @sentry/node (used in suite-desktop) is wrapping each outgoing request
+		// and requires protocol to be explicitly set to https while using TOR + https/wss address combination
+		if (this.proxyAgent) {
+			this.proxyAgent.protocol = /^(https|wss):/.test(url) ? "https:" : "http:";
+		}
+
+		this.debug("Connecting to", url);
+
+		return this.tryConnect(url).catch((error) => {
+			this.debug("Connection failed", error);
+
+			return this.connectRecursive(rest);
+		});
+	}
+
+	disconnect() {
+		// override by src/workers/*/index
+	}
+
+	// handle common messages and return true if processed.
+	// other messages are handled by each WorkerModule separately
+	async messageHandler(event: { data: Message }) {
+		if (!event.data) return true;
 		const { data } = event;
+		const { id } = data;
 
-		try {
-			switch (data.type) {
-				case MESSAGES.HANDSHAKE:
-					this.settings = data.settings || this.settings;
-					this.post({
-						id: data.id,
-						type: RESPONSES.HANDSHAKE,
-					} as any);
-					return true;
+		this.debug("onmessage", data);
 
-				case MESSAGES.CONNECT:
-					await this.connect();
-					this.post({
-						id: data.id,
-						type: RESPONSES.CONNECTED,
-					} as any);
-					return true;
-
-				case MESSAGES.DISCONNECT:
-					this.disconnect();
-					this.cleanup();
-					this.post({
-						id: data.id,
-						type: RESPONSES.DISCONNECTED,
-						payload: true,
-					} as any);
-					return true;
-
-				default:
-					return false;
+		if (data.type === MESSAGES.HANDSHAKE) {
+			this.settings = data.settings;
+			const { proxy } = data.settings;
+			if (proxy) {
+				// Note: SocksProxyAgent import is commented out - implement when needed
+				// const agentUri = typeof proxy === "string" ? proxy : `socks://${proxy.host}:${proxy.port}`;
+				// const socketOptions = typeof proxy === "object" ? { timeout: proxy?.timeout } : undefined;
+				// this.proxyAgent = new SocksProxyAgent(agentUri, socketOptions);
+			} else {
+				this.proxyAgent = undefined;
 			}
-		} catch (error) {
-			this.errorResponse(data.id, error);
+
+			return true;
+		}
+		if (data.type === MESSAGES.CONNECT) {
+			await this.connect();
+			this.post({ id, type: RESPONSES.CONNECT, payload: true });
+
+			return true;
+		}
+		if (data.type === MESSAGES.DISCONNECT) {
+			await this.disconnect();
+			this.post({ id, type: RESPONSES.DISCONNECTED, payload: true });
+
+			return true;
+		}
+		if (data.type === MESSAGES.TERMINATE) {
+			this.disconnect();
+			this.cleanup();
+
 			return true;
 		}
 	}
+
+	errorResponse(id: number, error: unknown) {
+		const payload = { code: "", message: "" };
+		if (error instanceof Error) {
+			payload.message = error.message;
+			payload.code = error instanceof CustomError && error.code ? error.code : "";
+		}
+		this.post({
+			id,
+			type: RESPONSES.ERROR,
+			payload,
+		});
+	}
+
+	// WorkerGlobalScope interface methods used ONLY in module context
+	postMessage(data: Message) {
+		this.messageHandler({ data });
+	}
+
+	onmessage(_evt: { data: Response }) {
+		// override by src/index
+	}
+	onmessageerror(_error: Error) {
+		// override by src/index
+	}
+	onerror(_error: Error) {
+		// override by src/index
+	}
+
+	terminate() {
+		this.postMessage({ id: -1, type: MESSAGES.TERMINATE });
+	}
 }
-
-// Context for worker environment detection
-export const CONTEXT = ((): string => {
-	if (typeof importScripts === "function" && typeof self !== "undefined") {
-		return "worker";
-	}
-	if (typeof window !== "undefined") {
-		return "browser";
-	}
-	if (typeof global !== "undefined") {
-		return "node";
-	}
-	return "unknown";
-})();
-
-export type ContextType<TApi> = {
-	connect: () => Promise<TApi>;
-	post: (data: Response & { id?: number }) => void;
-	state: WorkerState;
-};
