@@ -82,6 +82,7 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 		const blockbookNode = config.blockbookNode ?? this.networkType === NetworkType.Mainnet ? DEFAULT_MAINNET_SERVER : DEFAULT_TESTNET_SERVER;
 
 		this.networkData = new NetworkData({
+			network: this.networkType,
 			web3Config: {
 				web3: config.web3,
 				fullNode: fullNode,
@@ -225,10 +226,6 @@ export class EthereumPaymentsUtils extends UnitConvertersUtil implements Payment
 			feeRate: gasPrice,
 			feeRateType: FeeRateType.BasePerWeight,
 		};
-	}
-
-	async _retryDced<T>(fn: () => Promise<T>): Promise<T> {
-		return retryIfDisconnected(fn, this.logger);
 	}
 
 	async getCurrentBlockNumber() {

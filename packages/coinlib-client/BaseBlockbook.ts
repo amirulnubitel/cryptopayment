@@ -439,7 +439,6 @@ export abstract class BaseBlockbook<NormalizedTx, SpecificTx, BlockInfo, Address
 	async getAddressDetails(address: string, options: GetAddressDetailsOptions & { details: "txs" }): Promise<AddressDetailsTxs>;
 	async getAddressDetails(address: string, options: GetAddressDetailsOptions = {}) {
 		const detailsLevel = options.details || "txids";
-		console.log("this.wsConnected", this.wsConnected);
 		const response = this.wsConnected ? await this.wsRequest("getAccountInfo", { descriptor: address, ...options, details: detailsLevel }) : await this.httpRequest("GET", `/api/v2/address/${address}`, { ...options, details: detailsLevel });
 		const codec: t.Mixed = this.addressDetailsCodecs[detailsLevel];
 		return this.doAssertType(codec, response);

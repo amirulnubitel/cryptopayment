@@ -11,17 +11,36 @@ import { ETHEREUM_ADDRESS_REGEX, TOKEN_PROXY_DATA, WELL_FORMED_HEX_REGEX } from 
 export { buffToHex, hexToBuff, numericToHex, strip0x, prepend0x };
 
 const RETRYABLE_ERRORS = ["request failed or timed out", "EAI_AGAIN"];
-const MAX_RETRIES = 2;
+const MAX_RETRIES = 3;
 
-export function retryIfDisconnected<T>(fn: () => Promise<T>, logger: Logger, additionalRetryableErrors: string[] = []): Promise<T> {
+export function retryIfDisconnected<T>(fn: () => Promise<T>, api: BlockbookEthereum, logger: Logger, additionalRetryableErrors: string[] = []): Promise<T> {
 	return promiseRetry(
-		(retry) => {
+		(retry, attempt) => {
 			return fn().catch(async (e) => {
-				if (isMatchingError(e, [...RETRYABLE_ERRORS, ...additionalRetryableErrors])) {
-					// logger.log(
-					//   `Retryable error during ethereum-payments call, retrying ${MAX_RETRIES - attempt} more times`,
-					//   e.toString(),
-					// )
+				const errorMessage = e.message || e.toString();
+				const allRetryableErrors = [...RETRYABLE_ERRORS, ...additionalRetryableErrors];
+
+				if (isMatchingError(e, allRetryableErrors)) {
+					const remainingRetries = MAX_RETRIES - attempt + 1;
+					logger.log(`Retryable error during blockbook server call (attempt ${attempt}/${MAX_RETRIES + 1}), retrying ${remainingRetries} more times`, errorMessage);
+
+					// For WebSocket-specific errors, try to reconnect
+					if (isWebSocketError(errorMessage)) {
+						try {
+							logger.debug("WebSocket error detected, attempting reconnection...");
+							await api.disconnect();
+							await new Promise((resolve) => setTimeout(resolve, 1000)); // Brief delay
+							await api.connect();
+
+							// Additional stabilization delay for WebSocket reconnection
+							await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+						} catch (reconnectError) {
+							const errorMsg = reconnectError instanceof Error ? reconnectError.message : String(reconnectError);
+							logger.warn(`Reconnection attempt failed: ${errorMsg}`);
+							// Continue with retry even if reconnection fails
+						}
+					}
+
 					retry(e);
 				}
 				throw e;
@@ -29,8 +48,19 @@ export function retryIfDisconnected<T>(fn: () => Promise<T>, logger: Logger, add
 		},
 		{
 			retries: MAX_RETRIES,
+			minTimeout: 2000, // Start with 2s delay
+			maxTimeout: 10000, // Max 10s delay
+			factor: 2, // Exponential backoff
 		}
 	);
+}
+
+/**
+ * Checks if an error is related to WebSocket connectivity issues
+ */
+function isWebSocketError(errorMessage: string): boolean {
+	const lowerError = errorMessage.toLowerCase();
+	return lowerError.includes("websocket") || lowerError.includes("socket") || (lowerError.includes("connection") && (lowerError.includes("closed") || lowerError.includes("terminated")));
 }
 
 export function resolveServer(

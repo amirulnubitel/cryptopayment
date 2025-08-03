@@ -34,6 +34,8 @@ export class NetworkData {
 
 		this.blockBookService = new NetworkDataBlockbook({
 			...config.blockBookConfig,
+			network: config.network,
+			packageName: "coinlib-ethereum",
 			server: config.blockBookConfig.nodes,
 			logger: this.logger,
 		});
@@ -203,6 +205,6 @@ export class NetworkData {
 	}
 
 	async _retryDced<T>(fn: () => Promise<T>): Promise<T> {
-		return retryIfDisconnected(fn, this.logger);
+		return retryIfDisconnected(fn, this.web3Service.web3 as any, this.logger);
 	}
 }

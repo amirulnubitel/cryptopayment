@@ -11,6 +11,8 @@ export enum EthereumAddressFormat {
 }
 export const EthereumAddressFormatT = enumCodec<EthereumAddressFormat>(EthereumAddressFormat, "EthereumAddressFormat");
 
+/** A hack to get around TS2742 when config is re-exported from coin-payments */
+export class BlockbookServerAPI extends BlockbookEthereum {}
 /**
  * Ethereum address types supported by the Ethereum network
  */
@@ -335,6 +337,8 @@ export type EthereumBlockbookConfigServer = t.TypeOf<typeof EthereumBlockbookCon
 
 export const EthereumBlockbookConnectedConfig = requiredOptionalCodec(
 	{
+		network: NetworkTypeT,
+		packageName: t.string,
 		server: EthereumBlockbookConfigServer,
 		logger: Logger,
 	},
@@ -373,6 +377,7 @@ export const BlockBookConfig = requiredOptionalCodec(
 
 export const NetworkDataConfig = requiredOptionalCodec(
 	{
+		network: NetworkTypeT,
 		web3Config: EthereumWeb3Config,
 		blockBookConfig: BlockBookConfig,
 	},
