@@ -1,6 +1,6 @@
 import WebSocket from "ws";
 
-import { TypedEmitter, createDeferred, createDeferredManager } from "../coinlib-client/utils/events";
+import { TypedEmitter, createDeferred, createDeferredManager } from "../coinlib-utils";
 
 type WebsocketOptions = {
 	url: string;
@@ -49,7 +49,7 @@ export class WebsocketClient<Events extends Record<string, any>> extends TypedEm
 		this.options = options;
 		this.messages = createDeferredManager({
 			timeout: this.options.timeout || DEFAULT_TIMEOUT,
-			onTimeout: (promiseId) => this.onMessageTimeout(promiseId),
+			onTimeout: (promiseId: any) => this.onMessageTimeout(promiseId),
 		});
 	}
 

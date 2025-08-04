@@ -13,7 +13,7 @@ export abstract class BaseWebsocket<T extends Record<string, any>> extends Webso
 	async onPing() {
 		// make sure that connection is alive if there are subscriptions
 		if (this.subscriptions.length > 0 || this.options.keepAlive) {
-			await this.ping().catch((error) => {
+			await this.ping().catch((error: any) => {
 				throw new CustomError("websocket_runtime_error", error.message);
 			});
 		} else {
@@ -38,7 +38,7 @@ export abstract class BaseWebsocket<T extends Record<string, any>> extends Webso
 	}
 
 	sendMessage(message: WebsocketRequest) {
-		return super.sendMessage(message).catch((error) => {
+		return super.sendMessage(message).catch((error: any) => {
 			throw new CustomError(error.message);
 		});
 	}

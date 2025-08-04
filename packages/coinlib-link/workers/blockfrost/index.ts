@@ -136,7 +136,7 @@ const subscribeBlock = async (ctx: Context) => {
 	if (ctx.state.getSubscription("block")) return { subscribed: true };
 	const api = await ctx.connect();
 	ctx.state.addSubscription("block");
-	api.on("block", (ev) => onNewBlock(ctx, ev));
+	api.on("block", (ev: BlockContent) => onNewBlock(ctx, ev));
 
 	return api.subscribeBlock();
 };
@@ -158,7 +158,7 @@ const subscribeAddresses = async (ctx: Context, addresses: string[]) => {
 	const { state } = ctx;
 	state.addAddresses(addresses);
 	if (!state.getSubscription("notification")) {
-		api.on("notification", (ev) => onTransaction(ctx, ev));
+		api.on("notification", (ev: BlockfrostTransaction) => onTransaction(ctx, ev));
 		state.addSubscription("notification");
 	}
 

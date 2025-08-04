@@ -311,23 +311,6 @@ export type BlockchainLinkParams<T extends keyof BlockchainLinkInterface> = Bloc
 export type BlockchainLinkResponse<T extends keyof BlockchainLinkInterface> = BlockchainLinkInterface[T] extends (...args: any[]) => any ? (ReturnType<BlockchainLinkInterface[T]> extends Promise<infer R> ? R : never) : never;
 
 // reexport types
-export type { Message } from "../../coinlib-link-types/src/messages";
-export type { Response, BlockEvent, NotificationEvent, FiatRatesEvent } from "../../coinlib-link-types/src/responses";
-export type {
-	Address,
-	AccountAddresses,
-	AccountInfo,
-	AccountBalanceHistory,
-	AnonymitySet,
-	BlockchainSettings,
-	FiatRatesBySymbol,
-	ServerInfo,
-	SubscriptionAccountInfo,
-	Target,
-	TokenInfo,
-	TokenTransfer,
-	InternalTransfer,
-	Transaction,
-	TransactionDetail,
-	Utxo,
-} from "../../coinlib-link-types/src/common";
+export type { Message } from "../coinlib-link-types/messages";
+export type { Response, BlockEvent, NotificationEvent, FiatRatesEvent } from "../coinlib-link-types/responses";
+export type { Address, AccountAddresses, AccountInfo, AccountBalanceHistory, AnonymitySet, BlockchainSettings, FiatRatesBySymbol, ServerInfo, SubscriptionAccountInfo, Target, TokenInfo, TokenTransfer, InternalTransfer, Transaction, TransactionDetail, Utxo } from "../coinlib-link-types/common";

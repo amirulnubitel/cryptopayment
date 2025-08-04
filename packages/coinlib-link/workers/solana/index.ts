@@ -45,8 +45,8 @@ import type { SolanaTokenAccountInfo, TokenDetailByMint } from "../../../coinlib
 import { solanaUtils } from "../../../coinlib-link-utils";
 import { type TokenProgramName, tokenProgramsInfo, transformTokenInfo } from "../../../coinlib-link-utils/solana";
 import type { ParsedTransactionWithMeta, SolanaValidParsedTxWithMeta } from "../../../coinlib-link-utils/solana-types";
-import { IntervalId } from "../../../type-utils";
-import { BigNumber, createDeferred, createLazy } from "../../../utils";
+import { IntervalId } from "../../../coinlib-type-utils";
+import { BigNumber, createDeferred, createLazy } from "../../../coinlib-utils";
 
 import { BaseWorker, CONTEXT, ContextType } from "../baseWorker";
 import { getBaseFee, getPriorityFee } from "./utils/fee";

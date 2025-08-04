@@ -2,7 +2,6 @@ import type { BlockContent, BlockfrostTransaction, Send } from "../../../coinlib
 import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams } from "../../../coinlib-link-types/params";
 
 import { BaseWebsocket } from "../baseWebsocket";
-
 interface BlockfrostEvents {
 	block: BlockContent;
 	notification: BlockfrostTransaction;
@@ -62,14 +61,14 @@ export class BlockfrostAPI extends BaseWebsocket<BlockfrostEvents> {
 
 	subscribeBlock() {
 		this.removeSubscription("block");
-		this.addSubscription("block", (result) => this.emit("block", result));
+		this.addSubscription("block", (result: any) => this.emit("block", result));
 
 		return this.send("SUBSCRIBE_BLOCK");
 	}
 
 	subscribeAddresses(addresses: string[]) {
 		this.removeSubscription("notification");
-		this.addSubscription("notification", (result) => this.emit("notification", result));
+		this.addSubscription("notification", (result: BlockfrostTransaction) => this.emit("notification", result));
 
 		return this.send("SUBSCRIBE_ADDRESS", { addresses });
 	}

@@ -1,4 +1,4 @@
-import { TimerId } from "../../type-utils/src";
+import { TimerId } from "../coinlib-type-utils";
 
 import { Deferred, createDeferred } from "./createDeferred";
 

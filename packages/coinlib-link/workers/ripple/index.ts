@@ -5,8 +5,8 @@ import { MESSAGES, RESPONSES } from "../../../coinlib-link-types/constants";
 import { CustomError } from "../../../coinlib-link-types/constants/errors";
 import type * as MessageTypes from "../../../coinlib-link-types/messages";
 import * as utils from "../../../coinlib-link-utils/ripple";
-import { TimerId } from "../../../type-utils";
-import { BigNumber } from "../../../coinblib-utils/bigNumber";
+import { TimerId } from "../../../coinlib-type-utils";
+import { BigNumber } from "../../../coinlib-utils/bigNumber";
 
 import { BaseWorker, CONTEXT, ContextType } from "../baseWorker";
 
