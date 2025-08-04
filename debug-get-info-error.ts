@@ -1,10 +1,10 @@
-import { BlockchainLink } from "./packages/coinlib-client";
-import Blockbook from "./packages/coinlib-client/workers/blockbook";
+import BlockchainLink from "./packages/coinlib-link";
+import RippleWorker from "./packages/coinlib-link/workers/ripple";
 
 const link = new BlockchainLink({
-	name: "Bitcoin",
-	worker: Blockbook,
-	server: ["https://btc1.trezor.io"],
+	name: "Ripple",
+	worker: RippleWorker,
+	server: ["wss://txrp1.trezor.io"],
 	timeout: 30000,
 	debug: true,
 });
@@ -39,10 +39,6 @@ const link = new BlockchainLink({
 
 		link.on("fiatRates", (ratesData: any) => {
 			console.log("💱 Fiat rates update:", ratesData);
-		});
-
-		link.on("error", (error: any) => {
-			console.error("❌ Client error:", error);
 		});
 
 		link.on("disconnected", () => {
