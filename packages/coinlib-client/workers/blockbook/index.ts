@@ -19,7 +19,10 @@ const getInfo = async (request: Request<MessageTypes.GetInfo>) => {
 
 	return {
 		type: RESPONSES.GET_INFO,
-		payload: commonUtils.transformServerInfo(info),
+		payload: {
+			url: api.options.url || "",
+			...commonUtils.transformServerInfo(info),
+		},
 	} as const;
 };
 

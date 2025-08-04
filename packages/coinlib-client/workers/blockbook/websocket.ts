@@ -5,11 +5,10 @@ import type { BlockbookServerInfo, BlockbookAccountInfo, BlockbookTransaction, B
 import type { AccountInfoParams, AccountBalanceHistoryParams, EstimateFeeParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, GetFiatRatesTickersListParams, RpcCallParams } from "../../types/params";
 
 interface BlockbookEvents {
-	block: [BlockNotification];
-	mempool: [MempoolTransactionNotification];
-	notification: [AddressNotification];
-	fiatRates: [FiatRatesNotification];
-	disconnected: [boolean];
+	block: BlockNotification;
+	mempool: MempoolTransactionNotification;
+	notification: AddressNotification;
+	fiatRates: FiatRatesNotification;
 }
 
 export interface BlockbookAPIOptions {
@@ -24,23 +23,17 @@ export interface BlockbookAPIOptions {
 export type Send = (method: string, params?: any) => Promise<any>;
 
 export class BlockbookAPI extends BaseWebsocket<BlockbookEvents> {
-	constructor(options: BlockbookAPIOptions) {
-		super(options);
-	}
-
 	protected createWebsocket(): WebSocket {
-		// URL validation and transformation
+		// url validation
 		let { url } = this.options;
 		if (typeof url !== "string") {
 			throw new CustomError("websocket_no_url");
 		}
 
-		// Convert HTTP to WebSocket URL
+		// this resolves https->wss as well
 		if (url.startsWith("http")) {
 			url = url.replace("http", "ws");
 		}
-
-		// Ensure websocket endpoint
 		if (!url.endsWith("/websocket")) {
 			const suffix = url.endsWith("/") ? "websocket" : "/websocket";
 			url += suffix;
@@ -50,7 +43,7 @@ export class BlockbookAPI extends BaseWebsocket<BlockbookEvents> {
 			url,
 			agent: this.options.agent,
 			headers: {
-				"User-Agent": "Coinlib Client 2025",
+				"User-Agent": `Trezor Suite 2025`,
 				...this.options.headers,
 			},
 		});

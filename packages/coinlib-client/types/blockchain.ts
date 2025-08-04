@@ -1,4 +1,4 @@
-import type tls from "tls";
+import type tls from "node:tls";
 
 /* Common types used in blockchain clients */
 

@@ -1,19 +1,9 @@
-// Abstract class extended by WorkerModule (see /src/workers/*/index.ts)
-// Provides an interface of WorkerGlobalScope to behave as regular WebWorker (see /src/index.ts)
-// Goal is to Make no difference from the implementation point of view between:
-// new BlockchainLink({ worker: () => new Worker('path-to-file.js') });
-// and
-// new BlockchainLink({ worker: () => new BlockchainLinkModule() });
-
-// Import socks-proxy-agent
-// import { SocksProxyAgent } from "socks-proxy-agent";
-
+import { SocksProxyAgent } from "socks-proxy-agent";
 import type { BlockchainSettings } from "../types/blockchain";
 import type { Response } from "../types/responses";
 import { MESSAGES, RESPONSES } from "../types/constants";
 import { CustomError } from "../types/errors";
 import type { Message } from "../types/messages";
-
 import { WorkerState } from "./state";
 import { prioritizeEndpoints } from "./utils";
 
@@ -33,7 +23,7 @@ export type ContextType<API> = {
 
 export abstract class BaseWorker<API> {
 	api: API | undefined;
-	proxyAgent: any | undefined; // SocksProxyAgent when available
+	proxyAgent: SocksProxyAgent | undefined; // SocksProxyAgent when available
 	settings: Partial<BlockchainSettings> = {};
 	state: WorkerState;
 	post: (data: Response) => void;
@@ -139,16 +129,15 @@ export abstract class BaseWorker<API> {
 		const { data } = event;
 		const { id } = data;
 
-		this.debug("onmessage", data);
+		this.debug("Message", data);
 
 		if (data.type === MESSAGES.HANDSHAKE) {
 			this.settings = data.settings;
 			const { proxy } = data.settings;
 			if (proxy) {
-				// Note: SocksProxyAgent import is commented out - implement when needed
-				// const agentUri = typeof proxy === "string" ? proxy : `socks://${proxy.host}:${proxy.port}`;
-				// const socketOptions = typeof proxy === "object" ? { timeout: proxy?.timeout } : undefined;
-				// this.proxyAgent = new SocksProxyAgent(agentUri, socketOptions);
+				const agentUri = typeof proxy === "string" ? proxy : `socks://${proxy.host}:${proxy.port}`;
+				const socketOptions = typeof proxy === "object" ? { timeout: proxy?.timeout } : undefined;
+				this.proxyAgent = new SocksProxyAgent(agentUri, socketOptions);
 			} else {
 				this.proxyAgent = undefined;
 			}

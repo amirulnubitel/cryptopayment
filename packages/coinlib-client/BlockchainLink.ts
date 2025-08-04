@@ -99,8 +99,9 @@ export class BlockchainLink extends TypedEmitter<BlockchainEvents & Record<strin
 	// Send messages to worker
 	async sendMessage<R>(message: any): Promise<R> {
 		const worker = await this.lazyWorker.getOrInit();
-		const { promiseId, promise } = this.deferred.create<R>();
+		const { promiseId, promise } = this.deferred.create();
 		worker.postMessage({ id: promiseId, ...message });
+
 		return promise;
 	}
 
@@ -249,13 +250,14 @@ export class BlockchainLink extends TypedEmitter<BlockchainEvents & Record<strin
 
 		if (data.id === -1) {
 			this.onEvent(data);
+
 			return;
 		}
 
 		if (data.type === RESPONSES.ERROR) {
-			this.deferred.reject(data.id.toString(), new CustomError((data.payload as any).code, (data.payload as any).message));
+			this.deferred.reject(data.id, new CustomError(data.payload.code, data.payload.message));
 		} else {
-			this.deferred.resolve(data.id.toString(), (data as any).payload);
+			this.deferred.resolve(data.id, data.payload);
 		}
 	};
 
