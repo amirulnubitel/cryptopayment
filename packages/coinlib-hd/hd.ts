@@ -305,8 +305,8 @@ export class HDWallet {
 						break;
 					default:
 						// Fallback for unknown types
-						addressTypes = ["p2pkh"];
-						defaultAddressType = "p2pkh";
+						addressTypes = [];
+						defaultAddressType = undefined;
 						break;
 				}
 
@@ -621,13 +621,6 @@ export class HDWallet {
 		if (coin.taproot) return "p2tr";
 		if (coin.segwit) return "p2wpkh";
 		return "p2pkh";
-	}
-
-	/**
-	 * Check if coin is Bitcoin family
-	 */
-	private isBitcoinFamily(coinInfo: CoinInfo): boolean {
-		return coinInfo.addressTypes.some((type) => ["p2pkh", "p2sh", "p2wpkh", "p2tr"].includes(type));
 	}
 
 	/**

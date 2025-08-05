@@ -43,6 +43,7 @@ export type CoinShortcut =
  * Address types for different cryptocurrencies
  */
 export type AddressType =
+	| undefined
 	| "p2pkh" // Legacy (1...)
 	| "p2sh" // Script hash (3...)
 	| "p2wpkh" // Native SegWit (bc1...)

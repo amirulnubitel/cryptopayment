@@ -13,15 +13,7 @@
 			"label": "ETH",
 			"name": "Ethereum",
 			"shortcut": "ETH",
-			"slip44": 60,
-			"support": {
-				"T1B1": "1.6.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.7",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 60
 		},
 		{
 			"blockchain_link": {
@@ -36,15 +28,7 @@
 			"label": "ETH",
 			"name": "Optimism",
 			"shortcut": "OP",
-			"slip44": 614,
-			"support": {
-				"T1B1": "1.9.4",
-				"T2B1": "2.6.1",
-				"T2T1": "2.3.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 614
 		},
 		{
 			"blockchain_link": {
@@ -59,15 +43,7 @@
 			"label": "BSC",
 			"name": "BSC Smart Chain",
 			"shortcut": "BSC",
-			"slip44": 714,
-			"support": {
-				"T1B1": "1.9.4",
-				"T2B1": "2.6.1",
-				"T2T1": "2.3.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 714
 		},
 		{
 			"blockchain_link": {
@@ -82,15 +58,7 @@
 			"label": "ETC",
 			"name": "Ethereum Classic",
 			"shortcut": "ETC",
-			"slip44": 61,
-			"support": {
-				"T1B1": "1.6.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.7",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 61
 		},
 		{
 			"blockchain_link": {
@@ -105,15 +73,7 @@
 			"label": "POL",
 			"name": "Polygon",
 			"shortcut": "POL",
-			"slip44": 966,
-			"support": {
-				"T1B1": "1.9.4",
-				"T2B1": "2.6.1",
-				"T2T1": "2.3.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 966
 		},
 		{
 			"blockchain_link": {
@@ -128,15 +88,7 @@
 			"label": "ETH",
 			"name": "Base",
 			"shortcut": "BASE",
-			"slip44": 8453,
-			"support": {
-				"T1B1": "1.9.4",
-				"T2B1": "2.6.1",
-				"T2T1": "2.3.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 8453
 		},
 		{
 			"blockchain_link": {
@@ -151,15 +103,7 @@
 			"label": "ETH",
 			"name": "Arbitrum One",
 			"shortcut": "ARB",
-			"slip44": 9001,
-			"support": {
-				"T1B1": "1.9.4",
-				"T2B1": "2.6.1",
-				"T2T1": "2.3.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 9001
 		},
 		{
 			"blockchain_link": {
@@ -173,15 +117,7 @@
 			"label": "tSEP",
 			"name": "Sepolia",
 			"shortcut": "tSEP",
-			"slip44": 60,
-			"support": {
-				"T1B1": "1.11.3",
-				"T2B1": "2.6.4",
-				"T2T1": "2.5.4",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 60
 		}
 	],
 	"erc20": []

@@ -33,14 +33,6 @@
 			"shortcut": "BTC",
 			"signed_message_header": "Bitcoin Signed Message:\n",
 			"slip44": 0,
-			"support": {
-				"T1B1": "1.5.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": true,
 			"timestamp": false,
 			"xprv_magic": 76066276,
@@ -80,14 +72,6 @@
 			"shortcut": "tBTC",
 			"signed_message_header": "Bitcoin Signed Message:\n",
 			"slip44": 1,
-			"support": {
-				"T1B1": "1.5.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": true,
 			"timestamp": false,
 			"xprv_magic": 70615956,
@@ -130,14 +114,6 @@
 			"shortcut": "BCH",
 			"signed_message_header": "Bitcoin Signed Message:\n",
 			"slip44": 145,
-			"support": {
-				"T1B1": "1.6.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.7",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": false,
 			"timestamp": false,
 			"xprv_magic": 76066276,
@@ -180,14 +156,6 @@
 			"shortcut": "DOGE",
 			"signed_message_header": "Dogecoin Signed Message:\n",
 			"slip44": 3,
-			"support": {
-				"T1B1": "1.5.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": false,
 			"timestamp": false,
 			"xprv_magic": 49988504,
@@ -227,14 +195,6 @@
 			"shortcut": "FJC",
 			"signed_message_header": "FujiCoin Signed Message:\n",
 			"slip44": 75,
-			"support": {
-				"T1B1": "1.6.1",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": true,
 			"timestamp": false,
 			"xprv_magic": 76066276,
@@ -277,14 +237,6 @@
 			"shortcut": "GRS",
 			"signed_message_header": "GroestlCoin Signed Message:\n",
 			"slip44": 17,
-			"support": {
-				"T1B1": "1.6.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.8",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": true,
 			"timestamp": false,
 			"xprv_magic": 76066276,
@@ -327,14 +279,6 @@
 			"shortcut": "LTC",
 			"signed_message_header": "Litecoin Signed Message:\n",
 			"slip44": 2,
-			"support": {
-				"T1B1": "1.5.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": false,
 			"timestamp": false,
 			"xprv_magic": 27106558,
@@ -377,14 +321,6 @@
 			"shortcut": "MONA",
 			"signed_message_header": "Monacoin Signed Message:\n",
 			"slip44": 22,
-			"support": {
-				"T1B1": "1.6.0",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.5",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": false,
 			"timestamp": false,
 			"xprv_magic": 76066276,
@@ -424,14 +360,6 @@
 			"shortcut": "RITO",
 			"signed_message_header": "Rito Signed Message:\n",
 			"slip44": 19169,
-			"support": {
-				"T1B1": "1.8.2",
-				"T2B1": "2.6.1",
-				"T2T1": "2.1.1",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": false,
 			"timestamp": false,
 			"xprv_magic": 87326380,
@@ -471,14 +399,6 @@
 			"shortcut": "SYS",
 			"signed_message_header": "Syscoin Signed Message:\n",
 			"slip44": 57,
-			"support": {
-				"T1B1": "1.8.4",
-				"T2B1": "2.6.1",
-				"T2T1": "2.1.8",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": false,
 			"timestamp": false,
 			"xprv_magic": 76066276,
@@ -521,14 +441,6 @@
 			"shortcut": "ZEC",
 			"signed_message_header": "Zcash Signed Message:\n",
 			"slip44": 133,
-			"support": {
-				"T1B1": "1.8.1",
-				"T2B1": "2.6.1",
-				"T2T1": "2.1.1",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			},
 			"taproot": false,
 			"timestamp": false,
 			"xprv_magic": 76066276,
@@ -550,15 +462,7 @@
 			"is_testnet": false,
 			"name": "Cardano",
 			"shortcut": "ADA",
-			"slip44": 1815,
-			"support": {
-				"T1B1": false,
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.8",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 1815
 		},
 		{
 			"blockchain_link": { "type": "solana", "url": ["https://dsol1.trezor.io"] },
@@ -567,15 +471,7 @@
 			"is_testnet": false,
 			"name": "Solana Devnet",
 			"shortcut": "DSOL",
-			"slip44": 501,
-			"support": {
-				"T1B1": false,
-				"T2B1": "2.6.4",
-				"T2T1": "2.6.4",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.4",
-				"T3W1": "2.6.4"
-			}
+			"slip44": 501
 		},
 		{
 			"blockchain_link": {
@@ -587,15 +483,7 @@
 			"is_testnet": false,
 			"name": "Solana",
 			"shortcut": "SOL",
-			"slip44": 501,
-			"support": {
-				"T1B1": false,
-				"T2B1": "2.6.4",
-				"T2T1": "2.6.4",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.4",
-				"T3W1": "2.6.4"
-			}
+			"slip44": 501
 		},
 		{
 			"blockchain_link": { "type": "blockfrost", "url": ["wss://tada1.trezor.io"] },
@@ -604,15 +492,7 @@
 			"is_testnet": false,
 			"name": "Cardano Preview Testnet",
 			"shortcut": "tADA",
-			"slip44": 1815,
-			"support": {
-				"T1B1": false,
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.8",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 1815
 		},
 		{
 			"blockchain_link": { "type": "ripple", "url": ["wss://txrp1.trezor.io"] },
@@ -621,15 +501,7 @@
 			"is_testnet": false,
 			"name": "Ripple Testnet",
 			"shortcut": "tXRP",
-			"slip44": 1,
-			"support": {
-				"T1B1": false,
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.8",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 1
 		},
 		{
 			"blockchain_link": {
@@ -641,15 +513,7 @@
 			"is_testnet": false,
 			"name": "Stellar",
 			"shortcut": "XLM",
-			"slip44": 148,
-			"support": {
-				"T1B1": "1.7.1",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.8",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 148
 		},
 		{
 			"blockchain_link": {
@@ -661,15 +525,7 @@
 			"is_testnet": false,
 			"name": "Stellar Testnet",
 			"shortcut": "tXLM",
-			"slip44": 148,
-			"support": {
-				"T1B1": "1.7.1",
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.8",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 148
 		},
 		{
 			"blockchain_link": {
@@ -681,15 +537,7 @@
 			"is_testnet": false,
 			"name": "Ripple",
 			"shortcut": "XRP",
-			"slip44": 144,
-			"support": {
-				"T1B1": false,
-				"T2B1": "2.6.1",
-				"T2T1": "2.0.8",
-				"T3B1": "2.8.1",
-				"T3T1": "2.6.1",
-				"T3W1": "2.6.1"
-			}
+			"slip44": 144
 		}
 	]
 }
