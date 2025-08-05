@@ -110,7 +110,7 @@ class BIP32 implements BIP32Interface {
 	}
 
 	get publicKey(): Buffer {
-		if (this.__Q === undefined) this.__Q = ecc.pointFromScalar(this.__D, true);
+		if (this.__Q === undefined) this.__Q = Buffer.from(ecc.pointFromScalar(this.__D, true));
 
 		return this.__Q!;
 	}
@@ -229,7 +229,7 @@ class BIP32 implements BIP32Interface {
 			// In case ki == 0, proceed with the next value for i
 			if (ki == null) return this.derive(index + 1);
 
-			hd = fromPrivateKeyLocal(ki, IR, this.network, this.depth + 1, index, this.fingerprint.readUInt32BE(0));
+			hd = fromPrivateKeyLocal(Buffer.from(ki), IR, this.network, this.depth + 1, index, this.fingerprint.readUInt32BE(0));
 
 			// Public parent key -> public child key
 		} else {
@@ -240,7 +240,7 @@ class BIP32 implements BIP32Interface {
 			// In case Ki is the point at infinity, proceed with the next value for i
 			if (Ki === null) return this.derive(index + 1);
 
-			hd = fromPublicKeyLocal(Ki, IR, this.network, this.depth + 1, index, this.fingerprint.readUInt32BE(0));
+			hd = fromPublicKeyLocal(Buffer.from(Ki), IR, this.network, this.depth + 1, index, this.fingerprint.readUInt32BE(0));
 		}
 
 		return hd;

@@ -83,13 +83,3 @@ export enum MnemonicErrorType {
 	GENERATION_FAILED = "GENERATION_FAILED",
 	VALIDATION_FAILED = "VALIDATION_FAILED",
 }
-
-/**
- * Custom error class for mnemonic operations
- */
-export class MnemonicError extends Error {
-	constructor(public type: MnemonicErrorType, message: string, public details?: any) {
-		super(message);
-		this.name = "MnemonicError";
-	}
-}

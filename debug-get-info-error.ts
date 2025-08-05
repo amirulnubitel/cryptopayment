@@ -1,12 +1,14 @@
 import BlockchainLink from "./packages/coinlib-link";
-import RippleWorker from "./packages/coinlib-link/workers/ripple";
+import BlockbookWorker from "./packages/coinlib-link/workers/blockbook";
+// import RippleWorker from "./packages/coinlib-link/workers/ripple";
 
 const link = new BlockchainLink({
 	name: "Ripple",
-	worker: RippleWorker,
-	server: ["wss://txrp1.trezor.io"],
+	worker: BlockbookWorker,
+	server: ["https://blockbook.syscoin.org"],
 	timeout: 30000,
 	debug: true,
+	// proxy:  "https://proxy.trezor.io",
 });
 
 (async () => {
