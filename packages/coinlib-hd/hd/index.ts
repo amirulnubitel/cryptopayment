@@ -1,17 +1,17 @@
-import { bip32, payments } from "../coinlib-utxo-lib";
-import { sha256, ripemd160 } from "../coinlib-utxo-lib/crypto";
-import type { BIP32Interface, Network } from "../coinlib-utxo-lib";
-import type { Payment } from "../coinlib-utxo-lib/types";
-import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, AccountInfo } from "./hd/types";
+import { bip32, payments } from "../../coinlib-utxo-lib";
+import { sha256, ripemd160 } from "../../coinlib-utxo-lib/crypto";
+import type { BIP32Interface, Network } from "../../coinlib-utxo-lib";
+import type { Payment } from "../../coinlib-utxo-lib/types";
+import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, AccountInfo } from "../hd/types";
 
 import * as bip39 from "bip39";
 
-import { generateMnemonic } from "./mnemonic";
-import { MnemonicWordCount, MnemonicLanguage } from "./mnemonic/types";
+import { generateMnemonic } from "../mnemonic";
+import { MnemonicWordCount, MnemonicLanguage } from "../mnemonic/types";
 
 // Import coin data
-import coinsData from "./files/coins.json" assert { type: "json" };
-import ethCoinsData from "./files/coins-eth.json" assert { type: "json" };
+import coinsData from "../files/coins.json" assert { type: "json" };
+import ethCoinsData from "../files/coins-eth.json" assert { type: "json" };
 
 // Import address generation utilities
 import * as ethUtil from "ethereumjs-util";
@@ -148,7 +148,7 @@ export class HDWallet {
 		const addressIndex = options.addressIndex || 0;
 		const isChange = options.isChange || false;
 		const addressType: AddressType = options.addressType || coinInfo.defaultAddressType;
-		console.log("addressType", addressType);
+
 		// Determine derivation path
 		let derivationPath: string;
 		if (options.customPath) {
