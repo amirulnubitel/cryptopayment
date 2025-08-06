@@ -1,6 +1,6 @@
 {
 	"name": "coinlib-sdk",
-	"version": "2.0.4",
+	"version": "2.0.5",
 	"description": "A unified multi-cryptocurrency wallet, transaction and payments library supporting Bitcoin, Ethereum, Ripple, Stellar, ERC20, Solana, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
 	"main": "dist/coinlib/index.js",
@@ -36,7 +36,8 @@
 		"ethereum",
 		"ripple",
 		"stellar",
-		"tron",
+		"es20",
+		"cardano",
 		"litecoin",
 		"bitcoin-cash",
 		"dogecoin",
@@ -47,7 +48,6 @@
 	"scripts": {
 		"build": "npm run clean && npm run buildall",
 		"buildall": "tsc -p tsconfig.json",
-		"postbuild": "echo '{\"type\":\"module\"}' > dist/package.json",
 		"build:watch": "npm run buildall -- --watch",
 		"clean": "rimraf dist",
 		"test": "jest",
@@ -123,8 +123,7 @@
 		"base-x": "^3.0.11"
 	},
 	"files": [
-		"dist/cjs",
-		"dist/esm",
+		"dist",
 		"README.md",
 		"LICENSE"
 	]

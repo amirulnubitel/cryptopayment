@@ -1,1 +1,1 @@
-export * from "./CoinPayments.js";
+export * from "./CoinPayments";
