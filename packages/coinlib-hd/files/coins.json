@@ -500,7 +500,7 @@
 			"blockchain_link": { "type": "blockfrost", "url": ["wss://tada1.trezor.io"] },
 			"curve": "ed25519",
 			"decimals": 6,
-			"is_testnet": false,
+			"is_testnet": true,
 			"name": "Cardano Preview Testnet",
 			"shortcut": "ADA",
 			"slip44": 1815
