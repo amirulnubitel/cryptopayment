@@ -24,20 +24,6 @@
       "experimentalDecorators": true,
       "emitDecoratorMetadata": true,
       "baseUrl": "./packages",
-      "paths": {
-         "@coinlib/*": [
-            "*/index"
-         ],
-         "@coinlib/common": [
-            "coinlib-common"
-         ],
-         "@coinlib/types": [
-            "coinlib-types"
-         ],
-         "@ts-common": [
-            "ts-common"
-         ]
-      }
    },
    "include": [
       "packages/**/*"

@@ -1,16 +1,16 @@
 {
 	"name": "coinlib-sdk",
-	"version": "2.0.3",
+	"version": "2.0.4",
 	"description": "A comprehensive multi-cryptocurrency payments library supporting Bitcoin, Ethereum, Ripple, Stellar, Tron, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
-	"main": "dist/esm/coinlib/index.js",
-	"module": "dist/esm/coinlib/index.js",
-	"types": "dist/esm/coinlib/index.d.ts",
+	"main": "dist/coinlib/index.js",
+	"module": "dist/coinlib/index.js",
+	"types": "dist/coinlib/index.d.ts",
 	"exports": {
 		".": {
 			"import": {
-				"types": "./dist/esm/coinlib/index.d.ts",
-				"default": "./dist/esm/coinlib/index.js"
+				"types": "./dist/coinlib/index.d.ts",
+				"default": "./dist/coinlib/index.js"
 			},
 			"require": {
 				"types": "./dist/cjs/coinlib/index.d.ts",
@@ -45,26 +45,17 @@
 		"hd-wallet"
 	],
 	"scripts": {
-		"build": "npm run clean && npm run build:cjs && npm run build:esm && npm run postbuild",
-		"build:cjs": "tsc -p tsconfig.cjs.json",
-		"build:esm": "tsc -p tsconfig.esm.json",
-		"postbuild": "echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
-		"build:watch": "npm run build:cjs -- --watch",
-		"build:watch:esm": "npm run build:esm -- --watch",
+		"build": "npm run clean && npm run buildall",
+		"buildall": "tsc -p tsconfig.json",
+		"postbuild": "echo '{\"type\":\"module\"}' > dist/package.json",
+		"build:watch": "npm run buildall -- --watch",
 		"clean": "rimraf dist",
 		"test": "jest",
 		"test:watch": "jest --watch",
 		"lint": "eslint packages/**/*.ts",
 		"lint:fix": "eslint packages/**/*.ts --fix",
 		"dev": "npm run build:watch",
-		"prepare": "npm run build",
-		"wallet:generate": "npx tsx test/wallet-generator.ts",
-		"balance:check": "npx tsx test/balance-checker.ts",
-		"tx:id": "npx tsx test/transaction-checker.ts",
-		"tx:address": "npx tsx test/transaction-history-tester.ts",
-		"fee:estimate": "npx tsx test/fee-rate-tester.ts",
-		"create:transaction": "npx tsx test/create-broadcast-transaction.ts",
-		"ripple:test": "npx tsx test/ripple-connection-tester.ts"
+		"prepare": "npm run build"
 	},
 	"engines": {
 		"node": ">=22.0.0"

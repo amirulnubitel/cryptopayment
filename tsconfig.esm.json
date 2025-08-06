@@ -1,9 +1,0 @@
-{
-   "extends": "./tsconfig.json",
-   "compilerOptions": {
-      "module": "esnext",
-      "target": "ES2022",
-      "outDir": "./dist/esm",
-      "moduleResolution": "node"
-   }
-}
