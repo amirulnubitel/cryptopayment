@@ -1,6 +1,6 @@
 {
 	"name": "coinlib-sdk",
-	"version": "2.0.5",
+	"version": "2.0.7",
 	"description": "A unified multi-cryptocurrency wallet, transaction and payments library supporting Bitcoin, Ethereum, Ripple, Stellar, ERC20, Solana, Litecoin, Bitcoin Cash, and Dogecoin",
 	"type": "module",
 	"main": "dist/coinlib/index.js",
@@ -15,6 +15,16 @@
 			"require": {
 				"types": "./dist/coinlib/index.d.ts",
 				"default": "./dist/coinlib/index.js"
+			}
+		},
+		"./CoinPayments": {
+			"import": {
+				"types": "./dist/coinlib/CoinPayments.d.ts",
+				"default": "./dist/coinlib/CoinPayments.js"
+			},
+			"require": {
+				"types": "./dist/coinlib/CoinPayments.d.ts",
+				"default": "./dist/coinlib/CoinPayments.js"
 			}
 		},
 		"./package.json": "./package.json"
@@ -46,10 +56,11 @@
 		"hd-wallet"
 	],
 	"scripts": {
-		"build": "npm run clean && npm run buildall",
+		"build": "npm run clean && npm run buildall && npm run fix-imports",
 		"buildall": "tsc -p tsconfig.json",
 		"build:watch": "npm run buildall -- --watch",
 		"clean": "rimraf dist",
+		"fix-imports": "node fix-imports.js",
 		"test": "jest",
 		"test:watch": "jest --watch",
 		"lint": "eslint packages/**/*.ts",
@@ -62,7 +73,6 @@
 	},
 	"dependencies": {
 		"@emurgo/cardano-serialization-lib-nodejs": "^15.0.0",
-		"@mobily/ts-belt": "^3.13.1",
 		"@solana-program/stake": "^0.2.1",
 		"@solana-program/token": "^0.5.1",
 		"@solana-program/token-2022": "^0.4.2",
@@ -87,6 +97,7 @@
 		"pushdata-bitcoin": "^1.0.1",
 		"socks-proxy-agent": "^8.0.5",
 		"tiny-secp256k1": "^2.2.4",
+		"typeforce": "^1.18.0",
 		"varuint-bitcoin": "^2.0.0",
 		"wif": "^5.0.0",
 		"ws": "^8.18.0",
@@ -108,6 +119,7 @@
 		"@typescript-eslint/eslint-plugin": "^8.38.0",
 		"@typescript-eslint/parser": "^8.38.0",
 		"eslint": "^9.32.0",
+		"glob": "^11.0.3",
 		"i": "^0.3.7",
 		"jest": "^30.0.5",
 		"npm": "^11.5.2",

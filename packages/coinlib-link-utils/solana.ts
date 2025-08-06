@@ -1,5 +1,3 @@
-import { A, D, F, pipe } from "@mobily/ts-belt";
-
 import { Target, TokenTransfer, Transaction } from "../coinlib-link-types";
 import type { StakeType, TokenInfo, TokenStandard } from "../coinlib-link-types";
 import { SolanaTokenAccountInfo, TokenDetailByMint } from "../coinlib-link-types/solana";
@@ -120,53 +118,50 @@ const isSplTokenAccount = (tokenAccount: ApiTokenAccount): tokenAccount is SplTo
 };
 
 export const transformTokenInfo = (tokenAccounts: readonly ApiTokenAccount[], tokenDetailByMint: TokenDetailByMint) => {
-	const tokens: TokenInfo[] = F.toMutable(
-		pipe(
-			tokenAccounts,
-			// since ApiTokenAccount type is not precise enough, we type-guard the account to make sure they contain all the necessary data
-			A.filter(isSplTokenAccount),
-			A.map((tokenAccount) => {
-				const {
-					parsed: { info },
-					program,
-				} = tokenAccount.account.data;
+	const tokenInfoByMint = tokenAccounts
+		// since ApiTokenAccount type is not precise enough, we type-guard the account to make sure they contain all the necessary data
+		.filter(isSplTokenAccount)
+		.map((tokenAccount) => {
+			const {
+				parsed: { info },
+				program,
+			} = tokenAccount.account.data;
 
-				return {
-					type: tokenProgramsInfo[program].tokenStandard,
-					contract: info.mint,
-					balance: info.tokenAmount.amount,
-					decimals: info.tokenAmount.decimals,
-					...getTokenNameAndSymbol(info.mint, tokenDetailByMint),
-					address: tokenAccount.pubkey,
-					standard: tokenProgramsInfo[program].tokenStandard,
+			return {
+				type: tokenProgramsInfo[program].tokenStandard,
+				contract: info.mint,
+				balance: info.tokenAmount.amount,
+				decimals: info.tokenAmount.decimals,
+				...getTokenNameAndSymbol(info.mint, tokenDetailByMint),
+				address: tokenAccount.pubkey,
+				standard: tokenProgramsInfo[program].tokenStandard,
+			};
+		})
+		.reduce((acc: { [mint: string]: TokenInfo }, token: TokenInfo & { address: string }) => {
+			if (acc[token.contract] != null) {
+				acc[token.contract].balance = new BigNumber(acc[token.contract].balance || "0").plus(token.balance || "0").toString();
+				acc[token.contract].accounts!.push({
+					publicKey: token.address,
+					balance: token.balance || "0",
+				});
+			} else {
+				const { type, standard, contract, balance, decimals, name, symbol } = token;
+				acc[token.contract] = {
+					type,
+					standard,
+					contract,
+					balance,
+					decimals,
+					name,
+					symbol,
+					accounts: [{ publicKey: token.address, balance: balance || "0" }],
 				};
-			}),
-			A.reduce({}, (acc: { [mint: string]: TokenInfo }, token: TokenInfo & { address: string }) => {
-				if (acc[token.contract] != null) {
-					acc[token.contract].balance = new BigNumber(acc[token.contract].balance || "0").plus(token.balance || "0").toString();
-					acc[token.contract].accounts!.push({
-						publicKey: token.address,
-						balance: token.balance || "0",
-					});
-				} else {
-					const { type, standard, contract, balance, decimals, name, symbol } = token;
-					acc[token.contract] = {
-						type,
-						standard,
-						contract,
-						balance,
-						decimals,
-						name,
-						symbol,
-						accounts: [{ publicKey: token.address, balance: balance || "0" }],
-					};
-				}
+			}
 
-				return acc;
-			}),
-			D.values
-		)
-	);
+			return acc;
+		}, {});
+
+	const tokens: TokenInfo[] = Object.values(tokenInfoByMint);
 
 	return tokens;
 };
