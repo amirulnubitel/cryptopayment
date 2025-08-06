@@ -1,4 +1,4 @@
-import bip39 from "bip39";
+import * as bip39 from "bip39";
 import { MnemonicWordCount, MnemonicGenerationOptions, MnemonicValidationOptions, MnemonicValidationResult, MnemonicLanguage, ENTROPY_MAPPING, MnemonicErrorType } from "./types.js";
 
 /**

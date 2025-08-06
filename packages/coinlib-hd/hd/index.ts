@@ -2,7 +2,7 @@ import { bip32, payments } from "../../coinlib-utxo-lib";
 import { sha256, ripemd160 } from "../../coinlib-utxo-lib/crypto";
 import type { BIP32Interface, Network } from "../../coinlib-utxo-lib";
 import type { Payment } from "../../coinlib-utxo-lib/types";
-import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, AccountInfo } from "../hd/types";
+import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, AccountInfo, NetworkType, CoinLookupOptions } from "../hd/types";
 
 import * as bip39 from "bip39";
 
@@ -10,8 +10,8 @@ import { generateMnemonic } from "../mnemonic";
 import { MnemonicWordCount, MnemonicLanguage } from "../mnemonic/types";
 
 // Import coin data
-import coinsData from "../files/coins.json" assert { type: "json" };
-import ethCoinsData from "../files/coins-eth.json" assert { type: "json" };
+import coinsData from "../files/coins.json";
+import ethCoinsData from "../files/coins-eth.json";
 
 // Import address generation utilities
 import * as ethUtil from "ethereumjs-util";
@@ -126,14 +126,60 @@ export class HDWallet {
 	}
 
 	/**
+	 * Get supported coins by network type
+	 */
+	getSupportedCoinsByNetwork(network: NetworkType = "mainnet"): string[] {
+		const isMainnet = network === "mainnet";
+		return Array.from(this.supportedCoins.values())
+			.filter((coin) => coin.isTestnet !== isMainnet)
+			.map((coin) => coin.shortcut)
+			.filter((shortcut, index, arr) => arr.indexOf(shortcut) === index) // Remove duplicates
+			.sort();
+	}
+
+	/**
+	 * Get all available networks for a specific coin
+	 */
+	getAvailableNetworks(coinShortcut: CoinShortcut): NetworkType[] {
+		const allCoins = Array.from(this.supportedCoins.values()).filter((coin) => coin.shortcut.toLowerCase() === coinShortcut.toLowerCase());
+
+		const networks: NetworkType[] = [];
+		const hasMainnet = allCoins.some((coin) => !coin.isTestnet);
+		const hasTestnet = allCoins.some((coin) => coin.isTestnet);
+
+		if (hasMainnet) networks.push("mainnet");
+		if (hasTestnet) networks.push("testnet");
+
+		return networks;
+	}
+
+	/**
 	 * Get coin information by shortcut
 	 */
-	getCoinInfo(coinShortcut: CoinShortcut): CoinInfo {
-		const key = this.getCoinKey(coinShortcut);
-		const coinInfo = this.supportedCoins.get(key);
+	getCoinInfo(coinShortcut: CoinShortcut, options: CoinLookupOptions = {}): CoinInfo {
+		const network = options.network || "mainnet";
+		const isTestnet = network === "testnet";
+		const key = this.getCoinKey(coinShortcut, isTestnet);
+
+		// Try direct lookup first
+		let coinInfo = this.supportedCoins.get(key);
 
 		if (!coinInfo) {
-			throw new Error(`Unsupported coin: ${coinShortcut}`);
+			// Fallback: search through all coins with this shortcut
+			const allCoins = Array.from(this.supportedCoins.values()).filter((coin) => coin.shortcut.toLowerCase() === coinShortcut.toLowerCase());
+
+			if (allCoins.length === 0) {
+				throw new Error(`Unsupported coin: ${coinShortcut}`);
+			}
+
+			// Filter by network type
+			const filteredCoins = allCoins.filter((coin) => coin.isTestnet === isTestnet);
+
+			if (filteredCoins.length === 0) {
+				throw new Error(`No ${network} version available for coin: ${coinShortcut}`);
+			}
+
+			coinInfo = filteredCoins[0];
 		}
 
 		return coinInfo;
@@ -143,7 +189,10 @@ export class HDWallet {
 	 * Derive account for specific coin
 	 */
 	deriveAccount(coinShortcut: CoinShortcut, options: AccountOptions = {}): AccountInfo {
-		const coinInfo = this.getCoinInfo(coinShortcut);
+		const coinLookupOptions: CoinLookupOptions = {
+			network: options.network || "mainnet",
+		};
+		const coinInfo = this.getCoinInfo(coinShortcut, coinLookupOptions);
 		const accountIndex = options.accountIndex || 0;
 		const addressIndex = options.addressIndex || 0;
 		const isChange = options.isChange || false;
@@ -329,11 +378,12 @@ export class HDWallet {
 					cashAddrPrefix: coin.cashaddr_prefix,
 					addressPrefix: coin.address_type,
 					scriptPrefix: coin.address_type_p2sh,
+					wifPrefix: coin.wif_prefix,
 					xpubMagic: coin.xpub_magic,
 					xprvMagic: coin.xprv_magic,
 				};
 
-				const key = this.getCoinKey(coinInfo.shortcut);
+				const key = this.getCoinKey(coinInfo.shortcut, coinInfo.isTestnet);
 				coins.set(key, coinInfo);
 			}
 		}
@@ -347,17 +397,20 @@ export class HDWallet {
 						url: chain?.blockchain_link?.url,
 					},
 					shortcut: chain.shortcut,
+					type: chain.type,
+					tokenAddress: chain.tokenAddress, // For ERC20 tokens addr
+					label: chain.label,
 					name: chain.name,
 					slip44: chain.slip44,
 					isTestnet: chain.is_testnet || false,
 					curve: "secp256k1",
 					addressTypes: ["ethereum"],
 					defaultAddressType: "ethereum",
-					decimals: 18,
+					decimals: chain.decimals || 18,
 					chainId: chain.chain_id,
 				};
 
-				const key = this.getCoinKey(coinInfo.shortcut);
+				const key = this.getCoinKey(coinInfo.shortcut, coinInfo.isTestnet);
 				coins.set(key, coinInfo);
 			}
 		}
@@ -367,8 +420,9 @@ export class HDWallet {
 	/**
 	 * Get coin key for map lookup
 	 */
-	private getCoinKey(shortcut: string): string {
-		return shortcut.toLowerCase();
+	private getCoinKey(shortcut: string, isTestnet: boolean = false): string {
+		const network = isTestnet ? "testnet" : "mainnet";
+		return `${shortcut.toLowerCase()}_${network}`;
 	}
 
 	/**
@@ -630,7 +684,7 @@ export class HDWallet {
 		// Define network configurations based on coin info
 		const baseNetwork: Network = {
 			messagePrefix: `${coinInfo.name} Signed Message:\n`,
-			bech32: coinInfo.bech32Prefix || (coinInfo.isTestnet ? "tb" : "bc"),
+			bech32: coinInfo.bech32Prefix || "",
 			bip32: {
 				public: coinInfo.xpubMagic || (coinInfo.isTestnet ? 0x043587cf : 0x0488b21e),
 				private: coinInfo.xprvMagic || (coinInfo.isTestnet ? 0x04358394 : 0x0488ade4),

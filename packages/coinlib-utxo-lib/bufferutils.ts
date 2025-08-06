@@ -85,9 +85,11 @@ export function writeInt64LE(buffer: Buffer, value: number, offset: number) {
 }
 
 export function readVarInt(buffer: Buffer, offset: number) {
-	const { numberValue, bytes } = varuint.decode(buffer, offset);
+	const numberValue = varuint.decode(buffer, offset);
 
 	if (numberValue === null) throw new Error(OUT_OF_RANGE_ERROR);
+
+	const bytes = varuint.encodingLength(numberValue);
 
 	return {
 		number: numberValue,
@@ -96,7 +98,8 @@ export function readVarInt(buffer: Buffer, offset: number) {
 }
 
 export function writeVarInt(buffer: Buffer, number: number, offset: number) {
-	const { bytes } = varuint.encode(number, buffer, offset);
+	varuint.encode(number, buffer, offset);
+	const bytes = varuint.encodingLength(number);
 
 	return bytes;
 }
@@ -162,7 +165,8 @@ export class BufferWriter {
 	}
 
 	writeVarInt(i: number): void {
-		const { bytes } = varuint.encode(i, this.buffer, this.offset);
+		varuint.encode(i, this.buffer, this.offset);
+		const bytes = varuint.encodingLength(i);
 		this.offset += bytes;
 	}
 
@@ -242,8 +246,9 @@ export class BufferReader {
 	}
 
 	readVarInt(): number {
-		const { numberValue, bytes } = varuint.decode(this.buffer, this.offset);
+		const numberValue = varuint.decode(this.buffer, this.offset);
 		if (numberValue === null) throw new Error(OUT_OF_RANGE_ERROR);
+		const bytes = varuint.encodingLength(numberValue);
 		this.offset += bytes;
 
 		return numberValue;

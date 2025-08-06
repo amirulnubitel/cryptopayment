@@ -64,9 +64,10 @@ function toBuffer(tx: TransactionBase<DashSpecific>, buffer?: Buffer, initialOff
 
 function getExtraData(tx: TransactionBase<DashSpecific>) {
 	if (!tx.specific?.extraPayload) return;
-	const { buffer: extraDataLength } = varuint.encode(tx.specific.extraPayload.length);
+	const extraDataLengthBuffer = Buffer.alloc(varuint.encodingLength(tx.specific.extraPayload.length));
+	varuint.encode(tx.specific.extraPayload.length, extraDataLengthBuffer, 0);
 
-	return Buffer.concat([Buffer.from(extraDataLength), tx.specific.extraPayload]);
+	return Buffer.concat([extraDataLengthBuffer, tx.specific.extraPayload]);
 }
 
 export function fromConstructor(options: TransactionOptions) {

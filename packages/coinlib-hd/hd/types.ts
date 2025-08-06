@@ -26,18 +26,43 @@ export type CoinShortcut =
 	| "BASE"
 	// Ethereum erc20 tokens
 	| "USDT"
+	| "USDC"
+	| "WETH"
+	| "WBTC"
+	| "UNI"
+	| "LINK"
+	| "DAI"
+	| "AAVE"
+	| "MKR"
+	| "CRV"
+	| "COMP"
+	| "MATIC"
+	| "LDO"
+	| "FRAX"
+	| "GRT"
+	| "1INCH"
+	| "PEPE"
+	| "SHIB"
+	| "APE"
+	| "SAND"
+	| "MANA"
+	| "ENS"
+	| "USDE"
+	| "PYTH"
+	| "FXS"
+	| "SUSHI"
+	| "SNX"
+	| "BAL"
+	| "YFI"
+	| "ZRX"
+	| "BLUR"
+	| "PENDLE"
+	| "EIGEN"
 	// Other major coins
 	| "XRP"
 	| "XLM"
 	| "ADA"
-	| "SOL"
-	// Testnet versions
-	| "tBTC"
-	| "tSEP"
-	| "DSOL"
-	| "tADA"
-	| "tXLM"
-	| "tXRP";
+	| "SOL";
 
 /**
  * Address types for different cryptocurrencies
@@ -62,6 +87,9 @@ export interface CoinInfo {
 		type: string;
 		url: string[];
 	};
+	type?: string;
+	label?: string;
+	tokenAddress?: string; // For ERC20 tokens addr
 	shortcut: string;
 	name: string;
 	slip44: number;
@@ -82,6 +110,21 @@ export interface CoinInfo {
 	xprvMagic?: number;
 	// Ethereum-specific
 	chainId?: number;
+}
+
+/**
+ * Network types for blockchain support
+ */
+export type NetworkType = "mainnet" | "testnet";
+
+/**
+ * Coin lookup options
+ */
+export interface CoinLookupOptions {
+	/** Network type to use (mainnet or testnet) */
+	network?: NetworkType;
+	/** Prefer specific coin if multiple entries exist */
+	preferred?: boolean;
 }
 
 /**
@@ -116,6 +159,8 @@ export interface AccountOptions {
 	customPath?: string;
 	/** Address type to generate */
 	addressType?: AddressType;
+	/** Network type (mainnet or testnet) */
+	network?: NetworkType;
 }
 
 /**

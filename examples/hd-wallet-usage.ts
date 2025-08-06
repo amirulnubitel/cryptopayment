@@ -51,23 +51,25 @@ function generateBitcoinAddresses(wallet: HDWallet) {
 	console.log("\n=== Generating Bitcoin Addresses ===");
 
 	// Mainnet Bitcoin
-	const btcMainnet = wallet.deriveAccount("BTC", { addressIndex: 0 });
+	const btcMainnet = wallet.deriveAccount("BTC", { addressIndex: 0, network: "mainnet" });
 	console.log("BTC Mainnet Address:", btcMainnet.address);
-	console.log("BTC Derivation Path:", btcMainnet.derivationPath);
+	console.log("BTC Mainnet Derivation:", btcMainnet.derivationPath);
 	console.log("BTC Public Key:", btcMainnet.publicKey);
 	console.log("BTC Private Key:", btcMainnet.privateKey);
 
 	// Testnet Bitcoin
-	const btcTestnet = wallet.deriveAccount("BTC", { addressIndex: 0 });
+	const btcTestnet = wallet.deriveAccount("BTC", { addressIndex: 0, network: "testnet" });
 	console.log("BTC Testnet Address:", btcTestnet.address);
-	console.log("BTC Testnet Path:", btcTestnet.derivationPath);
+	console.log("BTC Testnet Derivation:", btcTestnet.derivationPath);
+	console.log("BTC Testnet Public Key:", btcTestnet.publicKey);
+	console.log("BTC Testnet Private Key:", btcTestnet.privateKey);
 
-	// Multiple addresses
-	const btcAddresses = wallet.deriveAccounts("BTC", 5);
-	console.log("First 5 BTC addresses:");
-	btcAddresses.forEach((account, index) => {
-		console.log(`  ${index}: ${account.address} (${account.derivationPath})`);
-	});
+	// // Multiple addresses
+	// const btcAddresses = wallet.deriveAccounts("BTC", 5);
+	// console.log("First 5 BTC addresses:");
+	// btcAddresses.forEach((account, index) => {
+	// 	console.log(`  ${index}: ${account.address} (${account.derivationPath})`);
+	// });
 }
 /**
  * Example 4: Generate Ethereum addresses
@@ -76,18 +78,25 @@ function generateEthereumAddresses(wallet: HDWallet) {
 	console.log("\n=== Generating Ethereum Addresses ===");
 
 	// Mainnet Ethereum
-	const ethMainnet = wallet.deriveAccount("ETH", { addressIndex: 0 });
+	const ethMainnet = wallet.deriveAccount("ETH", { addressIndex: 0, network: "mainnet" });
 	console.log("ETH Mainnet Address:", ethMainnet.address);
-	console.log("ETH Derivation Path:", ethMainnet.derivationPath);
+	console.log("ETH Mainnet Derivation:", ethMainnet.derivationPath);
 	console.log("ETH Public Key:", ethMainnet.publicKey);
 	console.log("ETH Private Key:", ethMainnet.privateKey);
 
+	// Testnet Ethereum
+	const ethTestnet = wallet.deriveAccount("ETH", { addressIndex: 0, network: "testnet" });
+	console.log("ETH Testnet Address:", ethTestnet.address);
+	console.log("ETH Testnet Derivation:", ethTestnet.derivationPath);
+	console.log("ETH Testnet Public Key:", ethTestnet.publicKey);
+	console.log("ETH Testnet Private Key:", ethTestnet.privateKey);
+
 	// Multiple Ethereum addresses
-	const ethAddresses = wallet.deriveAccounts("ETH", 3);
-	console.log("First 3 ETH addresses:");
-	ethAddresses.forEach((account, index) => {
-		console.log(`  ${index}: ${account.address} (${account.derivationPath})`);
-	});
+	// const ethAddresses = wallet.deriveAccounts("ETH", 3);
+	// console.log("First 3 ETH addresses:");
+	// ethAddresses.forEach((account, index) => {
+	// 	console.log(`  ${index}: ${account.address} (${account.derivationPath})`);
+	// });
 }
 
 /** * Example 5: Generate Ripple addresses
@@ -96,18 +105,25 @@ function generateRippleAddresses(wallet: HDWallet) {
 	console.log("\n=== Generating Ripple Addresses ===");
 
 	// Mainnet Ripple
-	const xrpMainnet = wallet.deriveAccount("SOL", { addressIndex: 0 });
+	const xrpMainnet = wallet.deriveAccount("XRP", { addressIndex: 0, network: "mainnet" });
 	console.log("XRP Mainnet Address:", xrpMainnet.address);
-	console.log("XRP Derivation Path:", xrpMainnet.derivationPath);
+	console.log("XRP Mainnet Derivation:", xrpMainnet.derivationPath);
 	console.log("XRP Public Key:", xrpMainnet.publicKey);
 	console.log("XRP Private Key:", xrpMainnet.privateKey);
 
+	// Testnet Ripple
+	const xrpTestnet = wallet.deriveAccount("XRP", { addressIndex: 0, network: "testnet" });
+	console.log("XRP Testnet Address:", xrpTestnet.address);
+	console.log("XRP Testnet Derivation:", xrpTestnet.derivationPath);
+	console.log("XRP Testnet Public Key:", xrpTestnet.publicKey);
+	console.log("XRP Testnet Private Key:", xrpTestnet.privateKey);
+
 	// Multiple Ripple addresses
-	const xrpAddresses = wallet.deriveAccounts("SOL", 3);
-	console.log("First 3 XRP addresses:");
-	xrpAddresses.forEach((account, index) => {
-		console.log(`  ${index}: ${account.address} (${account.derivationPath})`);
-	});
+	// const xrpAddresses = wallet.deriveAccounts("SOL", 3);
+	// console.log("First 3 XRP addresses:");
+	// xrpAddresses.forEach((account, index) => {
+	// 	console.log(`  ${index}: ${account.address} (${account.derivationPath})`);
+	// });
 }
 
 /**
@@ -117,18 +133,27 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 	console.log("\n=== Generating Multi-Coin Addresses ===");
 
 	// const coins: CoinShortcut[] = ["ETH", "ETC", "BSC", "ARB", "OP", "POL", "BASE", "BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
-	const coins: CoinShortcut[] = ["XLM", "XRP", "ETH"];
+	const coins: CoinShortcut[] = ["BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
 
 	coins.forEach((coin) => {
 		try {
-			const coinInfo = wallet.getCoinInfo(coin);
-			const account = wallet.deriveAccount(coin, { addressIndex: 0 });
+			// Mainnet
+			const accMainnet = wallet.deriveAccount(coin, { addressIndex: 0, network: "mainnet" });
+			console.log(`${coin} Mainnet Address:`, accMainnet.address);
+			console.log(`${coin} Mainnet Derivation:`, accMainnet.derivationPath);
+			console.log(`${coin} Public Key:`, accMainnet.publicKey);
+			console.log(`${coin} Private Key:`, accMainnet.privateKey);
+			const coinInfoMainnet = wallet.getCoinInfo(coin, { network: "mainnet" });
+			console.log(`Server: ${coinInfoMainnet.blockchain_link.url}`);
 
-			console.log(`${coin} (${coinInfo.name}):`);
-			console.log(`Path: ${account.derivationPath}`);
-			console.log(`Address: ${account.address}`);
-			console.log(" Public Key:", account.publicKey);
-			console.log(" Private Key:", account.privateKey);
+			// Testnet
+			const accTestnet = wallet.deriveAccount(coin, { addressIndex: 0, network: "testnet" });
+			console.log(`${coin} Testnet Address:`, accTestnet.address);
+			console.log(`${coin} Testnet Derivation:`, accTestnet.derivationPath);
+			console.log(`${coin} Testnet Public Key:`, accTestnet.publicKey);
+			console.log(`${coin} Testnet Private Key:`, accTestnet.privateKey);
+			const coinInfoTestnet = wallet.getCoinInfo(coin, { network: "testnet" });
+			console.log(`Server: ${coinInfoTestnet.blockchain_link.url}`);
 		} catch (error) {
 			console.log(`${coin}: Unsupported or error - ${error.message}`);
 		}
@@ -278,8 +303,8 @@ function runAllExamples() {
 		// createWalletFromMnemonic();
 		// generateBitcoinAddresses(wallet);
 		// generateEthereumAddresses(wallet);
-		generateRippleAddresses(wallet);
-		// generateMultiCoinAddresses(wallet);
+		// generateRippleAddresses(wallet);
+		generateMultiCoinAddresses(wallet);
 		// advancedDerivation(wallet);
 		// derivationPathExamples();
 		// coinInformationExamples(wallet);

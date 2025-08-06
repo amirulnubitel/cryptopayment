@@ -25,7 +25,7 @@ interface BaseSocksProxyAgentOptions {
 
 // todo: connect10 here we are using the old `SocksProxyAgentOptions` from older version of socks-proxy-agent
 // but we keep the old API so we do not introduce breaking changes.
-interface SocksProxyAgentOptions extends AgentOptions, BaseSocksProxyAgentOptions {}
+export interface SocksProxyAgentOptions extends AgentOptions, BaseSocksProxyAgentOptions {}
 
 export interface BlockchainSettings {
 	name: string;
