@@ -110,28 +110,28 @@ export function p2tr(a: Payment, opts?: PaymentOpts): Payment {
 
 	// extended validation
 	if (opts.validate) {
-		let hash = Buffer.from([]);
+		let hash: Buffer = Buffer.from([]);
 		if (a.address) {
 			const { prefix, version, data } = _address();
 			if (prefix !== network.bech32) throw new TypeError("Invalid prefix or Network mismatch");
 			if (version !== 0x01) throw new TypeError("Invalid address version");
 			if (data.length !== 32) throw new TypeError("Invalid address data");
-			hash = data;
+			hash = Buffer.from(data);
 		}
 		if (a.hash) {
 			if (hash.length > 0 && !hash.equals(a.hash)) throw new TypeError("Hash mismatch");
-			else hash = a.hash;
+			else hash = Buffer.from(a.hash);
 		}
 		if (a.output) {
 			if (a.output[0] !== OPS.OP_1 || a.output[1] !== 0x20) throw new TypeError("p2tr output is invalid");
 			const hash2 = a.output.subarray(2);
 			if (hash.length > 0 && !hash.equals(hash2)) throw new TypeError("Hash mismatch");
-			else hash = hash2;
+			else hash = Buffer.from(hash2);
 		}
 		if (a.pubkey) {
 			const pkh = tapTweakPubkey(liftX(a.pubkey)).pubkey;
 			if (hash.length > 0 && !hash.equals(pkh)) throw new TypeError("Hash mismatch");
-			else hash = pkh;
+			else hash = Buffer.from(pkh);
 			if (!ecc.isPoint(Buffer.concat([EVEN_Y_COORD_PREFIX, liftX(a.pubkey)]))) throw new TypeError("Invalid pubkey for p2tr");
 		}
 	}

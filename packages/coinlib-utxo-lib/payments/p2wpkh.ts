@@ -93,30 +93,30 @@ export function p2wpkh(a: Payment, opts?: PaymentOpts): Payment {
 
 	// extended validation
 	if (opts.validate) {
-		let hash = Buffer.from([]);
+		let hash: Buffer = Buffer.from([]);
 		if (a.address) {
 			const { prefix, version, data } = _address();
 			if (network && network.bech32 !== prefix) throw new TypeError("Invalid prefix or Network mismatch");
 			if (version !== 0x00) throw new TypeError("Invalid address version");
 			if (data.length !== 20) throw new TypeError("Invalid address data");
-			hash = data;
+			hash = Buffer.from(data);
 		}
 
 		if (a.hash) {
 			if (hash.length > 0 && !hash.equals(a.hash)) throw new TypeError("Hash mismatch");
-			else hash = a.hash;
+			else hash = Buffer.from(a.hash);
 		}
 
 		if (a.output) {
 			if (a.output.length !== 22 || a.output[0] !== OPS.OP_0 || a.output[1] !== 0x14) throw new TypeError("Output is invalid");
 			if (hash.length > 0 && !hash.equals(a.output.subarray(2))) throw new TypeError("Hash mismatch");
-			else hash = a.output.subarray(2);
+			else hash = Buffer.from(a.output.subarray(2));
 		}
 
 		if (a.pubkey) {
 			const pkh = bcrypto.hash160(a.pubkey);
 			if (hash.length > 0 && !hash.equals(pkh)) throw new TypeError("Hash mismatch");
-			else hash = pkh;
+			else hash = Buffer.from(pkh);
 			if (!ecc.isPoint(a.pubkey) || a.pubkey.length !== 33) throw new TypeError("Invalid pubkey for p2wpkh");
 		}
 

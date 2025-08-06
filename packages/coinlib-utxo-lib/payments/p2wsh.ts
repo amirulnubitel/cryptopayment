@@ -134,25 +134,25 @@ export function p2wsh(a: Payment, opts?: PaymentOpts): Payment {
 
 	// extended validation
 	if (opts.validate) {
-		let hash = Buffer.from([]);
+		let hash: Buffer = Buffer.from([]);
 		if (a.address) {
 			const { prefix, version, data } = _address();
 			if (prefix !== network.bech32) throw new TypeError("Invalid prefix or Network mismatch");
 			if (version !== 0x00) throw new TypeError("Invalid address version");
 			if (data.length !== 32) throw new TypeError("Invalid address data");
-			hash = data;
+			hash = Buffer.from(data);
 		}
 
 		if (a.hash) {
 			if (hash.length > 0 && !hash.equals(a.hash)) throw new TypeError("Hash mismatch");
-			else hash = a.hash;
+			else hash = Buffer.from(a.hash);
 		}
 
 		if (a.output) {
 			if (a.output.length !== 34 || a.output[0] !== OPS.OP_0 || a.output[1] !== 0x20) throw new TypeError("Output is invalid");
 			const hash2 = a.output.subarray(2);
 			if (hash.length > 0 && !hash.equals(hash2)) throw new TypeError("Hash mismatch");
-			else hash = hash2;
+			else hash = Buffer.from(hash2);
 		}
 
 		if (a.redeem) {
@@ -168,7 +168,7 @@ export function p2wsh(a: Payment, opts?: PaymentOpts): Payment {
 				// match hash against other sources
 				const hash2 = bcrypto.sha256(a.redeem.output);
 				if (hash.length > 0 && !hash.equals(hash2)) throw new TypeError("Hash mismatch");
-				else hash = hash2;
+				else hash = Buffer.from(hash2);
 			}
 
 			if (a.redeem.input && !bscript.isPushOnly(_rchunks())) throw new TypeError("Non push-only scriptSig");

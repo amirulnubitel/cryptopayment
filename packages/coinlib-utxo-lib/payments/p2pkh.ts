@@ -81,17 +81,17 @@ export function p2pkh(a: Payment, opts?: PaymentOpts): Payment {
 
 	// extended validation
 	if (opts.validate) {
-		let hash = Buffer.from([]);
+		let hash: Buffer = Buffer.from([]);
 		if (a.address) {
 			const { version, hash: aHash } = _address();
 			if (version !== network.pubKeyHash) throw new TypeError("Invalid version or Network mismatch");
 			if (aHash.length !== 20) throw new TypeError("Invalid address");
-			hash = aHash;
+			hash = Buffer.from(aHash);
 		}
 
 		if (a.hash) {
 			if (hash.length > 0 && !hash.equals(a.hash)) throw new TypeError("Hash mismatch");
-			else hash = a.hash;
+			else hash = Buffer.from(a.hash);
 		}
 
 		if (a.output) {
@@ -99,13 +99,13 @@ export function p2pkh(a: Payment, opts?: PaymentOpts): Payment {
 
 			const hash2 = a.output.subarray(3, 23);
 			if (hash.length > 0 && !hash.equals(hash2)) throw new TypeError("Hash mismatch");
-			else hash = hash2;
+			else hash = Buffer.from(hash2);
 		}
 
 		if (a.pubkey) {
 			const pkh = bcrypto.hash160(a.pubkey);
 			if (hash.length > 0 && !hash.equals(pkh)) throw new TypeError("Hash mismatch");
-			else hash = pkh;
+			else hash = Buffer.from(pkh);
 		}
 
 		if (a.input) {
