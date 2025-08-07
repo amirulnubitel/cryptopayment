@@ -1,12 +1,12 @@
 /**
  * Supported mnemonic word counts
  */
-export type MnemonicWordCount = 12 | 15 | 18 | 21 | 24;
+export type MnemonicWordCount = 12 | 24;
 
 /**
  * Entropy bits mapping for each word count
  */
-export type EntropyBits = 128 | 160 | 192 | 224 | 256;
+export type EntropyBits = 128 | 256;
 
 /**
  * Mnemonic generation options
@@ -56,9 +56,6 @@ export interface MnemonicValidationOptions {
  */
 export const ENTROPY_MAPPING: Record<MnemonicWordCount, EntropyBits> = {
 	12: 128,
-	15: 160,
-	18: 192,
-	21: 224,
 	24: 256,
 } as const;
 
@@ -67,9 +64,6 @@ export const ENTROPY_MAPPING: Record<MnemonicWordCount, EntropyBits> = {
  */
 export const WORD_COUNT_MAPPING: Record<EntropyBits, MnemonicWordCount> = {
 	128: 12,
-	160: 15,
-	192: 18,
-	224: 21,
 	256: 24,
 } as const;
 

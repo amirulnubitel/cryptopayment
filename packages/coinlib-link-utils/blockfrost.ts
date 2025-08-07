@@ -261,7 +261,7 @@ export const transformTransaction = (
 
 export const transformAccountInfo = (info: BlockfrostAccountInfo): AccountInfo => {
 	const blockfrostTxs = info.history.transactions;
-
+	console.log("info", info);
 	const result = {
 		...info,
 		tokens: transformTokenInfo(info.tokens),

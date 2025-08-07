@@ -84,7 +84,6 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 	const api = await request.connect();
 	const { details = "basic", ...rest } = request.payload;
 	const info = await api.getAccountInfo({ details, ...rest });
-
 	return {
 		type: RESPONSES.GET_ACCOUNT_INFO,
 		payload: transformAccountInfo(info),

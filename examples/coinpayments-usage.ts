@@ -45,7 +45,7 @@ async function demonstrateCoinPaymentsUsage() {
 		console.log("--------------------------");
 
 		const bitcoinConfig: CoinPaymentsConfig = {
-			coins: "BTC",
+			coins: "XLM",
 			network: "mainnet",
 			seed: SAMPLE_MNEMONIC,
 			debug: true,
@@ -62,7 +62,10 @@ async function demonstrateCoinPaymentsUsage() {
 
 		const addressIndex = 0;
 		const accountIndex = 0;
-		const data = await coinPayments.getBalance(addressIndex, accountIndex);
+		// const data = await coinPayments.getBalance(addressIndex, accountIndex);
+		const data = await coinPayments.getTransactionHistory("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ", {
+			details: "txs",
+		});
 
 		// const data = await coinPayments.getEstimateFees(addressIndex, accountIndex);
 

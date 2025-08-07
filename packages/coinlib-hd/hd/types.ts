@@ -166,7 +166,7 @@ export interface AccountOptions {
 /**
  * Derived account information
  */
-export interface AccountInfo {
+export interface DerivedAccountInfo {
 	/** Account index */
 	accountIndex: number;
 	/** Address index */

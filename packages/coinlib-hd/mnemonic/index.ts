@@ -3,7 +3,7 @@ import { MnemonicWordCount, MnemonicGenerationOptions, MnemonicValidationOptions
 
 /**
  * Generate a new mnemonic phrase
- * @param wordCount - Number of words in the mnemonic (12, 15, 18, 21, or 24)
+ * @param wordCount - Number of words in the mnemonic (12, 24)
  * @param options - Additional generation options
  */
 export const generateMnemonic = (wordCount: MnemonicWordCount = 12, options?: Omit<MnemonicGenerationOptions, "wordCount">): string => {

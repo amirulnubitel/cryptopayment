@@ -1,36 +1,37 @@
 import BlockchainLink from "../packages/coinlib-link";
 import BlockbookWorker from "../packages/coinlib-link/workers/blockbook";
-// import RippleWorker from "./packages/coinlib-link/workers/ripple";
+// import RippleWorker from "../packages/coinlib-link/workers/ripple";
+import StellarWorker from "../packages/coinlib-link/workers/stellar";
+import BlockfrostWorker from "../packages/coinlib-link/workers/blockfrost";
 
 const link = new BlockchainLink({
-	name: "Ripple",
-	worker: BlockbookWorker,
-	server: ["https://sepolia1.trezor.io"],
+	name: "Stellar",
+	worker: BlockfrostWorker,
+	server: ["wss://ada1.trezor.io"],
 	// timeout: 30000,
-	proxy: {
-		host: "51.89.219.42",
-		port: 9050,
-		type: 5,
-	},
+	// proxy: {
+	// 	host: "51.89.219.42",
+	// 	port: 9050,
+	// 	type: 5,
+	// },
 	debug: true,
 	// proxy:  "https://proxy.trezor.io",
 });
 
 (async () => {
 	try {
-		await link.connect();
 		const coins = "ETH"; // Change to your desired coin
 		const type: any = "ERC20"; // Change to "ETH" for native ETH balance
 		// const { address } = link.wallet.deriveAccount(link.coins, { addressIndex, accountIndex, network: link.network });
 		// await this.account.connect();
-		// const data = await link.getAccountInfo({
-		// 	descriptor: "0xBecA4c4462B4d07cF498adDE873b42ECBb4DC4Cd",
-		// 	...(type === "ERC20" && {
-		// 		details: "tokenBalances",
-		// 	}),
-		// });
+		const data = await link.getAccountInfo({
+			descriptor: "addr1q953pug82l7aw644s6lxn0w7gz55c27trwx9s86sxz0m4lnr29vrkn7th6jlq7gmc4dwyccnmu4umfwsjwm7n9f3nyfs8q3d2y",
+			// ...(type === "ERC20" && {
+			// details: "txs",
+			// }),
+		});
 		// const test = data.tokens?.map((t:TokenInfo) => t.name?.toLowerCase() === coins.toLowerCase());
-		// console.log("data", test);
+		console.log("data", data);
 		// await link.disconnect();
 
 		// // const getTransaction = await link.getTransaction("cdb9b3e37a345daab58f22336546d96d8723a4e7979c162dce8c8f885d1aed88"); // This should work

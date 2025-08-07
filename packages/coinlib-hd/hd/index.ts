@@ -2,7 +2,7 @@ import { bip32, payments } from "../../coinlib-utxo-lib";
 import { sha256, ripemd160 } from "../../coinlib-utxo-lib/crypto";
 import type { BIP32Interface, Network } from "../../coinlib-utxo-lib";
 import type { Payment } from "../../coinlib-utxo-lib/types";
-import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, AccountInfo, NetworkType, CoinLookupOptions } from "../hd/types";
+import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, DerivedAccountInfo, NetworkType, CoinLookupOptions } from "../hd/types";
 
 import * as bip39 from "bip39";
 
@@ -188,7 +188,7 @@ export class HDWallet {
 	/**
 	 * Derive account for specific coin
 	 */
-	deriveAccount(coinShortcut: CoinShortcut, options: AccountOptions = {}): AccountInfo {
+	deriveAccount(coinShortcut: CoinShortcut, options: AccountOptions = {}): DerivedAccountInfo {
 		const coinLookupOptions: CoinLookupOptions = {
 			network: options.network || "mainnet",
 		};
@@ -283,8 +283,8 @@ export class HDWallet {
 	/**
 	 * Derive multiple accounts
 	 */
-	deriveAccounts(coinShortcut: CoinShortcut, count: number = 10, options: AccountOptions = {}): AccountInfo[] {
-		const accounts: AccountInfo[] = [];
+	deriveAccounts(coinShortcut: CoinShortcut, count: number = 10, options: AccountOptions = {}): DerivedAccountInfo[] {
+		const accounts: DerivedAccountInfo[] = [];
 
 		for (let i = 0; i < count; i++) {
 			const accountOptions = {

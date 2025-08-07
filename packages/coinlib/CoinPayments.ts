@@ -1,4 +1,4 @@
-import type { CoinShortcut, NetworkType, AccountInfo as DeriveAccountInfo, CoinInfo } from "../coinlib-hd/hd/types";
+import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "../coinlib-hd/hd/types";
 import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "../coinlib-hd/mnemonic/types";
 import { HDWallet, validateMnemonic, generateMnemonic } from "../coinlib-hd";
 import { BigNumber } from "../coinlib-utils";
@@ -87,7 +87,7 @@ export class CoinPayments {
 		return validateMnemonic(seed);
 	}
 
-	deriveAccount(addressIndex: number | 0, accountIndex: number | 0): DeriveAccountInfo {
+	deriveAccount(addressIndex: number | 0, accountIndex: number | 0): DerivedAccountInfo {
 		return this.wallet.deriveAccount(this.coins, { addressIndex, accountIndex, network: this.network });
 	}
 
@@ -96,7 +96,7 @@ export class CoinPayments {
 		return data;
 	}
 
-	getWallet(addressIndex: number | 0, accountIndex: number | 0, coins: CoinShortcut | CoinShortcut[]): DeriveAccountInfo | DeriveAccountInfo[] {
+	getWallet(addressIndex: number | 0, accountIndex: number | 0, coins: CoinShortcut | CoinShortcut[]): DerivedAccountInfo | DerivedAccountInfo[] {
 		if (Array.isArray(coins)) {
 			return coins.map((coin) => this.wallet.deriveAccount(coin, { addressIndex, accountIndex, network: this.network }));
 		}
@@ -135,8 +135,15 @@ export class CoinPayments {
 		return data;
 	}
 
-	async getTransactionHistory(address: string, options?: AccountInfoParams): Promise<AccountInfo> {
-		const data = await this.account.getAccountInfo({ descriptor: address, ...options });
+	async getTransactionHistory(address: string, options?: Pick<AccountInfoParams, "details" | "tokens" | "page" | "pageSize">): Promise<AccountInfo> {
+		const { tokenAddress, type } = this.getCoinInfo();
+		const data = await this.account.getAccountInfo({
+			descriptor: address,
+			...options,
+			...(type === "ERC20" && {
+				contractFilter: tokenAddress,
+			}),
+		});
 		return data;
 	}
 

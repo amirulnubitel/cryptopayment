@@ -25,6 +25,7 @@
       "emitDecoratorMetadata": true,
       "baseUrl": "./packages",
       "allowJs": true,
+      "verbatimModuleSyntax": false,
       "paths": {
          "*": [
             "*",
