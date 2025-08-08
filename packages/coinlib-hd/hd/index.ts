@@ -20,7 +20,7 @@ import * as ethUtil from "ethereumjs-util";
 import baseX from "base-x";
 
 // stellar and solana
-import { derivePath } from "ed25519-hd-key";
+import { derivePath, getPublicKey } from "ed25519-hd-key";
 import { Keypair as StellarKeypair } from "@stellar/stellar-sdk";
 import { Keypair as SolanaKeypair } from "@solana/web3.js";
 
@@ -209,18 +209,23 @@ export class HDWallet {
 		if (addressType === "stellar" || addressType === "solana") {
 			// Derive node
 			const node = derivePath(derivationPath, this.seed.toString("hex"));
+
 			// Generate address/private/public
 			const { address, publicKey, privateKey } = this.generateAddress(node, coinInfo, addressType);
 
+			const xprv = Buffer.concat([node.key, node.chainCode]);
+			const xpub = Buffer.concat([getPublicKey(node.key), node.chainCode]);
+
 			return {
+				coin: coinShortcut,
 				accountIndex,
 				addressIndex,
 				derivationPath,
 				publicKey,
 				privateKey,
 				address,
-				xpub: "not supported",
-				xprv: "not supported",
+				xpub: xpub.toString("hex"),
+				xprv: xprv.toString("hex"),
 			};
 		} else if (addressType === "cardano") {
 			const entropyHex = bip39.mnemonicToEntropy(this.mnemonic);
@@ -232,6 +237,12 @@ export class HDWallet {
 				.derive(0x80000000 + 1852)
 				.derive(0x80000000 + 1815)
 				.derive(0x80000000 + accountIndex);
+
+			// 4. Get extended public key
+			const xpubBytes = acct.to_public().as_bytes(); // 64 bytes
+
+			// 4. Get xprv bytes (private key + chain code)
+			const xprvBytes = acct.as_bytes(); // 96 bytes
 
 			// Derive Payment keypair (m/1852'/1815'/0'/0/0)
 			const paymentKey = acct.derive(0).derive(addressIndex);
@@ -246,6 +257,7 @@ export class HDWallet {
 			// Generate address/private/public
 			const { address, rewardAddress, publicKey, privateKey } = this.generateAddress({ paymentPvtKey, stakePvtKey, paymentPubKey, stakePubKey, acct }, coinInfo, addressType);
 			return {
+				coin: coinShortcut,
 				accountIndex,
 				addressIndex,
 				derivationPath,
@@ -253,8 +265,8 @@ export class HDWallet {
 				privateKey,
 				address,
 				rewardAddress,
-				xpub: "not supported",
-				xprv: "not supported",
+				xpub: Buffer.from(xpubBytes).toString("hex"),
+				xprv: Buffer.from(xprvBytes).toString("hex"),
 			};
 		} else {
 			// Create keypair from private key
@@ -268,6 +280,7 @@ export class HDWallet {
 			const xpub = node.neutered().toBase58();
 
 			return {
+				coin: coinShortcut,
 				accountIndex,
 				addressIndex,
 				derivationPath,
@@ -275,7 +288,7 @@ export class HDWallet {
 				privateKey,
 				address,
 				xpub,
-				xprv: node.privateKey ? xprv : undefined,
+				xprv,
 			};
 		}
 	}
@@ -453,7 +466,7 @@ export class HDWallet {
 				break;
 		}
 		if (coinInfo.defaultAddressType === "stellar") {
-			return `m/${purpose}'/${coinInfo.slip44}'/${addressIndex}'`;
+			return `m/${purpose}'/${coinInfo.slip44}'/${accountIndex}'`;
 		} else if (coinInfo.defaultAddressType === "solana") {
 			return `m/${purpose}'/${coinInfo.slip44}'/${accountIndex}'/${addressIndex}'`;
 		} else {

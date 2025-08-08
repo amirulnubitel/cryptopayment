@@ -133,7 +133,7 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 	console.log("\n=== Generating Multi-Coin Addresses ===");
 
 	// const coins: CoinShortcut[] = ["ETH", "ETC", "BSC", "ARB", "OP", "POL", "BASE", "BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
-	const coins: CoinShortcut[] = ["BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
+	const coins: CoinShortcut[] = ["ADA"];
 
 	coins.forEach((coin) => {
 		try {
@@ -143,6 +143,8 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 			console.log(`${coin} Mainnet Derivation:`, accMainnet.derivationPath);
 			console.log(`${coin} Public Key:`, accMainnet.publicKey);
 			console.log(`${coin} Private Key:`, accMainnet.privateKey);
+			console.log(`${coin} XPUB Key:`, accMainnet.xpub);
+			console.log(`${coin} XPRV Key:`, accMainnet.xprv);
 			const coinInfoMainnet = wallet.getCoinInfo(coin, { network: "mainnet" });
 			console.log(`Server: ${coinInfoMainnet.blockchain_link.url}`);
 
@@ -152,6 +154,8 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 			console.log(`${coin} Testnet Derivation:`, accTestnet.derivationPath);
 			console.log(`${coin} Testnet Public Key:`, accTestnet.publicKey);
 			console.log(`${coin} Testnet Private Key:`, accTestnet.privateKey);
+			console.log(`${coin} Testnet XPUB Key:`, accTestnet.xpub);
+			console.log(`${coin} Testnet XPRV Key:`, accTestnet.xprv);
 			const coinInfoTestnet = wallet.getCoinInfo(coin, { network: "testnet" });
 			console.log(`Server: ${coinInfoTestnet.blockchain_link.url}`);
 		} catch (error) {

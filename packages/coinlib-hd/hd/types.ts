@@ -167,6 +167,7 @@ export interface AccountOptions {
  * Derived account information
  */
 export interface DerivedAccountInfo {
+	coin: CoinShortcut;
 	/** Account index */
 	accountIndex: number;
 	/** Address index */

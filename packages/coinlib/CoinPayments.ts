@@ -103,21 +103,20 @@ export class CoinPayments {
 		return this.wallet.deriveAccount(coins, { addressIndex, accountIndex, network: this.network });
 	}
 
-	async getEstimateFees(addressIndex: number | 0, accountIndex: number | 0, options: { to?: string; value?: string }): Promise<{ feePerUnit?: string; feePerTx?: string; feePayer?: string; feeLimit?: string }[]> {
-		const { address } = this.wallet.deriveAccount(this.coins, { addressIndex, accountIndex, network: this.network });
+	async getEstimateFees(address: string, toAddress?: string, value?: string): Promise<{ feePerUnit?: string; feePerTx?: string; feePayer?: string; feeLimit?: string }[]> {
 		const data = await this.account.estimateFee({
 			blocks: [100],
 			specific: {
 				conservative: true, //btc
 				txsize: 250, // transaction size in bytes btc
 				from: address,
-				to: options.to,
-				value: this.toBaseUnit(options.value || ""), // Convert to base unit
+				to: toAddress,
+				value: value ? this.toBaseUnit(value) : undefined, // Convert to base unit
 			},
 		});
 		return data.map((fee) => ({
 			feePerUnit: fee.feePerUnit,
-			feePerTx: this.fromBaseUnit(fee.feePerTx || "0"), // Convert to human-readable
+			feePerTx: fee.feePerTx ? this.fromBaseUnit(fee.feePerTx) : undefined, // Convert to human-readable
 			feePayer: fee.feePayer,
 			feeLimit: fee.feeLimit,
 			eip1559: fee.eip1559,
@@ -155,8 +154,7 @@ export class CoinPayments {
 		return this.wallet.getSupportedCoinsByNetwork(this.network);
 	}
 
-	async getBalance(addressIndex: number | 0, accountIndex: number | 0): Promise<Pick<AccountInfo, "balance" | "availableBalance">> {
-		const { address } = this.wallet.deriveAccount(this.coins, { addressIndex, accountIndex, network: this.network });
+	async getBalance(address: string): Promise<Pick<AccountInfo, "balance" | "availableBalance">> {
 		const { type } = this.getCoinInfo();
 		const defaultData = await this.account.getAccountInfo({
 			descriptor: address,
