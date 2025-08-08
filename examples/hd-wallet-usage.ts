@@ -133,7 +133,8 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 	console.log("\n=== Generating Multi-Coin Addresses ===");
 
 	// const coins: CoinShortcut[] = ["ETH", "ETC", "BSC", "ARB", "OP", "POL", "BASE", "BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
-	const coins: CoinShortcut[] = ["ADA"];
+	// const coins: CoinShortcut[] = ["BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
+	const coins: CoinShortcut[] = ["OP", "POL", "BASE"];
 
 	coins.forEach((coin) => {
 		try {
@@ -145,19 +146,19 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 			console.log(`${coin} Private Key:`, accMainnet.privateKey);
 			console.log(`${coin} XPUB Key:`, accMainnet.xpub);
 			console.log(`${coin} XPRV Key:`, accMainnet.xprv);
-			const coinInfoMainnet = wallet.getCoinInfo(coin, { network: "mainnet" });
-			console.log(`Server: ${coinInfoMainnet.blockchain_link.url}`);
+			// const coinInfoMainnet = wallet.getCoinInfo(coin, { network: "mainnet" });
+			// console.log(`Server: ${coinInfoMainnet.blockchain_link.url}`);
 
 			// Testnet
-			const accTestnet = wallet.deriveAccount(coin, { addressIndex: 0, network: "testnet" });
-			console.log(`${coin} Testnet Address:`, accTestnet.address);
-			console.log(`${coin} Testnet Derivation:`, accTestnet.derivationPath);
-			console.log(`${coin} Testnet Public Key:`, accTestnet.publicKey);
-			console.log(`${coin} Testnet Private Key:`, accTestnet.privateKey);
-			console.log(`${coin} Testnet XPUB Key:`, accTestnet.xpub);
-			console.log(`${coin} Testnet XPRV Key:`, accTestnet.xprv);
-			const coinInfoTestnet = wallet.getCoinInfo(coin, { network: "testnet" });
-			console.log(`Server: ${coinInfoTestnet.blockchain_link.url}`);
+			// const accTestnet = wallet.deriveAccount(coin, { addressIndex: 0, network: "testnet" });
+			// console.log(`${coin} Testnet Address:`, accTestnet.address);
+			// console.log(`${coin} Testnet Derivation:`, accTestnet.derivationPath);
+			// console.log(`${coin} Testnet Public Key:`, accTestnet.publicKey);
+			// console.log(`${coin} Testnet Private Key:`, accTestnet.privateKey);
+			// console.log(`${coin} Testnet XPUB Key:`, accTestnet.xpub);
+			// console.log(`${coin} Testnet XPRV Key:`, accTestnet.xprv);
+			// const coinInfoTestnet = wallet.getCoinInfo(coin, { network: "testnet" });
+			// console.log(`Server: ${coinInfoTestnet.blockchain_link.url}`);
 		} catch (error) {
 			console.log(`${coin}: Unsupported or error - ${error.message}`);
 		}
@@ -232,8 +233,8 @@ function coinInformationExamples(wallet: HDWallet) {
 			console.log(`  SLIP-44: ${coinInfo.slip44}`);
 			console.log(`  Curve: ${coinInfo.curve}`);
 			console.log(`  Decimals: ${coinInfo.decimals}`);
-			console.log(`  Address Types: ${coinInfo.addressTypes.join(", ")}`);
-			console.log(`  Default Address Type: ${coinInfo.defaultAddressType}`);
+			// console.log(`  Address Types: ${coinInfo.paymentType.join(", ")}`);
+			console.log(`  Default Address Type: ${coinInfo.paymentType}`);
 			console.log(`  Supports SegWit: ${coinInfo.segwit || false}`);
 			console.log(`  Supports Taproot: ${coinInfo.taproot || false}`);
 			if (coinInfo.chainId) {

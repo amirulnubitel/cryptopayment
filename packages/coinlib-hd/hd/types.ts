@@ -95,8 +95,8 @@ export interface CoinInfo {
 	slip44: number;
 	isTestnet: boolean;
 	curve: string;
-	addressTypes: AddressType[];
-	defaultAddressType: AddressType;
+	/** Payment type to generate */
+	paymentType?: AddressType;
 	decimals: number;
 	segwit?: boolean;
 	taproot?: boolean;
@@ -157,8 +157,8 @@ export interface AccountOptions {
 	isChange?: boolean;
 	/** Custom derivation path */
 	customPath?: string;
-	/** Address type to generate */
-	addressType?: AddressType;
+	/** Payment type to generate */
+	paymentType?: AddressType;
 	/** Network type (mainnet or testnet) */
 	network?: NetworkType;
 }
@@ -179,7 +179,7 @@ export interface DerivedAccountInfo {
 	/** Private key (if available) */
 	privateKey?: Buffer | string;
 	/** Address */
-	address: string;
+	address: string | undefined;
 	/** Reward address (if applicable, e.g., Cardano) */
 	rewardAddress?: string;
 	/** Extended public key */

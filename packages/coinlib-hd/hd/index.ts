@@ -1,34 +1,23 @@
-import { bip32, payments } from "../../coinlib-utxo-lib";
-import { sha256, ripemd160 } from "../../coinlib-utxo-lib/crypto";
-import type { BIP32Interface, Network } from "../../coinlib-utxo-lib";
-import type { Payment } from "../../coinlib-utxo-lib/types";
+import { bip32 } from "../../coinlib-utxo-lib";
+import type { BIP32Interface } from "../../coinlib-utxo-lib";
 import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, DerivedAccountInfo, NetworkType, CoinLookupOptions } from "../hd/types";
 
-import * as bip39 from "bip39";
+// Address generation functions
+import { getDerivationPathBitcoin, generateBitcoinAddress } from "./address/bitcoin";
+import { getDerivationPathEthereum, generateEthereumAddress } from "./address/ethereum";
+import { getDerivationPathSolana, generateSolanaAddress } from "./address/solana";
+import { getDerivationPathCardano, generateCardanoAddress } from "./address/cardano";
+import { getDerivationPathRipple, generateRippleAddress } from "./address/ripple";
+import { getDerivationPathStellar, generateStellarAddress } from "./address/stellar";
 
+// Mnemonic related imports
+import * as bip39 from "bip39";
 import { generateMnemonic } from "../mnemonic";
 import { MnemonicWordCount, MnemonicLanguage } from "../mnemonic/types";
 
-// Import coin data
+// Coin data
 import coinsData from "../files/coins.json";
 import ethCoinsData from "../files/coins-eth.json";
-
-// Import address generation utilities
-import * as ethUtil from "ethereumjs-util";
-
-// ripple
-import baseX from "base-x";
-
-// stellar and solana
-import { derivePath, getPublicKey } from "ed25519-hd-key";
-import { Keypair as StellarKeypair } from "@stellar/stellar-sdk";
-import { Keypair as SolanaKeypair } from "@solana/web3.js";
-
-// cardano
-import * as CSL from "@emurgo/cardano-serialization-lib-nodejs";
-
-//bitcoin cash
-import * as bchaddrjs from "bchaddrjs";
 
 /**
  * HD Wallet class for multi-currency support
@@ -50,29 +39,47 @@ export class HDWallet {
 		this.supportedCoins = this.initializeCoinSupport();
 
 		if (config.seed) {
-			// Use provided seed
+			// Validate seed buffer
+			if (!Buffer.isBuffer(config.seed) || config.seed.length < 16) {
+				throw new Error("Invalid seed: must be a Buffer with at least 16 bytes");
+			}
 			this.seed = config.seed;
 			this.mnemonic = "";
 		} else if (config.mnemonic) {
+			// Validate mnemonic
+			if (!bip39.validateMnemonic(config.mnemonic)) {
+				throw new Error("Invalid mnemonic phrase");
+			}
 			this.mnemonic = config.mnemonic;
 			this.seed = bip39.mnemonicToSeedSync(this.mnemonic, this.passphrase);
 		} else {
-			// Generate new mnemonic
-			this.mnemonic = generateMnemonic(config.wordCount || 12, {
+			// Generate new mnemonic with validation
+			const wordCount = config.wordCount || 12;
+			if (![12, 24].includes(wordCount)) {
+				throw new Error("Invalid word count: must be 12 or 24");
+			}
+			this.mnemonic = generateMnemonic(wordCount, {
 				language: config.language,
 				entropy: config.entropy,
 			});
 			this.seed = bip39.mnemonicToSeedSync(this.mnemonic, this.passphrase);
 		}
 
-		// Create master node
-		this.masterNode = bip32.fromSeed(this.seed);
+		// Create master node with error handling
+		try {
+			this.masterNode = bip32.fromSeed(this.seed);
+		} catch (error) {
+			throw new Error(`Failed to create master node: ${error instanceof Error ? error.message : "Unknown error"}`);
+		}
 	}
 
 	/**
 	 * Create HD Wallet from mnemonic
 	 */
 	static fromMnemonic(mnemonic: string, passphrase: string = "", language: MnemonicLanguage = "english"): HDWallet {
+		if (!mnemonic || typeof mnemonic !== "string") {
+			throw new Error("Mnemonic must be a non-empty string");
+		}
 		return new HDWallet({ mnemonic, passphrase, language });
 	}
 
@@ -80,6 +87,9 @@ export class HDWallet {
 	 * Create HD Wallet from seed
 	 */
 	static fromSeed(seed: Buffer): HDWallet {
+		if (!Buffer.isBuffer(seed)) {
+			throw new Error("Seed must be a Buffer");
+		}
 		return new HDWallet({ seed });
 	}
 
@@ -87,6 +97,9 @@ export class HDWallet {
 	 * Generate new HD Wallet
 	 */
 	static generate(wordCount: MnemonicWordCount = 12, language: MnemonicLanguage = "english", passphrase: string = ""): HDWallet {
+		if (![12, 24].includes(wordCount)) {
+			throw new Error("Invalid word count: must be 12 or 24");
+		}
 		return new HDWallet({ wordCount, language, passphrase });
 	}
 
@@ -189,125 +202,111 @@ export class HDWallet {
 	 * Derive account for specific coin
 	 */
 	deriveAccount(coinShortcut: CoinShortcut, options: AccountOptions = {}): DerivedAccountInfo {
+		// Input validation
+		if (!coinShortcut || typeof coinShortcut !== "string") {
+			throw new Error("Coin shortcut must be a non-empty string");
+		}
+
+		const accountIndex = options.accountIndex || 0;
+		const addressIndex = options.addressIndex || 0;
+
+		if (accountIndex < 0 || addressIndex < 0) {
+			throw new Error("Account and address indices must be non-negative");
+		}
+
+		if (accountIndex > 2147483647 || addressIndex > 2147483647) {
+			throw new Error("Account and address indices must be within BIP32 hardened range");
+		}
+
 		const coinLookupOptions: CoinLookupOptions = {
 			network: options.network || "mainnet",
 		};
 		const coinInfo = this.getCoinInfo(coinShortcut, coinLookupOptions);
-		const accountIndex = options.accountIndex || 0;
-		const addressIndex = options.addressIndex || 0;
 		const isChange = options.isChange || false;
-		const addressType: AddressType = options.addressType || coinInfo.defaultAddressType;
+		const paymentType: AddressType = options.paymentType || coinInfo.paymentType;
 
-		// Determine derivation path
-		let derivationPath: string;
-		if (options.customPath) {
-			derivationPath = options.customPath;
-		} else {
-			derivationPath = this.getDerivationPath(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, addressType);
-		}
-
-		if (addressType === "stellar" || addressType === "solana") {
-			// Derive node
-			const node = derivePath(derivationPath, this.seed.toString("hex"));
-
-			// Generate address/private/public
-			const { address, publicKey, privateKey } = this.generateAddress(node, coinInfo, addressType);
-
-			const xprv = Buffer.concat([node.key, node.chainCode]);
-			const xpub = Buffer.concat([getPublicKey(node.key), node.chainCode]);
+		// Common return object builder with validation
+		const buildAccountInfo = (derivationPath: string, addressResult: { address: string | undefined; publicKey: string; privateKey?: string; xpub: string; xprv?: string }, rewardAddress?: string): DerivedAccountInfo => {
+			if (!addressResult.address) {
+				throw new Error(`Failed to generate address for ${coinShortcut}`);
+			}
 
 			return {
 				coin: coinShortcut,
 				accountIndex,
 				addressIndex,
 				derivationPath,
-				publicKey,
-				privateKey,
-				address,
-				xpub: xpub.toString("hex"),
-				xprv: xprv.toString("hex"),
+				publicKey: addressResult.publicKey,
+				privateKey: addressResult.privateKey,
+				address: addressResult.address,
+				...(rewardAddress && { rewardAddress }),
+				xpub: addressResult.xpub,
+				xprv: addressResult.xprv,
 			};
-		} else if (addressType === "cardano") {
-			const entropyHex = bip39.mnemonicToEntropy(this.mnemonic);
-			const entropy = Buffer.from(entropyHex, "hex");
+		};
 
-			const root = CSL.Bip32PrivateKey.from_bip39_entropy(entropy, Buffer.from(""));
+		try {
+			// Handle different payment types
+			switch (paymentType) {
+				case "ripple": {
+					const derivationPath = options.customPath || getDerivationPathRipple(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex);
+					const node = this.masterNode.derivePath(derivationPath);
+					const addressResult = generateRippleAddress(node);
+					return buildAccountInfo(derivationPath, addressResult);
+				}
 
-			const acct = root
-				.derive(0x80000000 + 1852)
-				.derive(0x80000000 + 1815)
-				.derive(0x80000000 + accountIndex);
+				case "stellar": {
+					const derivationPath = options.customPath || getDerivationPathStellar(coinInfo, accountIndex);
+					const addressResult = generateStellarAddress(derivationPath, this.seed);
+					return buildAccountInfo(derivationPath, addressResult);
+				}
 
-			// 4. Get extended public key
-			const xpubBytes = acct.to_public().as_bytes(); // 64 bytes
+				case "solana": {
+					const derivationPath = options.customPath || getDerivationPathSolana(coinInfo, accountIndex, addressIndex);
+					const addressResult = generateSolanaAddress(derivationPath, this.seed);
+					return buildAccountInfo(derivationPath, addressResult);
+				}
 
-			// 4. Get xprv bytes (private key + chain code)
-			const xprvBytes = acct.as_bytes(); // 96 bytes
+				case "cardano": {
+					const derivationPath = options.customPath || getDerivationPathCardano(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex);
+					const entropyHex = bip39.mnemonicToEntropy(this.mnemonic);
+					const entropy = Buffer.from(entropyHex, "hex");
+					const addressResult = generateCardanoAddress(entropy, accountIndex, addressIndex, coinInfo.isTestnet ? "testnet" : "mainnet");
+					return buildAccountInfo(derivationPath, addressResult, addressResult.rewardAddress);
+				}
 
-			// Derive Payment keypair (m/1852'/1815'/0'/0/0)
-			const paymentKey = acct.derive(0).derive(addressIndex);
-			const paymentPvtKey = paymentKey.to_raw_key();
-			const paymentPubKey = paymentPvtKey.to_public();
+				case "ethereum": {
+					const derivationPath = options.customPath || getDerivationPathEthereum(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex);
+					const node = this.masterNode.derivePath(derivationPath);
+					const addressResult = generateEthereumAddress(node);
+					return buildAccountInfo(derivationPath, addressResult);
+				}
 
-			// Derive Stake keypair (m/1852'/1815'/0'/2/0)
-			const stakeKey = acct.derive(2).derive(addressIndex);
-			const stakePvtKey = stakeKey.to_raw_key();
-			const stakePubKey = stakePvtKey.to_public();
+				case "p2tr": {
+					const derivationPath = options.customPath || getDerivationPathBitcoin(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, "p2tr");
+					const node = this.masterNode.derivePath(derivationPath);
+					const addressResult = generateBitcoinAddress(coinInfo, node, "p2tr");
+					return buildAccountInfo(derivationPath, addressResult);
+				}
 
-			// Generate address/private/public
-			const { address, rewardAddress, publicKey, privateKey } = this.generateAddress({ paymentPvtKey, stakePvtKey, paymentPubKey, stakePubKey, acct }, coinInfo, addressType);
-			return {
-				coin: coinShortcut,
-				accountIndex,
-				addressIndex,
-				derivationPath,
-				publicKey,
-				privateKey,
-				address,
-				rewardAddress,
-				xpub: Buffer.from(xpubBytes).toString("hex"),
-				xprv: Buffer.from(xprvBytes).toString("hex"),
-			};
-		} else {
-			// Create keypair from private key
-			const node = this.masterNode.derivePath(derivationPath);
+				case "p2wpkh": {
+					const derivationPath = options.customPath || getDerivationPathBitcoin(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, "p2wpkh");
+					const node = this.masterNode.derivePath(derivationPath);
+					const addressResult = generateBitcoinAddress(coinInfo, node, "p2wpkh");
+					return buildAccountInfo(derivationPath, addressResult);
+				}
 
-			// Generate address/private/public
-			const { address, publicKey, privateKey } = this.generateAddress(node, coinInfo, addressType);
-
-			// Get extended keys
-			const xprv = node.toBase58();
-			const xpub = node.neutered().toBase58();
-
-			return {
-				coin: coinShortcut,
-				accountIndex,
-				addressIndex,
-				derivationPath,
-				publicKey,
-				privateKey,
-				address,
-				xpub,
-				xprv,
-			};
+				default: {
+					// Default to P2PKH for Bitcoin-like coins
+					const derivationPath = options.customPath || getDerivationPathBitcoin(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, "p2pkh");
+					const node = this.masterNode.derivePath(derivationPath);
+					const addressResult = generateBitcoinAddress(coinInfo, node, "p2pkh");
+					return buildAccountInfo(derivationPath, addressResult);
+				}
+			}
+		} catch (error) {
+			throw new Error(`Failed to derive account for ${coinShortcut}: ${error instanceof Error ? error.message : "Unknown error"}`);
 		}
-	}
-
-	/**
-	 * Derive multiple accounts
-	 */
-	deriveAccounts(coinShortcut: CoinShortcut, count: number = 10, options: AccountOptions = {}): DerivedAccountInfo[] {
-		const accounts: DerivedAccountInfo[] = [];
-
-		for (let i = 0; i < count; i++) {
-			const accountOptions = {
-				...options,
-				addressIndex: i,
-			};
-			accounts.push(this.deriveAccount(coinShortcut, accountOptions));
-		}
-
-		return accounts;
 	}
 
 	/**
@@ -332,6 +331,46 @@ export class HDWallet {
 	}
 
 	/**
+	 * Generate multiple addresses for a specific coin
+	 */
+	generateAddresses(coinShortcut: CoinShortcut, count: number, options: AccountOptions = {}): DerivedAccountInfo[] {
+		if (count <= 0 || count > 100) {
+			throw new Error("Address count must be between 1 and 100");
+		}
+
+		const addresses: DerivedAccountInfo[] = [];
+		const startIndex = options.addressIndex || 0;
+
+		for (let i = 0; i < count; i++) {
+			const addressOptions = { ...options, addressIndex: startIndex + i };
+			addresses.push(this.deriveAccount(coinShortcut, addressOptions));
+		}
+
+		return addresses;
+	}
+
+	/**
+	 * Check if a coin is supported
+	 */
+	isCoinSupported(coinShortcut: CoinShortcut, network: NetworkType = "mainnet"): boolean {
+		try {
+			this.getCoinInfo(coinShortcut, { network });
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	/**
+	 * Get wallet fingerprint (first 4 bytes of master public key hash)
+	 */
+	getFingerprint(): string {
+		const masterPublicKey = this.masterNode.publicKey;
+		const hash = require("crypto").createHash("ripemd160").update(require("crypto").createHash("sha256").update(masterPublicKey).digest()).digest();
+		return hash.slice(0, 4).toString("hex");
+	}
+
+	/**
 	 * Initialize supported coins from JSON data
 	 */
 	private initializeCoinSupport(): Map<string, CoinInfo> {
@@ -341,36 +380,14 @@ export class HDWallet {
 		for (const [coinKey, coinArray] of Object.entries(coinsData)) {
 			for (const coin of coinArray as any[]) {
 				// Determine address types and default based on blockchain type
-				let addressTypes: AddressType[];
-				let defaultAddressType: AddressType;
-
-				switch (coin.blockchain_link.type) {
-					case "ripple":
-						addressTypes = ["ripple"];
-						defaultAddressType = "ripple";
-						break;
-					case "stellar":
-						addressTypes = ["stellar"];
-						defaultAddressType = "stellar";
-						break;
-					case "blockfrost":
-						addressTypes = ["cardano"];
-						defaultAddressType = "cardano";
-						break;
-					case "solana":
-						addressTypes = ["solana"];
-						defaultAddressType = "solana";
-						break;
-					case "blockbook":
-						addressTypes = this.getAddressTypes(coin);
-						defaultAddressType = this.getDefaultAddressType(coin);
-						break;
-					default:
-						// Fallback for unknown types
-						addressTypes = [];
-						defaultAddressType = undefined;
-						break;
-				}
+				let paymentType: AddressType = "p2pkh"; // Default to P2PKH
+				if (coin.taproot && coin.segwit) paymentType = "p2tr";
+				else if (coin.bech32_prefix) paymentType = "p2wpkh";
+				else if (coin.address_type_p2sh !== undefined) paymentType = "p2sh";
+				else if (coin?.blockchain_link?.type === "ripple") paymentType = "ripple";
+				else if (coin?.blockchain_link?.type === "stellar") paymentType = "stellar";
+				else if (coin?.blockchain_link?.type === "solana") paymentType = "solana";
+				else if (coin?.blockchain_link?.type === "blockfrost") paymentType = "cardano";
 
 				const coinInfo: CoinInfo = {
 					blockchain_link: {
@@ -382,8 +399,7 @@ export class HDWallet {
 					slip44: coin.slip44,
 					isTestnet: coin.is_testnet || false,
 					curve: coin.curve_name || "secp256k1",
-					addressTypes,
-					defaultAddressType,
+					paymentType,
 					decimals: coin.decimals || 8,
 					segwit: coin.segwit,
 					taproot: coin.taproot,
@@ -417,8 +433,7 @@ export class HDWallet {
 					slip44: chain.slip44,
 					isTestnet: chain.is_testnet || false,
 					curve: "secp256k1",
-					addressTypes: ["ethereum"],
-					defaultAddressType: "ethereum",
+					paymentType: "ethereum",
 					decimals: chain.decimals || 18,
 					chainId: chain.chain_id,
 				};
@@ -437,278 +452,6 @@ export class HDWallet {
 		const network = isTestnet ? "testnet" : "mainnet";
 		return `${shortcut.toLowerCase()}_${network}`;
 	}
-
-	/**
-	 * Get derivation path for coin
-	 */
-	private getDerivationPath(coinInfo: CoinInfo, accountIndex: number, change: number, addressIndex: number, addressType: AddressType): string {
-		let purpose: number;
-
-		// Determine purpose based on address type
-		switch (addressType) {
-			case "p2pkh":
-				purpose = 44; // BIP44 - Legacy
-				break;
-			case "p2sh":
-				purpose = 49; // BIP49 - SegWit in P2SH
-				break;
-			case "p2wpkh":
-				purpose = 84; // BIP84 - Native SegWit
-				break;
-			case "p2tr":
-				purpose = 86; // BIP86 - Taproot
-				break;
-			case "cardano":
-				purpose = 1852; // BIP86 - Cardano
-				break;
-			default:
-				purpose = 44; // Default to BIP44
-				break;
-		}
-		if (coinInfo.defaultAddressType === "stellar") {
-			return `m/${purpose}'/${coinInfo.slip44}'/${accountIndex}'`;
-		} else if (coinInfo.defaultAddressType === "solana") {
-			return `m/${purpose}'/${coinInfo.slip44}'/${accountIndex}'/${addressIndex}'`;
-		} else {
-			return `m/${purpose}'/${coinInfo.slip44}'/${accountIndex}'/${change}/${addressIndex}`;
-		}
-	}
-
-	/**
-	 * Generate address for derived node
-	 */
-	private generateAddress(node: BIP32Interface | any, coinInfo: CoinInfo, addressType: AddressType): { address: string; rewardAddress?: string; publicKey: string; privateKey: string } {
-		switch (addressType) {
-			case "ethereum":
-				return this.generateEthereumAddress(node);
-
-			case "p2pkh":
-			case "p2sh":
-			case "p2wpkh":
-			case "p2tr":
-				return this.generateBitcoinAddress(node, coinInfo, addressType);
-
-			case "ripple":
-				return this.generateRippleAddress(node);
-
-			case "stellar":
-				return this.generateStellarAddress(node);
-
-			case "cardano":
-				return this.generateCardanoAddress(node);
-
-			case "solana":
-				return this.generateSolanaAddress(node);
-
-			default:
-				// Default fallback - return public key as hex
-				return {
-					address: "",
-					publicKey: "",
-					privateKey: "",
-				};
-		}
-	}
-
-	/**
-	 * Generate Ethereum-style address (0x...)
-	 */
-	private generateEthereumAddress(node: BIP32Interface): { address: string; publicKey: string; privateKey: string } {
-		const uncompressedPublicKey = ethUtil.importPublic(Buffer.from(node.publicKey)); // decompress
-		const addressBuffer = ethUtil.pubToAddress(uncompressedPublicKey);
-		const address = ethUtil.toChecksumAddress("0x" + addressBuffer.toString("hex"));
-		const publicKey = "0x" + node.publicKey.toString("hex");
-		const privateKey = "0x" + node.privateKey?.toString("hex");
-		return { address, publicKey, privateKey };
-	}
-
-	/**
-	 * Generate Bitcoin family address
-	 */
-	private generateBitcoinAddress(node: BIP32Interface, coinInfo: CoinInfo, addressType: AddressType): { address: string; publicKey: string; privateKey: string } {
-		const network = this.getBitcoinNetwork(coinInfo);
-		const publicKey = node.publicKey;
-
-		let payment: Payment;
-		switch (addressType) {
-			case "p2pkh":
-				// Legacy address (1...)
-				payment = payments.p2pkh({ pubkey: publicKey, network });
-				break;
-
-			case "p2sh":
-				// Script hash address (3...)
-				const p2wpkh = payments.p2wpkh({ pubkey: publicKey, network });
-				payment = payments.p2sh({ redeem: p2wpkh, network });
-				break;
-
-			case "p2wpkh":
-				// Native SegWit address (bc1...)
-				payment = payments.p2wpkh({ pubkey: publicKey, network });
-				break;
-
-			case "p2tr":
-				// Taproot address (bc1p...)
-				// Note: Taproot requires different key derivation, this is simplified
-				if (publicKey.length === 33) {
-					// Use x-only public key for taproot
-					const xOnlyPubkey = publicKey.subarray(1);
-					payment = payments.p2tr({
-						pubkey: xOnlyPubkey,
-						network,
-					});
-				} else {
-					throw new Error("Invalid public key for Taproot address");
-				}
-				break;
-
-			default:
-				throw new Error(`Unsupported Bitcoin address type: ${addressType}`);
-		}
-
-		if (!payment.address) {
-			throw new Error(`Failed to ${coinInfo.name} generate address`);
-		}
-
-		// Handle Bitcoin Cash address format
-		if (coinInfo.cashAddrPrefix && (addressType === "p2pkh" || addressType === "p2sh")) {
-			try {
-				return {
-					address: bchaddrjs.toCashAddress(payment.address),
-					publicKey: node.publicKey.toString("hex"),
-					privateKey: node.toWIF(),
-				};
-			} catch (e) {
-				// Fall back to legacy format if cash address conversion fails
-				return {
-					address: payment.address,
-					publicKey: node.publicKey.toString("hex"),
-					privateKey: node.toWIF(),
-				};
-			}
-		}
-
-		return {
-			address: payment.address,
-			publicKey: node.publicKey.toString("hex"),
-			privateKey: node.toWIF(),
-		};
-	}
-
-	/**
-	 * Generate Ripple family address
-	 */
-	private generateRippleAddress(node: BIP32Interface): { address: string; publicKey: string; privateKey: string } {
-		const hexKey = Buffer.from(node.publicKey).toString("hex").toUpperCase();
-		const pubkeyBuffer = Buffer.from(hexKey, "hex");
-
-		// // SHA256 + RIPEMD160
-		const sha256s = sha256(pubkeyBuffer);
-		const ripemd160s = ripemd160(sha256s);
-
-		// // Add Ripple version prefix (0x00)
-		const payload = Buffer.concat([Buffer.from([0x00]), ripemd160s]);
-
-		// // Double SHA256 for checksum
-		const checksum = sha256(sha256(payload)).slice(0, 4);
-		const base58 = baseX("rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz");
-		return {
-			address: base58.encode(Buffer.concat([payload, checksum])),
-			publicKey: node.publicKey.toString("hex"),
-			privateKey: node.privateKey?.toString("hex") || "",
-		};
-	}
-
-	/**
-	 * Generate Stellar address (G...)
-	 */
-	private generateStellarAddress(node: any): { address: string; privateKey: string; publicKey: string } {
-		const keypair = StellarKeypair.fromRawEd25519Seed(node.key);
-		return {
-			address: keypair.publicKey(),
-			privateKey: keypair.secret(),
-			publicKey: keypair.publicKey(),
-		};
-	}
-
-	/**
-	 * Generate Cardano address (addr...)
-	 */
-	private generateCardanoAddress(node: any): { address: string; rewardAddress?: string; privateKey: string; publicKey: string } {
-		const networkId = CSL.NetworkInfo.mainnet().network_id();
-		const paymentCred = CSL.Credential.from_keyhash(node.paymentPubKey.hash());
-		const stakeCred = CSL.Credential.from_keyhash(node.stakePubKey.hash());
-		const rewardAddress = CSL.RewardAddress.new(networkId, stakeCred).to_address().to_bech32();
-		const address = CSL.BaseAddress.new(networkId, paymentCred, stakeCred).to_address().to_bech32();
-		return {
-			address,
-			rewardAddress,
-			privateKey: Buffer.from(node.paymentPvtKey.as_bytes()).toString("hex"),
-			publicKey: Buffer.from(node.paymentPubKey.as_bytes()).toString("hex"),
-		};
-	}
-
-	/**
-	 * Generate Solana address
-	 */
-	private generateSolanaAddress(node: any): { address: string; privateKey: string; publicKey: string } {
-		const keypair = SolanaKeypair.fromSeed(node.key);
-		return {
-			address: keypair.publicKey.toBase58(),
-			privateKey: Buffer.from(keypair.secretKey).toString("base64"),
-			publicKey: keypair.publicKey.toString(),
-		};
-	}
-
-	/**
-	 * Get address types for coin
-	 */
-	private getAddressTypes(coin: any): AddressType[] {
-		const types: AddressType[] = ["p2pkh"];
-
-		if (coin.address_type_p2sh !== undefined) {
-			types.push("p2sh");
-		}
-
-		if (coin.segwit) {
-			types.push("p2wpkh");
-		}
-
-		if (coin.taproot) {
-			types.push("p2tr");
-		}
-
-		return types;
-	}
-
-	/**
-	 * Get default address type for coin
-	 */
-	private getDefaultAddressType(coin: any): AddressType {
-		if (coin.taproot) return "p2tr";
-		if (coin.segwit) return "p2wpkh";
-		return "p2pkh";
-	}
-
-	/**
-	 * Get Bitcoin network object for bitcoinjs-lib
-	 */
-	getBitcoinNetwork(coinInfo: CoinInfo): Network {
-		// Define network configurations based on coin info
-		const baseNetwork: Network = {
-			messagePrefix: `${coinInfo.name} Signed Message:\n`,
-			bech32: coinInfo.bech32Prefix || "",
-			bip32: {
-				public: coinInfo.xpubMagic || (coinInfo.isTestnet ? 0x043587cf : 0x0488b21e),
-				private: coinInfo.xprvMagic || (coinInfo.isTestnet ? 0x04358394 : 0x0488ade4),
-			},
-			pubKeyHash: coinInfo.addressPrefix ?? (coinInfo.isTestnet ? 0x6f : 0x00),
-			scriptHash: coinInfo.scriptPrefix ?? (coinInfo.isTestnet ? 0xc4 : 0x05),
-			wif: coinInfo.wifPrefix ?? (coinInfo.isTestnet ? 0xef : 0x80),
-		};
-
-		return baseNetwork;
-	}
 }
 
 /**
@@ -719,6 +462,7 @@ export class HDWalletUtils {
 	 * Validate derivation path format
 	 */
 	static isValidDerivationPath(path: string): boolean {
+		if (!path || typeof path !== "string") return false;
 		const pathRegex = /^m(\/\d+'?)*$/;
 		return pathRegex.test(path);
 	}
@@ -740,19 +484,36 @@ export class HDWalletUtils {
 		const parts = path.split("/").slice(1); // Remove 'm'
 		const result: any = {};
 
-		if (parts.length > 0) result.purpose = parseInt(parts[0].replace("'", ""));
-		if (parts.length > 1) result.coinType = parseInt(parts[1].replace("'", ""));
-		if (parts.length > 2) result.account = parseInt(parts[2].replace("'", ""));
-		if (parts.length > 3) result.change = parseInt(parts[3]);
-		if (parts.length > 4) result.addressIndex = parseInt(parts[4]);
+		if (parts.length > 0) result.purpose = parseInt(parts[0].replace("'", ""), 10);
+		if (parts.length > 1) result.coinType = parseInt(parts[1].replace("'", ""), 10);
+		if (parts.length > 2) result.account = parseInt(parts[2].replace("'", ""), 10);
+		if (parts.length > 3) result.change = parseInt(parts[3], 10);
+		if (parts.length > 4) result.addressIndex = parseInt(parts[4], 10);
 
 		return result;
 	}
 
 	/**
-	 * Build derivation path from components
+	 * Build derivation path from components with validation
 	 */
 	static buildDerivationPath(purpose: number, coinType: number, account: number = 0, change: number = 0, addressIndex: number = 0): string {
+		// Validate inputs
+		if (!Number.isInteger(purpose) || purpose < 0 || purpose > 2147483647) {
+			throw new Error("Invalid purpose: must be a non-negative integer within BIP32 range");
+		}
+		if (!Number.isInteger(coinType) || coinType < 0 || coinType > 2147483647) {
+			throw new Error("Invalid coin type: must be a non-negative integer within BIP32 range");
+		}
+		if (!Number.isInteger(account) || account < 0 || account > 2147483647) {
+			throw new Error("Invalid account: must be a non-negative integer within BIP32 range");
+		}
+		if (!Number.isInteger(change) || change < 0 || change > 1) {
+			throw new Error("Invalid change: must be 0 (external) or 1 (internal)");
+		}
+		if (!Number.isInteger(addressIndex) || addressIndex < 0 || addressIndex > 2147483647) {
+			throw new Error("Invalid address index: must be a non-negative integer within BIP32 range");
+		}
+
 		return `m/${purpose}'/${coinType}'/${account}'/${change}/${addressIndex}`;
 	}
 
@@ -782,6 +543,37 @@ export class HDWalletUtils {
 	 */
 	static getBIP86Path(slip44: number, account: number = 0, change: number = 0, addressIndex: number = 0): string {
 		return this.buildDerivationPath(86, slip44, account, change, addressIndex);
+	}
+
+	/**
+	 * Validate mnemonic phrase
+	 */
+	static validateMnemonic(mnemonic: string): boolean {
+		if (!mnemonic || typeof mnemonic !== "string") return false;
+		return bip39.validateMnemonic(mnemonic);
+	}
+
+	/**
+	 * Get entropy strength from mnemonic word count
+	 */
+	static getEntropyStrength(wordCount: number): number {
+		switch (wordCount) {
+			case 12:
+				return 128;
+			case 24:
+				return 256;
+			default:
+				throw new Error("Invalid word count: must be 12 or 24");
+		}
+	}
+
+	/**
+	 * Check if derivation path is hardened at all levels
+	 */
+	static isHardenedPath(path: string): boolean {
+		if (!this.isValidDerivationPath(path)) return false;
+		const parts = path.split("/").slice(1); // Remove 'm'
+		return parts.every((part) => part.endsWith("'"));
 	}
 }
 

@@ -28,7 +28,7 @@ const BIP32_COIN_TYPES = {
 	0x01b26ef6: "2'",
 } as const;
 
-const BIP32_PURPOSES = {
+export const BIP32_PURPOSES = {
 	p2pkh: "44'",
 	p2sh: "49'",
 	p2wpkh: "84'",
@@ -47,7 +47,7 @@ const getVersion = (xpub: string) => {
 	return version;
 };
 
-const getPubkeyToPayment = (type: PaymentType, network: Network) => (pubkey: Buffer) => {
+export const getPubkeyToPayment = (type: PaymentType, network: Network) => (pubkey: Buffer) => {
 	switch (type) {
 		case "p2pkh":
 			return p2pkh({ pubkey, network });
