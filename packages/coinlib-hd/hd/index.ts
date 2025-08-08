@@ -567,7 +567,7 @@ export class HDWallet {
 		}
 
 		if (!payment.address) {
-			throw new Error("Failed to generate Bitcoin address");
+			throw new Error(`Failed to ${coinInfo.name} generate address`);
 		}
 
 		// Handle Bitcoin Cash address format
@@ -693,7 +693,7 @@ export class HDWallet {
 	/**
 	 * Get Bitcoin network object for bitcoinjs-lib
 	 */
-	private getBitcoinNetwork(coinInfo: CoinInfo): Network {
+	getBitcoinNetwork(coinInfo: CoinInfo): Network {
 		// Define network configurations based on coin info
 		const baseNetwork: Network = {
 			messagePrefix: `${coinInfo.name} Signed Message:\n`,

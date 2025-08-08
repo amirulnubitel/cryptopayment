@@ -17,7 +17,7 @@ class WSWrapper extends EventEmitter {
 		super();
 
 		// React Native WebSocket is able to accept headers compared to the native browser `WebSocket`.
-		// @ts-expect-error
+		// @ts-expect-error React Native WebSocket accepts additional options that standard WebSocket doesn't
 		this._ws = new WebSocket(url, ["wss"], {
 			headers: {
 				"User-Agent": "Trezor Suite Native",
@@ -65,5 +65,4 @@ class WSWrapper extends EventEmitter {
 	}
 }
 
-// eslint-disable-next-line import/no-default-export
 export default WSWrapper;

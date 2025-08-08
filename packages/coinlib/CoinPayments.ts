@@ -3,7 +3,7 @@ import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } fr
 import { HDWallet, validateMnemonic, generateMnemonic } from "../coinlib-hd";
 import { BigNumber } from "../coinlib-utils";
 import BlockchainLink from "../coinlib-link";
-import { AccountInfoParams } from "../coinlib-link-types";
+import { AccountInfoParams, Utxo } from "../coinlib-link-types";
 import { SocksProxyAgentOptions, ServerInfo, AccountInfo, Transaction, TokenInfo } from "../coinlib-link-types/common";
 import BlockbookWorker from "../coinlib-link/workers/blockbook";
 import RippleWorker from "../coinlib-link/workers/ripple";
@@ -93,6 +93,11 @@ export class CoinPayments {
 
 	async getInfo(): Promise<ServerInfo> {
 		const data = await this.account.getInfo();
+		return data;
+	}
+
+	async getAccountUtxo(address: string): Promise<Utxo[]> {
+		const data = await this.account.getAccountUtxo(address);
 		return data;
 	}
 

@@ -46,7 +46,6 @@ function fromPrivateKeyLocal(privateKey: Buffer, chainCode: Buffer, network?: Ne
 
 	if (!ecc.isPrivate(privateKey)) throw new TypeError("Private key not in range [1, n)");
 
-	// eslint-disable-next-line @typescript-eslint/no-use-before-define
 	return new BIP32(privateKey, undefined, chainCode, network, depth, index, parentFingerprint);
 }
 
@@ -63,7 +62,6 @@ function fromPublicKeyLocal(publicKey: Buffer, chainCode: Buffer, network?: Netw
 	// verify the X coordinate is a point on the curve
 	if (!ecc.isPoint(publicKey)) throw new TypeError("Point is not on the curve");
 
-	// eslint-disable-next-line @typescript-eslint/no-use-before-define
 	return new BIP32(undefined, publicKey, chainCode, network, depth, index, parentFingerprint);
 }
 

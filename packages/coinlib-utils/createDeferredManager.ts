@@ -53,8 +53,7 @@ export const createDeferredManager = <T = any>(options?: DeferredManagerOptions)
 		const nearestDeadline = promises.reduce((prev, { deadline }) => (prev && deadline ? Math.min : Math.max)(prev, deadline), 0);
 		if (timeoutHandle) clearTimeout(timeoutHandle);
 		timeoutHandle = nearestDeadline
-			? // eslint-disable-next-line @typescript-eslint/no-use-before-define
-			  setTimeout(timeoutCallback, Math.max(nearestDeadline - now, 0)) // TODO min safe interval instead of zero?
+			? setTimeout(timeoutCallback, Math.max(nearestDeadline - now, 0)) // TODO min safe interval instead of zero?
 			: undefined;
 	};
 

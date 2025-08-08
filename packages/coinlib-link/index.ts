@@ -237,7 +237,6 @@ class BlockchainLink extends TypedEmitter<Events> {
 		});
 	}
 
-	// eslint-disable-next-line require-await
 	async disconnect(): Promise<boolean> {
 		if (!this.lazyWorker.get()) return true;
 

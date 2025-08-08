@@ -63,9 +63,10 @@ async function demonstrateCoinPaymentsUsage() {
 		const addressIndex = 0;
 		const accountIndex = 0;
 		// const data = await coinPayments.getBalance(addressIndex, accountIndex);
-		const data = await coinPayments.getTransactionHistory("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ", {
-			details: "txs",
-		});
+		const data = await coinPayments.getAccountUtxo("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ");
+		// const data = await coinPayments.getTransactionHistory("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ", {
+		// 	details: "txs",
+		// });
 
 		// const data = await coinPayments.getEstimateFees(addressIndex, accountIndex);
 
