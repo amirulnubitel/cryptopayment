@@ -135,7 +135,7 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 
 	// const coins: CoinShortcut[] = ["ETH", "ETC", "BSC", "ARB", "OP", "POL", "BASE", "BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
 	// const coins: CoinShortcut[] = ["BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
-	const coins: CoinShortcut[] = ["BTC"];
+	const coins: CoinShortcut[] = ["LTC"];
 
 	coins.forEach((coin) => {
 		try {
@@ -143,17 +143,17 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 			// console.log("test", test);
 			// Mainnet
 			const accMainnet = wallet.deriveAccount(coin, { addressIndex: 0, network: "mainnet" });
-			// console.log(`${coin} Mainnet Address:`, accMainnet.address);
-			// console.log(`${coin} Mainnet Derivation:`, accMainnet.derivationPath);
-			// console.log(`${coin} Public Key:`, accMainnet.publicKey);
-			// console.log(`${coin} Private Key:`, accMainnet.privateKey);
-			// console.log(`${coin} XPUB Key:`, accMainnet.xpub);
-			// console.log(`${coin} XPRV Key:`, accMainnet.xprv);
-			const coinInfoMainnet = wallet.getCoinInfo(coin, { network: "mainnet" });
-			const result = validateRippleAddress("rGV9EqmkLSZaxEmfBJ4uELtpCuQdfoFsk29");
+			console.log(`${coin} Mainnet Address:`, accMainnet.address);
+			console.log(`${coin} Mainnet Derivation:`, accMainnet.derivationPath);
+			console.log(`${coin} Public Key:`, accMainnet.publicKey);
+			console.log(`${coin} Private Key:`, accMainnet.privateKey);
+			console.log(`${coin} XPUB Key:`, accMainnet.xpub);
+			console.log(`${coin} XPRV Key:`, accMainnet.xprv);
+			// const coinInfoMainnet = wallet.getCoinInfo(coin, { network: "mainnet" });
+			// const result = validateRippleAddress("rGV9EqmkLSZaxEmfBJ4uELtpCuQdfoFsk29");
 
-			console.log(`Valid: ${result.isValid}`);
-			console.log(`Type: ${result.addressType}`);
+			// console.log(`Valid: ${result.isValid}`);
+			// console.log(`Type: ${result.addressType}`);
 
 			// console.log(`Server: ${coinInfoMainnet.blockchain_link.url}`);
 

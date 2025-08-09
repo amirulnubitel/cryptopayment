@@ -72,6 +72,13 @@ export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, 
 			return buildAccountInfo(derivationPath, addressResult);
 		}
 
+		case "p2sh": {
+			const derivationPath = options.customPath || getDerivationPathBitcoin(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, "p2wpkh");
+			const node = masterNode.derivePath(derivationPath);
+			const addressResult = generateBitcoinAddress(coinInfo, node, "p2sh");
+			return buildAccountInfo(derivationPath, addressResult);
+		}
+
 		case "p2wpkh": {
 			const derivationPath = options.customPath || getDerivationPathBitcoin(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, "p2wpkh");
 			const node = masterNode.derivePath(derivationPath);

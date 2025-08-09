@@ -1,4 +1,4 @@
-import { getPubkeyToPayment, BIP32_PURPOSES } from "../../../coinlib-utxo-lib";
+import { getPubkeyToPayment, BIP32_PURPOSES, bip32 } from "../../../coinlib-utxo-lib";
 import type { BIP32Interface, Network, PaymentType } from "../../../coinlib-utxo-lib";
 import type { CoinInfo } from "../../hd/types";
 
@@ -161,13 +161,24 @@ export const generateBitcoinAddress = (coinInfo: CoinInfo, node: BIP32Interface,
 	}
 
 	try {
-		// Get network configuration
+		// Get network configuration for this specific coin
 		const network = getBitcoinNetwork(coinInfo);
+
+		// Create a new BIP32 node with the correct network configuration
+		// This ensures toWIF() uses the coin-specific network parameters
+		let networkNode: BIP32Interface;
+		if (node.privateKey) {
+			// Import from private key with coin's network and preserve original node metadata
+			networkNode = bip32.fromPrivateKey(node.privateKey, node.chainCode, network);
+		} else {
+			// Import from public key with coin's network and preserve original node metadata
+			networkNode = bip32.fromPublicKey(node.publicKey, node.chainCode, network);
+		}
 
 		// Get payment function for the specified type
 		const payment = getPubkeyToPayment(paymentType, network);
 
-		// Generate payment object
+		// Generate payment object using the original node's public key
 		const paymentObj = payment(node.publicKey);
 
 		// Validate that we got an address (most payment types should generate one)
@@ -175,12 +186,15 @@ export const generateBitcoinAddress = (coinInfo: CoinInfo, node: BIP32Interface,
 			throw new Error(`Failed to generate address for payment type: ${paymentType}`);
 		}
 
+		// Use the network-corrected node for WIF generation
+		const privateKeyWIF = networkNode.privateKey ? networkNode.toWIF() : undefined;
+
 		return {
 			address: paymentObj.address,
 			publicKey: node.publicKey.toString("hex"),
-			privateKey: node.toWIF(),
-			xpub: node.neutered().toBase58(),
-			xprv: node.toBase58(),
+			privateKey: privateKeyWIF || "",
+			xpub: networkNode.neutered().toBase58(),
+			xprv: networkNode.privateKey ? networkNode.toBase58() : "",
 		};
 	} catch (error) {
 		throw new Error(`Failed to generate Bitcoin address: ${error instanceof Error ? error.message : "Unknown error"}`);
