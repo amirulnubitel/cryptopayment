@@ -2,17 +2,12 @@ import { bip32 } from "../../coinlib-utxo-lib";
 import type { BIP32Interface } from "../../coinlib-utxo-lib";
 import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, DerivedAccountInfo, NetworkType, CoinLookupOptions } from "../hd/types";
 
-// Address generation functions
-import { getDerivationPathBitcoin, generateBitcoinAddress } from "./address/bitcoin";
-import { getDerivationPathEthereum, generateEthereumAddress } from "./address/ethereum";
-import { getDerivationPathSolana, generateSolanaAddress } from "./address/solana";
-import { getDerivationPathCardano, generateCardanoAddress } from "./address/cardano";
-import { getDerivationPathRipple, generateRippleAddress } from "./address/ripple";
-import { getDerivationPathStellar, generateStellarAddress } from "./address/stellar";
+import { generateAddress } from "../hd/address";
 
 // Mnemonic related imports
 import * as bip39 from "bip39";
 import { generateMnemonic } from "../mnemonic";
+
 import { MnemonicWordCount, MnemonicLanguage } from "../mnemonic/types";
 
 // Coin data
@@ -225,85 +220,8 @@ export class HDWallet {
 		const isChange = options.isChange || false;
 		const paymentType: AddressType = options.paymentType || coinInfo.paymentType;
 
-		// Common return object builder with validation
-		const buildAccountInfo = (derivationPath: string, addressResult: { address: string | undefined; publicKey: string; privateKey?: string; xpub: string; xprv?: string }, rewardAddress?: string): DerivedAccountInfo => {
-			if (!addressResult.address) {
-				throw new Error(`Failed to generate address for ${coinShortcut}`);
-			}
-
-			return {
-				coin: coinShortcut,
-				accountIndex,
-				addressIndex,
-				derivationPath,
-				publicKey: addressResult.publicKey,
-				privateKey: addressResult.privateKey,
-				address: addressResult.address,
-				...(rewardAddress && { rewardAddress }),
-				xpub: addressResult.xpub,
-				xprv: addressResult.xprv,
-			};
-		};
-
 		try {
-			// Handle different payment types
-			switch (paymentType) {
-				case "ripple": {
-					const derivationPath = options.customPath || getDerivationPathRipple(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex);
-					const node = this.masterNode.derivePath(derivationPath);
-					const addressResult = generateRippleAddress(node);
-					return buildAccountInfo(derivationPath, addressResult);
-				}
-
-				case "stellar": {
-					const derivationPath = options.customPath || getDerivationPathStellar(coinInfo, accountIndex);
-					const addressResult = generateStellarAddress(derivationPath, this.seed);
-					return buildAccountInfo(derivationPath, addressResult);
-				}
-
-				case "solana": {
-					const derivationPath = options.customPath || getDerivationPathSolana(coinInfo, accountIndex, addressIndex);
-					const addressResult = generateSolanaAddress(derivationPath, this.seed);
-					return buildAccountInfo(derivationPath, addressResult);
-				}
-
-				case "cardano": {
-					const derivationPath = options.customPath || getDerivationPathCardano(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex);
-					const entropyHex = bip39.mnemonicToEntropy(this.mnemonic);
-					const entropy = Buffer.from(entropyHex, "hex");
-					const addressResult = generateCardanoAddress(entropy, accountIndex, addressIndex, coinInfo.isTestnet ? "testnet" : "mainnet");
-					return buildAccountInfo(derivationPath, addressResult, addressResult.rewardAddress);
-				}
-
-				case "ethereum": {
-					const derivationPath = options.customPath || getDerivationPathEthereum(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex);
-					const node = this.masterNode.derivePath(derivationPath);
-					const addressResult = generateEthereumAddress(node);
-					return buildAccountInfo(derivationPath, addressResult);
-				}
-
-				case "p2tr": {
-					const derivationPath = options.customPath || getDerivationPathBitcoin(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, "p2tr");
-					const node = this.masterNode.derivePath(derivationPath);
-					const addressResult = generateBitcoinAddress(coinInfo, node, "p2tr");
-					return buildAccountInfo(derivationPath, addressResult);
-				}
-
-				case "p2wpkh": {
-					const derivationPath = options.customPath || getDerivationPathBitcoin(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, "p2wpkh");
-					const node = this.masterNode.derivePath(derivationPath);
-					const addressResult = generateBitcoinAddress(coinInfo, node, "p2wpkh");
-					return buildAccountInfo(derivationPath, addressResult);
-				}
-
-				default: {
-					// Default to P2PKH for Bitcoin-like coins
-					const derivationPath = options.customPath || getDerivationPathBitcoin(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex, "p2pkh");
-					const node = this.masterNode.derivePath(derivationPath);
-					const addressResult = generateBitcoinAddress(coinInfo, node, "p2pkh");
-					return buildAccountInfo(derivationPath, addressResult);
-				}
-			}
+			return generateAddress(coinInfo, this.masterNode, this.seed, bip39.mnemonicToEntropy(this.mnemonic), accountIndex, addressIndex, isChange, coinShortcut, options);
 		} catch (error) {
 			throw new Error(`Failed to derive account for ${coinShortcut}: ${error instanceof Error ? error.message : "Unknown error"}`);
 		}

@@ -66,6 +66,7 @@ export const generateCardanoAddress = (
 	rewardAddress: string;
 	stakingPublicKey: string;
 	stakingPrivateKey: string;
+	accountXpub: string;
 	paymentXpub: string;
 	stakingXpub: string;
 } => {
@@ -110,20 +111,20 @@ export const generateCardanoAddress = (
 		const address = CSL.BaseAddress.new(networkConfig.networkId, paymentCred, stakeCred).to_address().to_bech32();
 
 		// Generate extended keys
-		const paymentExtendedKey = acct.derive(0); // Payment chain extended key
-		const stakingExtendedKey = acct.derive(2); // Staking chain extended key
-
+		const accountXpubHex = Buffer.from(acct.to_public().as_bytes()).toString("hex");
+		const accountXprvHex = Buffer.from(acct.to_raw_key().as_bytes()).toString("hex");
 		return {
 			address,
 			rewardAddress,
-			xpub: acct.to_public().to_bech32(), // Account extended public key
-			xprv: Buffer.from(acct.to_128_xprv()).toString("hex"), // Account extended private key
+			xpub: accountXpubHex, // Account extended public key
+			xprv: accountXprvHex, // Account extended private key
 			privateKey: Buffer.from(paymentPvtKey.as_bytes()).toString("hex"),
 			publicKey: Buffer.from(paymentPubKey.as_bytes()).toString("hex"),
 			stakingPrivateKey: Buffer.from(stakePvtKey.as_bytes()).toString("hex"),
 			stakingPublicKey: Buffer.from(stakePubKey.as_bytes()).toString("hex"),
-			paymentXpub: paymentExtendedKey.to_public().to_bech32(),
-			stakingXpub: stakingExtendedKey.to_public().to_bech32(),
+			accountXpub: acct.to_public().to_bech32(),
+			paymentXpub: acct.derive(0).to_public().to_bech32(),
+			stakingXpub: acct.derive(2).to_public().to_bech32(),
 		};
 	} catch (error) {
 		throw new Error(`Failed to generate Cardano address: ${error instanceof Error ? error.message : "Unknown error"}`);
@@ -172,29 +173,37 @@ export const generateCardanoEnterpriseAddress = (
 	}
 };
 
+export interface CardanoAddressValidation {
+	/** Whether the address is valid */
+	isValid: boolean;
+	/** Type of address if valid */
+	addressType?: string;
+}
+
 /**
  * Validate Cardano address format
  */
-export const validateCardanoAddress = (address: string, network?: NetworkType): boolean => {
+export const validateCardanoAddress = (address: string): CardanoAddressValidation => {
 	try {
-		const addr = CSL.Address.from_bech32(address);
-
-		if (network) {
-			const networkConfig = getCardanoNetwork(network);
-			const addrNetworkId = addr.network_id();
-			return addrNetworkId === networkConfig.networkId;
+		if (!address || typeof address !== "string") {
+			throw new Error("Invalid address cannot be empty or non-string");
 		}
 
-		return true;
-	} catch {
-		return false;
+		const addressType = getCardanoAddressType(address);
+		if (!addressType) {
+			throw new Error("Unknown address type");
+		}
+
+		return { isValid: true, addressType };
+	} catch (error) {
+		throw new Error(`Failed to validate address: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 
 /**
  * Get address type from Cardano address
  */
-export const getCardanoAddressType = (address: string): string | null => {
+export const getCardanoAddressType = (address: string): string => {
 	try {
 		const addr = CSL.Address.from_bech32(address);
 		const kind = addr.kind();
@@ -214,6 +223,6 @@ export const getCardanoAddressType = (address: string): string | null => {
 				return "Unknown";
 		}
 	} catch {
-		return null;
+		throw new Error("Invalid Cardano address format");
 	}
 };

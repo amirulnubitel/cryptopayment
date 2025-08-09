@@ -1,6 +1,6 @@
 import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "../coinlib-hd/hd/types";
 import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "../coinlib-hd/mnemonic/types";
-import { HDWallet, validateMnemonic, generateMnemonic } from "../coinlib-hd";
+import { HDWallet, validateMnemonic, generateMnemonic, validateAddress } from "../coinlib-hd";
 import { BigNumber } from "../coinlib-utils";
 import BlockchainLink from "../coinlib-link";
 import { AccountInfoParams, Utxo } from "../coinlib-link-types";
@@ -130,8 +130,15 @@ export class CoinPayments {
 
 	async getAccountInfo(addressIndex: number | 0, accountIndex: number | 0): Promise<AccountInfo> {
 		const { address } = this.wallet.deriveAccount(this.coins, { addressIndex, accountIndex, network: this.network });
+		if (!address) {
+			throw new Error("Address not found for the given account and address index");
+		}
 		const data = await this.account.getAccountInfo({ descriptor: address });
 		return data;
+	}
+
+	validateAddress(address: string): { isValid: boolean; addressType?: string } {
+		return validateAddress(this.getCoinInfo(), address);
 	}
 
 	async getTransactionDetails(txid: string): Promise<Transaction> {

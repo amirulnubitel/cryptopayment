@@ -1,5 +1,6 @@
 // Export HD Wallet functionality
 export * from "./hd";
+export * from "./hd/address";
 
 // Export HD address generators
 export * from "./mnemonic";

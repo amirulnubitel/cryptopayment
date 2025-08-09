@@ -35,3 +35,37 @@ export const generateRippleAddress = (node: BIP32Interface): { address: string |
 		xprv: node.toBase58(),
 	};
 };
+
+export const validateRippleAddress = (address: string): { isValid: boolean; addressType?: string } => {
+	try {
+		if (!address || typeof address !== "string") {
+			throw new Error("Invalid address cannot be empty or non-string");
+		}
+
+		const base58 = baseX("rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz");
+		const decoded = base58.decode(address);
+		if (decoded.length < 25 || decoded.length > 35) {
+			throw new Error("Invalid address length");
+		}
+
+		const payload = decoded.slice(0, -4);
+		const checksum = decoded.slice(-4);
+		const expectedChecksum = sha256(sha256(payload)).slice(0, 4);
+
+		if (!checksum.equals(expectedChecksum)) {
+			throw new Error("Invalid address checksum");
+		}
+
+		const versionByte = payload[0];
+		const bytes = Buffer.concat([payload, checksum]);
+
+		// Classic mainnet: version byte = 0x00, length 25
+		if (address.startsWith("r") && bytes.length === 25 && versionByte === 0x00) {
+			return { isValid: true, addressType: "classic" };
+		} else {
+			return { isValid: true, addressType: "x-address" };
+		}
+	} catch (error) {
+		throw new Error(`Failed to validate address: ${error instanceof Error ? error.message : "Unknown error"}`);
+	}
+};

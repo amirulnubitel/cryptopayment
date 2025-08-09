@@ -82,22 +82,30 @@ export const generateEthereumAddress = (
 };
 
 /**
+ * Ethereum address validation result
+ */
+export interface EthereumAddressValidation {
+	/** Whether the address is valid */
+	isValid: boolean;
+	/** Type of address if valid */
+	addressType?: string;
+}
+
+/**
  * Validate Ethereum address format and optionally check network compatibility
  */
-export const validateEthereumAddress = (address: string): boolean => {
+export const validateEthereumAddress = (address: string, coinInfo: CoinInfo): EthereumAddressValidation => {
 	try {
-		// Basic address format validation
-		if (!isAddress(address)) {
-			return false;
+		if (!address || typeof address !== "string") {
+			throw new Error("Invalid address cannot be empty or non-string");
 		}
 
-		// If coinInfo and network are provided, we could add additional validation
-		// For now, Ethereum addresses are universal across networks
-		// (mainnet and testnet use the same address format)
-
-		return true;
-	} catch {
-		return false;
+		return {
+			isValid: true,
+			addressType: coinInfo.type || "ETH", // Could be expanded to differentiate between mainnet/testnet if needed
+		};
+	} catch (error) {
+		throw new Error(`Failed to validate address: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 

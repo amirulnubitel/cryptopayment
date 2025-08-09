@@ -1,5 +1,5 @@
 import type { CoinInfo } from "../../hd/types";
-import { Keypair as StellarKeypair } from "@stellar/stellar-sdk";
+import { Keypair as StellarKeypair, StrKey, Networks, Contract } from "@stellar/stellar-sdk";
 import { derivePath } from "ed25519-hd-key";
 
 /**
@@ -60,5 +60,128 @@ export const generateStellarAddress = (
 		};
 	} catch (error) {
 		throw new Error(`Failed to generate Stellar address: ${error instanceof Error ? error.message : "Unknown error"}`);
+	}
+};
+
+/**
+ * Stellar address validation result
+ */
+export interface StellarAddressValidation {
+	/** Whether the address is valid */
+	isValid: boolean;
+	/** Type of Stellar address */
+	addressType?: "account" | "contract" | "seed";
+}
+
+/**
+ * Enhanced Stellar address validation with comprehensive support
+ *
+ * @param address - The Stellar address to validate
+ * @param network - Optional network to validate against (mainnet/testnet)
+ * @returns Detailed validation result
+ */
+export const validateStellarAddress = (address: string): StellarAddressValidation => {
+	// Input validation
+	if (!address || typeof address !== "string") {
+		throw new Error("Invalid address cannot be empty or non-string");
+	}
+	try {
+		// 1. Check for Account ID (Public Key) - starts with 'G'
+		if (address.startsWith("G")) {
+			return validateAccountId(address);
+		}
+
+		// 3. Check for Contract Address - starts with 'C'
+		if (address.startsWith("C")) {
+			return validateContractAddress(address);
+		}
+
+		// 4. Check for Seed (Secret Key) - starts with 'S'
+		if (address.startsWith("S")) {
+			return validateSeed(address);
+		}
+
+		// If none of the above patterns match, it's invalid
+		return { isValid: false };
+	} catch (error) {
+		throw new Error(`Failed to validate Stellar address: ${error instanceof Error ? error.message : "Unknown error"}`);
+	}
+};
+
+/**
+ * Validate Stellar Account ID (Public Key)
+ *
+ * @param address - The account ID to validate
+ * @param network - Optional network validation
+ * @returns Validation result
+ */
+const validateAccountId = (address: string): StellarAddressValidation => {
+	try {
+		// Use StrKey to validate the account ID format
+		if (!StrKey.isValidEd25519PublicKey(address)) {
+			throw new Error("Invalid Stellar account ID format");
+		}
+
+		// Decode to get raw bytes for additional validation
+		const rawBytes = StrKey.decodeEd25519PublicKey(address);
+
+		return {
+			isValid: true,
+			addressType: rawBytes.length ? "account" : undefined,
+		};
+	} catch (error) {
+		throw new Error(`Failed to validate Stellar account ID: ${error instanceof Error ? error.message : "Unknown error"}`);
+	}
+};
+
+/**
+ * Validate Stellar Contract Address
+ *
+ * @param address - The contract address to validate
+ * @param network - Optional network validation
+ * @returns Validation result
+ */
+const validateContractAddress = (address: string, network?: "mainnet" | "testnet"): StellarAddressValidation => {
+	try {
+		// Use StrKey to validate the contract address format
+		if (!StrKey.isValidContract(address)) {
+			return { isValid: false };
+		}
+
+		// Decode to get raw bytes
+		const rawBytes = StrKey.decodeContract(address);
+
+		return {
+			isValid: true,
+			addressType: rawBytes.length ? "contract" : undefined,
+		};
+	} catch (error) {
+		throw new Error(`Failed to validate Stellar contract address: ${error instanceof Error ? error.message : "Unknown error"}`);
+	}
+};
+
+/**
+ * Validate Stellar Seed (Secret Key)
+ *
+ * @param address - The seed to validate
+ * @param network - Optional network validation
+ * @returns Validation result
+ */
+const validateSeed = (address: string): StellarAddressValidation => {
+	try {
+		// Use StrKey to validate the seed format
+		if (!StrKey.isValidEd25519SecretSeed(address)) {
+			throw new Error("Invalid Stellar seed format");
+		}
+
+		// Decode to get raw bytes
+		const rawBytes = StrKey.decodeEd25519SecretSeed(address);
+
+		return {
+			isValid: true,
+			addressType: rawBytes.length ? "seed" : undefined,
+		};
+	} catch (error) {
+		throw new Error(`Failed to validate Stellar seed: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };

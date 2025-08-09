@@ -75,30 +75,28 @@ export const generateSolanaAddress = (
 };
 
 /**
+ * Solana address validation result
+ */
+export interface SolanaAddressValidation {
+	/** Whether the address is valid */
+	isValid: boolean;
+	/** Type of address if valid */
+	addressType?: string;
+}
+
+/**
  * Validate Solana address format
  * Solana addresses are Base58-encoded public keys (32 bytes)
  */
-export const validateSolanaAddress = (address: string): boolean => {
+export const validateSolanaAddress = (address: string): SolanaAddressValidation => {
 	try {
-		// Check if address can be parsed as a valid Solana PublicKey
-		new PublicKey(address);
-		return true;
-	} catch {
-		return false;
-	}
-};
-
-/**
- * Check if an address is a Program Derived Address (PDA)
- * PDAs are deterministic addresses derived from seeds and a program ID
- */
-export const isProgramDerivedAddress = (address: string): boolean => {
-	try {
+		if (!address || typeof address !== "string") {
+			throw new Error("Invalid address cannot be empty or non-string");
+		}
 		const pubkey = new PublicKey(address);
-		// PDAs are off the Ed25519 curve, so they're not valid keypairs
-		return !PublicKey.isOnCurve(pubkey);
-	} catch {
-		return false;
+		return { isValid: PublicKey.isOnCurve(pubkey.toBuffer()), addressType: "solana" };
+	} catch (error) {
+		throw new Error(`Failed to validate address: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 
