@@ -66,6 +66,6 @@ export const validateRippleAddress = (address: string): { isValid: boolean; addr
 			return { isValid: true, addressType: "x-address" };
 		}
 	} catch (error) {
-		throw new Error(`Failed to validate address: ${error instanceof Error ? error.message : "Unknown error"}`);
+		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };

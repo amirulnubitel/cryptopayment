@@ -196,7 +196,7 @@ export const validateCardanoAddress = (address: string): CardanoAddressValidatio
 
 		return { isValid: true, addressType };
 	} catch (error) {
-		throw new Error(`Failed to validate address: ${error instanceof Error ? error.message : "Unknown error"}`);
+		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 

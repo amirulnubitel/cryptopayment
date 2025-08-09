@@ -104,7 +104,7 @@ export const validateStellarAddress = (address: string): StellarAddressValidatio
 		// If none of the above patterns match, it's invalid
 		return { isValid: false };
 	} catch (error) {
-		throw new Error(`Failed to validate Stellar address: ${error instanceof Error ? error.message : "Unknown error"}`);
+		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 

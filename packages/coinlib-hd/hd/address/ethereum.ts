@@ -105,7 +105,7 @@ export const validateEthereumAddress = (address: string, coinInfo: CoinInfo): Et
 			addressType: coinInfo.type || "ETH", // Could be expanded to differentiate between mainnet/testnet if needed
 		};
 	} catch (error) {
-		throw new Error(`Failed to validate address: ${error instanceof Error ? error.message : "Unknown error"}`);
+		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 

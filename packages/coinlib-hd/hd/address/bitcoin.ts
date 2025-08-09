@@ -118,8 +118,8 @@ export const validateBitcoinNetwork = (network: Network, options: NetworkValidat
 	}
 
 	if (validateBech32 && network.bech32) {
-		// Validate bech32 prefix format (should be 2-3 lowercase letters)
-		if (!/^[a-z]{2,3}$/.test(network.bech32)) {
+		// Validate bech32 prefix format (should be 2-4 lowercase letters)
+		if (!/^[a-z]{2,4}$/.test(network.bech32)) {
 			throw new Error(`Invalid bech32 prefix format: ${network.bech32}`);
 		}
 	}
@@ -280,7 +280,7 @@ export const validateBitcoinAddress = (address: string, coinInfo: CoinInfo): Bit
 
 		return { isValid: false, addressType: undefined, format: undefined, network: undefined };
 	} catch (error) {
-		throw new Error(`Validation error: ${error instanceof Error ? error.message : "Unknown error"}`);
+		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 

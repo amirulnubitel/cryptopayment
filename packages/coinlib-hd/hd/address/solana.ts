@@ -96,7 +96,7 @@ export const validateSolanaAddress = (address: string): SolanaAddressValidation 
 		const pubkey = new PublicKey(address);
 		return { isValid: PublicKey.isOnCurve(pubkey.toBuffer()), addressType: "solana" };
 	} catch (error) {
-		throw new Error(`Failed to validate address: ${error instanceof Error ? error.message : "Unknown error"}`);
+		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 
