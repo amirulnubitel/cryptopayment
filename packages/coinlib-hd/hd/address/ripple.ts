@@ -1,6 +1,6 @@
 import baseX from "base-x";
 import { sha256, ripemd160 } from "../../../coinlib-utxo-lib/crypto";
-import type { BIP32Interface, PaymentType } from "../../../coinlib-utxo-lib";
+import type { BIP32Interface } from "../../../coinlib-utxo-lib";
 import type { CoinInfo } from "../../hd/types";
 
 /**
@@ -48,8 +48,8 @@ export const validateRippleAddress = (address: string): { isValid: boolean; addr
 			throw new Error("Invalid address length");
 		}
 
-		const payload = decoded.slice(0, -4);
-		const checksum = decoded.slice(-4);
+		const payload = Buffer.from(decoded.slice(0, -4));
+		const checksum = Buffer.from(decoded.slice(-4));
 		const expectedChecksum = sha256(sha256(payload)).slice(0, 4);
 
 		if (!checksum.equals(expectedChecksum)) {
