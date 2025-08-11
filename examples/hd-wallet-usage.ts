@@ -135,7 +135,7 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 
 	// const coins: CoinShortcut[] = ["ETH", "ETC", "BSC", "ARB", "OP", "POL", "BASE", "BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
 	// const coins: CoinShortcut[] = ["BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
-	const coins: CoinShortcut[] = ["LTC"];
+	const coins: CoinShortcut[] = ["XRP"];
 
 	coins.forEach((coin) => {
 		try {

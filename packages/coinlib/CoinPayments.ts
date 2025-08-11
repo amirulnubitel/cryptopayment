@@ -1,6 +1,6 @@
 import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "../coinlib-hd/hd/types";
 import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "../coinlib-hd/mnemonic/types";
-import { HDWallet, validateMnemonic, generateMnemonic, validateAddress } from "../coinlib-hd";
+import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction } from "../coinlib-hd";
 import { BigNumber } from "../coinlib-utils";
 import BlockchainLink from "../coinlib-link";
 import { AccountInfoParams, Utxo } from "../coinlib-link-types";
@@ -138,7 +138,7 @@ export class CoinPayments {
 	}
 
 	validateAddress(address: string): { isValid: boolean; addressType?: string } {
-		return validateAddress(this.getCoinInfo(), address);
+		return validateAddress(this.getCoinInfo(this.coins), address);
 	}
 
 	async getTransactionDetails(txid: string): Promise<Transaction> {
@@ -147,7 +147,7 @@ export class CoinPayments {
 	}
 
 	async getTransactionHistory(address: string, options?: Pick<AccountInfoParams, "details" | "tokens" | "page" | "pageSize">): Promise<AccountInfo> {
-		const { tokenAddress, type } = this.getCoinInfo();
+		const { tokenAddress, type } = this.getCoinInfo(this.coins);
 		const data = await this.account.getAccountInfo({
 			descriptor: address,
 			...options,
@@ -158,8 +158,8 @@ export class CoinPayments {
 		return data;
 	}
 
-	getCoinInfo(): CoinInfo {
-		return this.wallet.getCoinInfo(this.coins, { network: this.network });
+	getCoinInfo(coins: CoinShortcut): CoinInfo {
+		return this.wallet.getCoinInfo(coins, { network: this.network });
 	}
 
 	getSupportedCoinsByNetwork(): string[] {
@@ -167,7 +167,7 @@ export class CoinPayments {
 	}
 
 	async getBalance(address: string): Promise<Pick<AccountInfo, "balance" | "availableBalance">> {
-		const { type } = this.getCoinInfo();
+		const { type } = this.getCoinInfo(this.coins);
 		const defaultData = await this.account.getAccountInfo({
 			descriptor: address,
 			...(type === "ERC20" && {
@@ -185,6 +185,34 @@ export class CoinPayments {
 		};
 	}
 
+	async signTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string): Promise<any> {
+		const data = await signTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, toAddress, this.toBaseUnit(amount), this.toBaseUnit(feeRate || 0), this.account);
+		return data;
+	}
+
+	async broadcastTransaction(signedTx: string): Promise<string> {
+		const data = this.account.pushTransaction(signedTx);
+		return data;
+	}
+
+	// async sendTransaction(signedTx: string): Promise<string> {
+	// 	const data = this.account.pushTransaction(signedTx);
+	// 	console.log("data", data);
+	// 	return data;
+	// }
+
+	async swapTransaction(privateKey: string, fromAddress: string, fromCoins: CoinShortcut, toCoins: CoinShortcut, amount: number | string, feeRate?: number | string): Promise<{ txid: string; hash: string }> {
+		const dataFromCoins = this.getCoinInfo(fromCoins);
+		const dataToCoins = this.getCoinInfo(toCoins);
+
+		if ((fromCoins === "ETH" && dataToCoins.type === "ERC20") || (dataFromCoins.type === "ERC20" && toCoins === "ETH") || (dataFromCoins.type === "ERC20" && dataToCoins.type === "ERC20")) {
+			const data = await swapTransaction(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, this.account, this.toBaseUnit(feeRate || 0));
+			return data;
+		} else {
+			throw new Error(`Swap is not supported for ${fromCoins} to ${toCoins}. Only ERC20 to ERC20, ETH to ERC20 and ERC20 to ETH are supported.`);
+		}
+	}
+
 	/**
 	 * Convert base unit value to human-readable string.
 	 *
@@ -192,7 +220,9 @@ export class CoinPayments {
 	 * @returns {string} human-readable string
 	 */
 	fromBaseUnit(baseValue: string | number): string {
-		return BigNumber(baseValue).dividedBy(BigNumber(10).pow(this.getCoinInfo().decimals)).toFixed();
+		return BigNumber(baseValue)
+			.dividedBy(BigNumber(10).pow(this.getCoinInfo(this.coins).decimals))
+			.toFixed();
 	}
 
 	/**
@@ -203,7 +233,9 @@ export class CoinPayments {
 	 * @returns {string} base unit value as a string
 	 */
 	toBaseUnit(humanValue: string | number): string {
-		return BigNumber(humanValue).multipliedBy(BigNumber(10).pow(this.getCoinInfo().decimals)).toFixed(0);
+		return BigNumber(humanValue)
+			.multipliedBy(BigNumber(10).pow(this.getCoinInfo(this.coins).decimals))
+			.toFixed(0);
 	}
 }
 
