@@ -34,16 +34,25 @@ export const signTransaction = async (coinInfo: CoinInfo, privateKey: string, fr
 	}
 };
 
-export const swapTransaction = async (privateKey: string, fromAddress: string, dataFromCoins: CoinInfo, dataToCoins: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string; hash: string }> => {
+export const swapTransaction = async (
+	privateKey: string,
+	fromAddress: string,
+	dataFromCoins: CoinInfo,
+	dataToCoins: CoinInfo,
+	amount: number | string,
+	account: BlockchainLink,
+	feeRate?: number | string
+): Promise<{
+	txid: string;
+	hash: string;
+}> => {
 	switch (dataFromCoins.paymentType) {
 		case "ethereum": {
 			const data = await swapTransactionEthereum(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account, feeRate);
 			return data;
 		}
 		default:
-			return {
-				txid: "",
-				hash: "",
-			};
+			// For non-ethereum swaps, return a simple swapTx format
+			throw new Error(`Swap is not supported for ${dataFromCoins.shortcut} to ${dataToCoins.shortcut}. Only ERC20 to ERC20, ETH to ERC20 and ERC20 to ETH are supported.`);
 	}
 };

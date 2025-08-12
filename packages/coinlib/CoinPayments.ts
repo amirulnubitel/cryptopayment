@@ -128,15 +128,6 @@ export class CoinPayments {
 		}));
 	}
 
-	async getAccountInfo(addressIndex: number | 0, accountIndex: number | 0): Promise<AccountInfo> {
-		const { address } = this.wallet.deriveAccount(this.coins, { addressIndex, accountIndex, network: this.network });
-		if (!address) {
-			throw new Error("Address not found for the given account and address index");
-		}
-		const data = await this.account.getAccountInfo({ descriptor: address });
-		return data;
-	}
-
 	validateAddress(address: string): { isValid: boolean; addressType?: string } {
 		return validateAddress(this.getCoinInfo(this.coins), address);
 	}
@@ -195,16 +186,19 @@ export class CoinPayments {
 		return data;
 	}
 
-	async swapTransaction(privateKey: string, fromAddress: string, fromCoins: CoinShortcut, toCoins: CoinShortcut, amount: number | string, feeRate?: number | string): Promise<{ txid: string; hash: string }> {
-		const dataFromCoins = this.getCoinInfo(fromCoins);
-		const dataToCoins = this.getCoinInfo(toCoins);
-
-		if ((fromCoins === "ETH" && dataToCoins.type === "ERC20") || (dataFromCoins.type === "ERC20" && toCoins === "ETH") || (dataFromCoins.type === "ERC20" && dataToCoins.type === "ERC20")) {
-			const data = await swapTransaction(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, this.account, this.toBaseUnit(feeRate || 0));
-			return data;
-		} else {
-			throw new Error(`Swap is not supported for ${fromCoins} to ${toCoins}. Only ERC20 to ERC20, ETH to ERC20 and ERC20 to ETH are supported.`);
-		}
+	async swapTransaction(
+		privateKey: string,
+		fromAddress: string,
+		fromCoins: CoinShortcut,
+		toCoins: CoinShortcut,
+		amount: number | string,
+		feeRate?: number | string
+	): Promise<{
+		txid: string;
+		hash: string;
+	}> {
+		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(fromCoins), this.getCoinInfo(toCoins), amount, this.account, this.toBaseUnit(feeRate || 0));
+		return data;
 	}
 
 	/**
