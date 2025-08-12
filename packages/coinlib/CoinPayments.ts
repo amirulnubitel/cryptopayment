@@ -176,13 +176,19 @@ export class CoinPayments {
 		};
 	}
 
-	async signTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string): Promise<any> {
+	async signTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string): Promise<{ txid: string; hash: string }> {
 		const data = await signTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, toAddress, this.toBaseUnit(amount), this.toBaseUnit(feeRate || 0), this.account);
 		return data;
 	}
 
-	async broadcastTransaction(signedTx: string): Promise<string> {
-		const data = this.account.pushTransaction(signedTx);
+	async broadcastTransaction(hash: string): Promise<string> {
+		const data = await this.account.pushTransaction(hash);
+		return data;
+	}
+
+	async transferTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string): Promise<string> {
+		const { hash } = await this.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
+		const data = await this.account.pushTransaction(hash);
 		return data;
 	}
 

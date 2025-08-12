@@ -481,7 +481,6 @@ export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fr
 
 /**
  * Generic swap function that routes to the appropriate specific swap function
- * @deprecated Use specific swap functions for better type safety and clarity
  */
 export const swapTransactionEthereum = async (privateKey: string, fromAddress: string, dataFromCoins: CoinInfo, dataToCoins: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string; hash: string }> => {
 	try {

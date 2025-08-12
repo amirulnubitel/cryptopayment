@@ -1,4 +1,4 @@
-import type { CoinShortcut, CoinInfo, NetworkType } from "../../hd/types";
+import type { CoinInfo } from "../../hd/types";
 import { signTransactionBitcoin } from "../../hd/transaction/bitcoin";
 import { signTransactionRipple } from "../../hd/transaction/ripple";
 import { signTransactionEthereum, swapTransactionEthereum } from "../../hd/transaction/ethereum";
