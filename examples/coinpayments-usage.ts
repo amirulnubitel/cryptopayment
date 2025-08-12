@@ -45,14 +45,14 @@ async function demonstrateCoinPaymentsUsage() {
 		console.log("--------------------------");
 
 		const bitcoinConfig: CoinPaymentsConfig = {
-			coins: "BTC",
+			coins: "ETH",
 			network: "testnet",
 			seed: SAMPLE_MNEMONIC,
-			proxy: {
-				host: "51.89.219.42",
-				port: 9050,
-				type: 5,
-			},
+			// proxy: {
+			// 	host: "51.89.219.42",
+			// 	port: 9050,
+			// 	type: 5,
+			// },
 			debug: true,
 		};
 
@@ -65,27 +65,34 @@ async function demonstrateCoinPaymentsUsage() {
 		console.log("2. 🔑 Account Derivation");
 		console.log("------------------------");
 
-		const addressIndex = 0;
-		const accountIndex = 0;
-		const privateKey = "cVXwn5NDjArj3LKUg68d2KYFHTm3zDNHM8tktj1QpnWMGMC8wq9F";
+		// const addressIndex = 0;
+		// const accountIndex = 0;
+		// const privateKey = "cVXwn5NDjArj3LKUg68d2KYFHTm3zDNHM8tktj1QpnWMGMC8wq9F";
 		// const privateKey = "cVzCS5WBFystXj95h2vxQyK3tHAUgbMyDcWmqLoN7JheYmx33u3s";
+		const privateKey = "0x8366bab9d14bda917a77f881477aca2b1e2e7b2d4ceda4ecc725ec394ddba608";
+		const fromAddress = "0xE817791769cE61B592b95497b89d2F94e10DDC5b";
 
-		const fromAddress = "tb1pcc262exa9vct2ckca73thu05l85p6fxv3cv7efs2z5nuu0xm4tfs4w4mp8";
-		const toAddress = "tb1prpy9wgjj49gdsucu4cls5yq8pvyxt5x90th08ffm4kgxdhtwwnxqf7kpn0";
-		const amount = 0.001;
-		const feeRate = 0.000005;
+		// const fromAddress = "tb1pcc262exa9vct2ckca73thu05l85p6fxv3cv7efs2z5nuu0xm4tfs4w4mp8";
+		const toAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
+		const amount = 0.004;
+		// const feeRate = 0.000005;
 
-		// const data = await coinPayments.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
-		const data = await coinPayments.broadcastTransaction(
-			"02000000000103de96d847e2b9fd3f222d052a62931344ca70d8e733fcf9d11d5ed52cfa7c0ced0000000000ffffffffa708a5f08aca3ed6cfd697d8d32ea1e180b823934f357addcfb6348c5c03b05b0000000000ffffffffe141e5807e2c3e0372abb12b7f8ae19929ba78f9b77838419dc1666ba8a1fdc50000000000ffffffff02a0860100000000002251201848572252a950d8731cae3f0a10070b0865d0c57aeef3a53bad9066dd6e74cc4c0b030000000000225120c615a564dd2b30b562d8efa2bbf1f4f9e81d24cc8e19eca60a1527ce3cdbaad30140f69cedf1900540dbd82884ccb9d1ed13695637726fca2782e515b072b2ab411d52236474b2699433b79cbdab53fa450267b2cfe6e0609786e71cf638626f98d901400db5f18d862f55662293affaecb8cf6a5130a564165c56559ca570d180638c8392bc6ce031d9048f7eadc02fada754830bf4399a73f0674768b8c977b38e48e70140de1d42cbb642cadf5053de69e119a5ea109cd38f8d777684c732b45924ec885dd9a5fb199a303257db3a674743130c00f9a25a5789b39782c44302232a60d4d600000000"
-		);
+		const datas = await coinPayments.signTransaction(privateKey, fromAddress, toAddress, amount);
+
+		// const privateKey = "0x17b8dd5e1923b4d7778b95de1eb13d97d03fd7d8c622626fc5781b244d2c3c3d";
+		// const fromAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
+		// const fromCoins = "ETH";
+		// const toCoins = "USDT";
+		// const amount = "0.000237106";
+		// const datas = await coinPayments.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
+		const data = await coinPayments.broadcastTransaction(datas.hash);
 		// const data = await coinPayments.getBalance("tb1pcc262exa9vct2ckca73thu05l85p6fxv3cv7efs2z5nuu0xm4tfs4w4mp8");
 		// const data = await coinPayments.getAccountUtxo("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ");
 		// const data = await coinPayments.getTransactionHistory("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ", {
 		// 	details: "txs",
 		// });
 
-		// const data = await coinPayments.getEstimateFees(addressIndex, accountIndex);
+		// const data = await coinPayments.getBalance(fromAddress);
 
 		console.log(`📍 Data`, data);
 	} catch (error) {

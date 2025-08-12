@@ -174,14 +174,14 @@ export class CoinPayments {
 				details: "tokenBalances",
 			}),
 		});
-		const tokenData = defaultData.tokens?.find((t: TokenInfo) => t.name?.toLowerCase() === this.coins.toLowerCase());
+		const tokenData = defaultData.tokens?.find((t: TokenInfo) => t.symbol?.toLowerCase() === this.coins.toLowerCase());
+
+		const balance = type === "ERC20" ? tokenData?.balance : defaultData.balance;
+		const availableBalance = type === "ERC20" ? tokenData?.balance : defaultData.availableBalance;
+
 		return {
-			balance: defaultData.balance,
-			availableBalance: defaultData.availableBalance,
-			...(type === "ERC20" && {
-				balance: tokenData?.balance,
-				availableBalance: tokenData?.balance,
-			}),
+			balance: balance ? this.fromBaseUnit(balance) : "0",
+			availableBalance: availableBalance ? this.fromBaseUnit(availableBalance) : "0",
 		};
 	}
 
@@ -194,12 +194,6 @@ export class CoinPayments {
 		const data = this.account.pushTransaction(signedTx);
 		return data;
 	}
-
-	// async sendTransaction(signedTx: string): Promise<string> {
-	// 	const data = this.account.pushTransaction(signedTx);
-	// 	console.log("data", data);
-	// 	return data;
-	// }
 
 	async swapTransaction(privateKey: string, fromAddress: string, fromCoins: CoinShortcut, toCoins: CoinShortcut, amount: number | string, feeRate?: number | string): Promise<{ txid: string; hash: string }> {
 		const dataFromCoins = this.getCoinInfo(fromCoins);
