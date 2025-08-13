@@ -201,7 +201,6 @@ export class CoinPayments {
 		feeRate?: number | string
 	): Promise<{
 		txid: string;
-		hash: string;
 	}> {
 		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(fromCoins), this.getCoinInfo(toCoins), amount, this.account, this.toBaseUnit(feeRate || 0));
 		return data;

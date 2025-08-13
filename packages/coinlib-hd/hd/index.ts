@@ -218,7 +218,6 @@ export class HDWallet {
 		};
 		const coinInfo = this.getCoinInfo(coinShortcut, coinLookupOptions);
 		const isChange = options.isChange || false;
-		const paymentType: AddressType = options.paymentType || coinInfo.paymentType;
 
 		try {
 			return generateAddress(coinInfo, this.masterNode, this.seed, bip39.mnemonicToEntropy(this.mnemonic), accountIndex, addressIndex, isChange, coinShortcut, options);

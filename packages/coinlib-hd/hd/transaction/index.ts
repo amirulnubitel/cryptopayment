@@ -1,27 +1,33 @@
 import type { CoinInfo } from "../../hd/types";
 import { signTransactionBitcoin } from "../../hd/transaction/bitcoin";
 import { signTransactionRipple } from "../../hd/transaction/ripple";
+import { signTransactionStellar } from "../../hd/transaction/stellar";
+import { signTransactionSolana } from "../../hd/transaction/solana";
+import { signTransactionCardano } from "../../hd/transaction/cardano";
 import { signTransactionEthereum, swapTransactionEthereum } from "../../hd/transaction/ethereum";
 import BlockchainLink from "../../../coinlib-link";
 
 export const signTransaction = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	switch (coinInfo.paymentType) {
 		case "ripple": {
-			const data = await signTransactionRipple(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate);
+			const data = await signTransactionRipple(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
 			return data;
 		}
 
 		case "stellar": {
-			// return validateStellarAddress(address);
+			const data = await signTransactionStellar(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
+			return data;
 		}
 
-		//    case "solana": {
-		//       return validateSolanaAddress(address);
-		//    }
+		case "solana": {
+			const data = await signTransactionSolana(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
+			return data;
+		}
 
-		//    case "cardano": {
-		//       return validateCardanoAddress(address);
-		//    }
+		case "cardano": {
+			const data = await signTransactionCardano(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
+			return data;
+		}
 
 		case "ethereum": {
 			const data = await signTransactionEthereum(coinInfo, privateKey, fromAddress, toAddress, amount, account);
@@ -44,7 +50,6 @@ export const swapTransaction = async (
 	feeRate?: number | string
 ): Promise<{
 	txid: string;
-	hash: string;
 }> => {
 	switch (dataFromCoins.paymentType) {
 		case "ethereum": {
