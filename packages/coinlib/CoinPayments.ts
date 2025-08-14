@@ -158,11 +158,12 @@ export class CoinPayments {
 	}
 
 	async getBalance(address: string): Promise<Pick<AccountInfo, "balance" | "availableBalance">> {
-		const { type } = this.getCoinInfo(this.coins);
+		const { tokenAddress, type } = this.getCoinInfo(this.coins);
 		const defaultData = await this.account.getAccountInfo({
 			descriptor: address,
 			...(type === "ERC20" && {
 				details: "tokenBalances",
+				contractFilter: tokenAddress,
 			}),
 		});
 		const tokenData = defaultData.tokens?.find((t: TokenInfo) => t.symbol?.toLowerCase() === this.coins.toLowerCase());
@@ -202,7 +203,7 @@ export class CoinPayments {
 	): Promise<{
 		txid: string;
 	}> {
-		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(fromCoins), this.getCoinInfo(toCoins), amount, this.account, this.toBaseUnit(feeRate || 0));
+		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(fromCoins), this.getCoinInfo(toCoins), this.toBaseUnit(amount), this.account, this.toBaseUnit(feeRate || 0));
 		return data;
 	}
 

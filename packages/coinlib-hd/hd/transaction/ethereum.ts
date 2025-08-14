@@ -1,6 +1,5 @@
 import { validateEthereumAddress } from "../../hd/address/ethereum";
 import type { CoinInfo } from "../../hd/types";
-import { TokenInfo } from "../../../coinlib-link-types/common";
 import * as ethers from "ethers";
 import BlockchainLink from "../../../coinlib-link";
 
@@ -16,82 +15,104 @@ import BlockchainLink from "../../../coinlib-link";
  * Note: You need to broadcast the signed transactions to the network separately
  */
 
-// Uniswap V4 Contract Addresses (Mainnet)
-const UNIVERSAL_ROUTER = "0x66a9893cc07d91d95644aedd05d03f95e1dba8af"; // Update with actual V4 address
-// const PERMIT2_ADDRESS = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
-// const POOL_MANAGER_ADDRESS = "0x00000000000000000000000000000000000000000"; // Update with actual V4 PoolManager
+// Uniswap V3 Contract Addresses (Mainnet)
+const UNIVERSAL_ROUTER = "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD"; // Current Universal Router address
+const PERMIT2_ADDRESS = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
 const WETH_ADDRESS = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"; // Mainnet WETH
 
+// Permit2 EIP-712 types
+const PERMIT2_TYPES = {
+	PermitSingle: [
+		{ name: "details", type: "PermitDetails" },
+		{ name: "spender", type: "address" },
+		{ name: "sigDeadline", type: "uint256" },
+	],
+	PermitDetails: [
+		{ name: "token", type: "address" },
+		{ name: "amount", type: "uint160" },
+		{ name: "expiration", type: "uint48" },
+		{ name: "nonce", type: "uint48" },
+	],
+};
+
+/**
+ * Get Balance and Fees
+ */
 export const getBalancesAndFee = async (
-	coinInfo: CoinInfo,
+	fromCoinInfo: CoinInfo,
 	fromAddress: string,
 	toAddress: string,
 	amount: bigint,
-	account: BlockchainLink
+	account: BlockchainLink,
+	dataSwap?: string
 ): Promise<{
 	currentNonce: number;
 	gasPriceWei: bigint;
 	gasLimit: bigint;
 }> => {
-	// Get account info for nonce and balance
-	const accountInfo = await account.getAccountInfo({
-		descriptor: fromAddress,
-		...(coinInfo.type === "ERC20" && {
-			details: "tokenBalances",
-		}),
-	});
+	try {
+		// Get account info for nonce and balance
+		const accountInfo = await account.getAccountInfo({
+			descriptor: fromAddress,
+			...(fromCoinInfo.type === "ERC20" && {
+				details: "tokenBalances",
+				contractFilter: fromCoinInfo.tokenAddress,
+			}),
+		});
 
-	const tokenData = accountInfo.tokens?.find((t: TokenInfo) => t.symbol?.toLowerCase() === coinInfo.shortcut.toLowerCase());
-	const balanceData = coinInfo.type === "ERC20" ? tokenData?.balance : accountInfo.balance;
+		// Check account balance
+		const currentBalance = BigInt(accountInfo.balance || "0");
 
-	// Check account balance
-	const currentBalance = BigInt(balanceData || "0");
+		// Estimate gas price and limit
+		const feeInfo = await account.estimateFee({
+			blocks: [1], // Fast confirmation
+			specific: {
+				from: fromAddress,
+				to: toAddress,
+				value: amount.toString(),
+				...(dataSwap &&
+					fromCoinInfo.type === "ERC20" && {
+						value: "0",
+					}),
+				...(dataSwap && {
+					data: dataSwap,
+				}),
+			},
+		});
 
-	// Estimate gas price and limit
-	const feeInfo = await account.estimateFee({
-		blocks: [1], // Fast confirmation
-		specific: {
-			from: fromAddress,
-			to: toAddress,
-			value: amount.toString(),
-		},
-	});
+		// Handle gas price - estimateFee returns feePerUnit in wei, not gwei
+		const gasPriceWei = BigInt(feeInfo[0].feePerUnit || "20000000000"); // Default 20 gwei if not available
+		const gasLimit = dataSwap ? BigInt(250000) : BigInt(feeInfo[0].feeLimit || BigInt(21000)); // Default 21000 for simple ETH transfer
 
-	// Handle gas price - estimateFee returns feePerUnit in wei, not gwei
-	const gasPriceWei = BigInt(feeInfo[0].feePerUnit || "20000000000"); // Default 20 gwei if not available
-	const gasLimit = BigInt(feeInfo[0].feeLimit || "21000"); // Default 21000 for simple ETH transfer
+		// Calculate total transaction cost
+		const gasCost = gasPriceWei * gasLimit;
+		let totalCost = amount + gasCost;
 
-	// Calculate total transaction cost
-	const gasCost = gasPriceWei * gasLimit;
-	let totalCost = amount + gasCost;
+		// Check if balance is sufficient
+		if (currentBalance < totalCost) {
+			throw new Error(`Insufficient ETH balance. Required: ${ethers.formatEther(totalCost)} ETH, ` + `Available: ${ethers.formatEther(currentBalance)} ETH`);
+		}
 
-	// Check if balance is sufficient, or adjust amount if it's "max"
-	if (currentBalance < totalCost) {
-		const shortfall = totalCost - currentBalance;
-		throw new Error(`Insufficient funds for gas * price + value. ` + `Required: ${ethers.formatEther(totalCost)} ETH, ` + `Available: ${ethers.formatEther(currentBalance)} ETH, ` + `Shortfall: ${ethers.formatEther(shortfall)} ETH. `);
+		const currentNonce = Number(accountInfo.misc?.nonce || 0);
+
+		return {
+			currentNonce,
+			gasPriceWei,
+			gasLimit,
+		};
+	} catch (error) {
+		throw new Error(`getBalanceAndFee :${error instanceof Error ? error.message : "Unknown error"}`);
 	}
-
-	const currentNonce = Number(accountInfo.misc?.nonce || 0);
-
-	return {
-		currentNonce,
-		gasPriceWei,
-		gasLimit,
-	};
 };
 
+/**
+ * Sign Transaction
+ */
 export const signTransactionEthereum = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	try {
 		// Validate Ethereum addresses
-		const fromValidation = validateEthereumAddress(fromAddress, coinInfo);
-		const toValidation = validateEthereumAddress(toAddress, coinInfo);
-
-		if (!fromValidation.isValid) {
-			throw new Error("Invalid from address");
-		}
-		if (!toValidation.isValid) {
-			throw new Error("Invalid to address");
-		}
+		validateEthereumAddress(fromAddress, coinInfo);
+		validateEthereumAddress(toAddress, coinInfo);
 
 		// Create wallet instance for signing
 		const wallet = new ethers.Wallet(privateKey);
@@ -134,55 +155,32 @@ export const signTransactionEthereum = async (coinInfo: CoinInfo, privateKey: st
 /**
  * Swap ETH to ERC20 tokens
  */
-export const swapETHToERC20 = async (privateKey: string, fromAddress: string, ethCoinInfo: CoinInfo, toToken: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
+export const swapETHToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
 	try {
-		const { wallet, currentNonce } = await prepareSwapParams(privateKey, fromAddress, ethCoinInfo, account);
+		// Validate Ethereum addresses
+		validateEthereumAddress(fromAddress, fromCoinInfo);
+
+		// Create wallet instance for signing
+		const wallet = new ethers.Wallet(privateKey);
+
+		// Verify the wallet address matches fromAddress
+		if (wallet.address.toLowerCase() !== fromAddress.toLowerCase()) {
+			throw new Error("Private key does not match from address");
+		}
+
+		// Amount is already in wei (base units) from CoinPayments.toBaseUnit()
+		const amountInWei = BigInt(amount.toString());
 
 		// Validate swap types
-		if (ethCoinInfo.shortcut !== "ETH" || toToken.type !== "ERC20") {
+		if (fromCoinInfo.shortcut !== "ETH" || toCoinInfo.type !== "ERC20") {
 			throw new Error("Invalid swap combination: must be ETH to ERC20");
 		}
 
 		// Router and addresses
-		const tokenOutAddress = toToken.tokenAddress!;
+		const tokenOutAddress = toCoinInfo.tokenAddress!;
 
-		// Convert amount to wei
-		const amountInWei = ethers.parseEther(amount.toString());
-
-		// Auto-calculate gas price
-		const feeInfo = await account.estimateFee({
-			blocks: [1],
-			specific: {
-				from: fromAddress,
-				to: UNIVERSAL_ROUTER,
-				value: amountInWei.toString(),
-			},
-		});
-
-		const gasPrice = feeInfo[0].feePerUnit;
-		const gasLimit = 250000; // Gas limit for ETH to ERC20 swap
-
-		// Check if user has sufficient ETH balance for transaction + gas
-		const accountInfo = await account.getAccountInfo({
-			descriptor: fromAddress,
-			details: "basic",
-		});
-		const currentBalance = BigInt(accountInfo.balance || "0");
-		const gasCost = BigInt(gasPrice) * BigInt(gasLimit);
-		const totalCost = amountInWei + gasCost;
-
-		if (currentBalance < totalCost) {
-			throw new Error(`Insufficient ETH balance. Required: ${ethers.formatEther(totalCost)} ETH, ` + `Available: ${ethers.formatEther(currentBalance)} ETH`);
-		}
-
-		// Apply custom fee rate if provided (treat as slippage percentage)
-		let amountOutMin = 1n; // Very conservative minimum
-		if (feeRate) {
-			// Calculate minimum output based on slippage tolerance
-			const slippagePercent = Number(feeRate);
-			const expectedOutput = amountInWei; // This would need actual price calculation in production
-			amountOutMin = (expectedOutput * BigInt(100 - slippagePercent)) / 100n;
-		}
+		// Calculate minimum output
+		const amountOutMin = 1n;
 
 		// Use Universal Router for proper ETH handling
 		const universalRouterInterface = new ethers.Interface(["function execute(bytes calldata commands, bytes[] calldata inputs, uint256 deadline) external payable"]);
@@ -200,6 +198,9 @@ export const swapETHToERC20 = async (privateKey: string, fromAddress: string, et
 			["0x0000000000000000000000000000000000000002", amountInWei] // ADDRESS_THIS = 0x02
 		);
 
+		// Use the most common 0.3% fee tier as default, but can be made smarter
+		const feeTier = 3000;
+
 		// V3 swap input
 		const swapInput = ethers.AbiCoder.defaultAbiCoder().encode(
 			["address", "uint256", "uint256", "bytes", "bool"],
@@ -207,7 +208,7 @@ export const swapETHToERC20 = async (privateKey: string, fromAddress: string, et
 				fromAddress, // recipient
 				amountInWei, // amountIn
 				amountOutMin, // amountOutMin
-				ethers.solidityPacked(["address", "uint24", "address"], [WETH_ADDRESS, 3000, tokenOutAddress]), // path
+				ethers.solidityPacked(["address", "uint24", "address"], [WETH_ADDRESS, feeTier, tokenOutAddress]), // path
 				false, // payerIsUser (false because WETH is already in the router)
 			]
 		);
@@ -217,8 +218,11 @@ export const swapETHToERC20 = async (privateKey: string, fromAddress: string, et
 		const data = universalRouterInterface.encodeFunctionData("execute", [
 			commands,
 			inputs,
-			Math.floor(Date.now() / 1000) + 60 * 20, // 20 minutes deadline
+			Math.floor(Date.now() / 1000) + 60 * 5, // 5 minutes deadline (longer for better execution)
 		]);
+
+		// get balance,fee,nonce
+		const { currentNonce, gasPriceWei, gasLimit } = await getBalancesAndFee(fromCoinInfo, fromAddress, fromAddress, amountInWei, account, data);
 
 		// Build the transaction object (using EIP-1559 format for consistency)
 		const transaction = {
@@ -227,10 +231,10 @@ export const swapETHToERC20 = async (privateKey: string, fromAddress: string, et
 			value: amountInWei.toString(), // ETH value for the swap
 			data: data,
 			nonce: currentNonce,
-			maxFeePerGas: gasPrice, // Use as maxFeePerGas for EIP-1559
-			maxPriorityFeePerGas: Math.ceil(Number(gasPrice) * 0.1).toString(), // 10% of maxFeePerGas as priority fee
-			gasLimit: gasLimit,
-			chainId: ethCoinInfo.chainId,
+			maxFeePerGas: gasPriceWei.toString(), // Use as maxFeePerGas for EIP-1559
+			maxPriorityFeePerGas: Math.ceil(Number(gasPriceWei) * 0.03).toString(), // 3% of maxFeePerGas as priority fee
+			gasLimit: gasLimit.toString(),
+			chainId: fromCoinInfo.chainId,
 		};
 
 		// Sign the transaction locally
@@ -243,23 +247,138 @@ export const swapETHToERC20 = async (privateKey: string, fromAddress: string, et
 	}
 };
 
-export const createTokenApprovalTransaction = async (dataFromCoins: CoinInfo, privateKey: string, fromAddress: string, amount: number | string, account: BlockchainLink, isRevoke: boolean = false): Promise<void> => {
+// Public Ethereum RPC Provider endpoints
+async function getProvider() {
 	try {
-		// Only ERC20 tokens need approval
-		if (dataFromCoins.type !== "ERC20") {
-			throw new Error("Token approval is only required for ERC20 tokens");
+		const provider = new ethers.JsonRpcProvider("https://1rpc.io/eth");
+		return provider;
+	} catch {
+		try {
+			const provider = new ethers.JsonRpcProvider("https://eth-mainnet.public.blastapi.io");
+			return provider;
+		} catch {
+			const provider = new ethers.JsonRpcProvider("https://eth.llamarpc.com");
+			return provider;
+		}
+	}
+}
+
+async function getPermit2Nonce(owner: string, token: string, spender: string, account: BlockchainLink) {
+	const provider = await getProvider();
+	const PERMIT2_ABI = ["function allowance(address owner, address token, address spender) view returns (uint160 amount, uint48 expiration, uint48 nonce)"];
+	const permit2 = new ethers.Contract(PERMIT2_ADDRESS, PERMIT2_ABI, provider);
+	const [amt, exp, nonce] = await permit2.allowance(owner, token, spender);
+	return { nonce, isApproval: amt === 0n && exp === 0n && nonce === 0n, expired: exp, amountAllowance: amt };
+}
+
+/**
+ * Swap ERC20 tokens to ETH
+ */
+export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
+	try {
+		// Validate Ethereum addresses
+		validateEthereumAddress(fromAddress, fromCoinInfo);
+
+		// Create wallet instance for signing
+		const wallet = new ethers.Wallet(privateKey);
+
+		// Amount is already in wei (base units) from CoinPayments.toBaseUnit()
+		const amountInWei = BigInt(amount.toString());
+
+		// Validate swap types
+		if (fromCoinInfo.type !== "ERC20" || toCoinInfo.shortcut !== "ETH") {
+			throw new Error("Invalid swap combination: must be ERC20 to ETH");
 		}
 
-		// Validate the token contract address
-		if (!dataFromCoins.tokenAddress) {
-			throw new Error("Token contract address is required for ERC20 approval");
-		}
+		const tokenInAddress = fromCoinInfo.tokenAddress!;
 
-		// Validate Ethereum address
-		const fromValidation = validateEthereumAddress(fromAddress, dataFromCoins);
-		if (!fromValidation.isValid) {
-			throw new Error("Invalid from address");
-		}
+		// Router and addresses
+		const { nonce: nonces } = await getPermit2Nonce(fromAddress, tokenInAddress, UNIVERSAL_ROUTER, account);
+
+		// First ensure we have proper Permit2 allowance
+		// ---- Permit2 Approval ----
+		// Step 1 — Build Permit2 signature offline
+		const domain = {
+			name: "Permit2",
+			chainId: fromCoinInfo.chainId,
+			verifyingContract: ethers.getAddress(PERMIT2_ADDRESS),
+		};
+
+		const expiration = Math.floor(Date.now() / 1000) + 60 * 10; // 10 minutes
+
+		// ada isue dengan nonce start dari 0
+		const nonce = nonces || 0n; // adjust if reusing Permit2
+		const sigDeadline = BigInt(Math.floor(Date.now() / 1000) + 60 * 5); // 5 minutes
+		const permitMessage = {
+			details: {
+				token: ethers.getAddress(tokenInAddress),
+				amount: amountInWei,
+				expiration: BigInt(expiration),
+				nonce: BigInt(nonce),
+			},
+			spender: ethers.getAddress(UNIVERSAL_ROUTER),
+			sigDeadline,
+		};
+
+		const signature = await wallet.signTypedData(domain, PERMIT2_TYPES as any, permitMessage);
+
+		const permitInput = ethers.AbiCoder.defaultAbiCoder().encode(["tuple(tuple(address token, uint160 amount, uint48 expiration, uint48 nonce) details, address spender, uint256 sigDeadline)", "bytes"], [permitMessage, signature]);
+
+		// Step 2 — V3 swap exact in (ERC20 -> WETH)
+		// Use the most common 0.3% fee tier as default, but can be made smarter
+		const feeTier = 3000;
+		const amountOutMin = 1n; // TODO: calculate slippage offline
+
+		const path = ethers.solidityPacked(["address", "uint24", "address"], [tokenInAddress, feeTier, WETH_ADDRESS]);
+		const swapInput = ethers.AbiCoder.defaultAbiCoder().encode(["address", "uint256", "uint256", "bytes", "bool"], [UNIVERSAL_ROUTER, amountInWei, amountOutMin, path, true]);
+
+		// Step 3 — Unwrap WETH -> ETH
+		const unwrapInput = ethers.AbiCoder.defaultAbiCoder().encode(["address", "uint256"], [fromAddress, 0]);
+
+		// Universal Router command bytes
+
+		const PERMIT2_PERMIT = "0x0a";
+		const V3_SWAP_EXACT_IN = "0x00";
+		const UNWRAP_WETH = "0x0c";
+
+		// Step 4 — Build commands & inputs
+		const commands = "0x" + PERMIT2_PERMIT.slice(2) + V3_SWAP_EXACT_IN.slice(2) + UNWRAP_WETH.slice(2);
+		const inputs = [permitInput, swapInput, unwrapInput];
+
+		// Step 5 — Encode Universal Router call
+		const universalRouterInterface = new ethers.Interface(["function execute(bytes commands, bytes[] inputs, uint256 deadline) external payable"]);
+		const deadline = Math.floor(Date.now() / 1000) + 60 * 5; // 5 minutes deadline (longer for better execution)
+		const data = universalRouterInterface.encodeFunctionData("execute", [commands, inputs, deadline]);
+
+		// get balance,fee,nonce
+		const { currentNonce, gasPriceWei, gasLimit } = await getBalancesAndFee(fromCoinInfo, fromAddress, fromAddress, amountInWei, account, data);
+
+		// Build the transaction object (using EIP-1559 format)
+		const transaction = {
+			type: 2,
+			to: UNIVERSAL_ROUTER,
+			value: 0n, // No ETH value for ERC20 to ETH swap
+			data,
+			nonce: currentNonce,
+			maxFeePerGas: gasPriceWei.toString(), // Use as maxFeePerGas for EIP-1559
+			maxPriorityFeePerGas: Math.ceil(Number(gasPriceWei) * 0.03).toString(), // 3% of maxFeePerGas as priority fee
+			gasLimit: gasLimit.toString(),
+			chainId: fromCoinInfo.chainId,
+		};
+
+		// Sign the transaction locally
+		const hash = await wallet.signTransaction(transaction);
+		const txid = await account.pushTransaction(hash); // Broadcast the transaction
+
+		return { txid };
+	} catch (error) {
+		throw new Error(`ERC20 to ETH swap failed: ${error instanceof Error ? error.message : "Unknown error"}`);
+	}
+};
+
+export const swapApproval = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, account: BlockchainLink, isRevoke: boolean = false): Promise<string> => {
+	try {
+		validateEthereumAddress(fromAddress, fromCoinInfo);
 
 		// Create wallet instance for signing
 		const wallet = new ethers.Wallet(privateKey);
@@ -269,82 +388,51 @@ export const createTokenApprovalTransaction = async (dataFromCoins: CoinInfo, pr
 			throw new Error("Private key does not match from address");
 		}
 
-		// Convert amount to appropriate units for approval
-		const decimals = dataFromCoins.decimals || 18;
-		let approvalAmount: bigint;
+		let data: string;
+		let targetContract: string;
+		let transactionValue = 0n;
 
-		// Handle "max" or "all" amounts by using maximum uint256 value for unlimited approval
-		if (amount.toString().toLowerCase() === "max" || amount.toString().toLowerCase() === "all") {
-			approvalAmount = ethers.MaxUint256; // Unlimited approval
+		if (isRevoke) {
+			// For revoking: Call Permit2.approve() to set allowance to 0
+			console.log("Revoking Permit2 allowance...");
+			const permit2Interface = new ethers.Interface(["function approve(address token, address spender, uint160 amount, uint48 expiration) external"]);
+
+			data = permit2Interface.encodeFunctionData("approve", [
+				fromCoinInfo.tokenAddress!, // token
+				UNIVERSAL_ROUTER, // spender
+				0, // amount (0 to revoke)
+				0, // expiration (0 = immediate)
+			]);
+			targetContract = PERMIT2_ADDRESS;
 		} else {
-			approvalAmount = ethers.parseUnits(isRevoke ? "0" : amount.toString(), decimals);
+			// For approval: Call ERC20.approve() to allow Permit2 to spend tokens
+			console.log("Approving tokens for Permit2...");
+			const erc20Interface = new ethers.Interface(["function approve(address spender, uint256 amount) external returns (bool)"]);
+
+			// Use maximum allowance for Permit2 (common practice)
+			const maxAllowance = "115792089237316195423570985008687907853269984665640564039457584007913129639935"; // 2^256 - 1
+
+			data = erc20Interface.encodeFunctionData("approve", [
+				PERMIT2_ADDRESS, // spender (Permit2 contract)
+				maxAllowance, // amount (max uint256)
+			]);
+			targetContract = fromCoinInfo.tokenAddress!;
 		}
 
-		// Get current account info for nonce
-		const accountInfo = await account.getAccountInfo({
-			descriptor: fromAddress,
-			details: "basic",
-		});
-
-		const currentNonce = Number(accountInfo.misc?.nonce || 0);
-
-		// ERC20 ABI v3 format with proper function signatures
-		const ERC20_ABI = [
-			{
-				type: "function",
-				name: "approve",
-				inputs: [
-					{ name: "spender", type: "address", internalType: "address" },
-					{ name: "amount", type: "uint256", internalType: "uint256" },
-				],
-				outputs: [{ name: "", type: "bool", internalType: "bool" }],
-				stateMutability: "nonpayable",
-			},
-			{
-				type: "function",
-				name: "allowance",
-				inputs: [
-					{ name: "owner", type: "address", internalType: "address" },
-					{ name: "spender", type: "address", internalType: "address" },
-				],
-				outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
-				stateMutability: "view",
-			},
-		];
-
-		// Create interface with ABI v3 format
-		const erc20Interface = new ethers.Interface(ERC20_ABI);
-
-		// Encode the approve function call
-		const approvalData = erc20Interface.encodeFunctionData("approve", [UNIVERSAL_ROUTER, approvalAmount]);
-
-		// Estimate gas for the approval transaction with proper parameters
-		const feeInfo = await account.estimateFee({
-			blocks: [1],
-			specific: {
-				from: fromAddress,
-				to: WETH_ADDRESS,
-				value: "0",
-				data: approvalData,
-			},
-		});
-
-		const gasPrice = feeInfo[0].feePerUnit;
-
-		// Use estimated gas limit with 20% buffer for safety
-		const gasLimit = 80000;
+		// get balance,fee,nonce
+		const { currentNonce, gasPriceWei, gasLimit } = await getBalancesAndFee(fromCoinInfo, fromAddress, fromAddress, transactionValue, account, data);
 
 		// Build the approval transaction with proper type and format
 		const approvalTransaction = {
 			type: 2,
-			to: dataFromCoins.tokenAddress,
-			value: "0", // No ETH value for approval
-			data: approvalData,
+			to: targetContract,
+			value: transactionValue,
+			data: data,
 			nonce: currentNonce,
-			gasLimit: gasLimit,
-			maxFeePerGas: gasPrice, // Use as maxFeePerGas for EIP-1559
-			maxPriorityFeePerGas: Math.ceil(Number(gasPrice) * 0.1).toString(), // 10% of maxFeePerGas as priority fee
-			chainId: dataFromCoins.chainId,
+			maxFeePerGas: gasPriceWei.toString(),
+			maxPriorityFeePerGas: Math.ceil(Number(gasPriceWei) * 0.03).toString(),
+			gasLimit: gasLimit.toString(),
+			chainId: fromCoinInfo.chainId,
 		};
 
 		// Sign the approval transaction
@@ -353,111 +441,33 @@ export const createTokenApprovalTransaction = async (dataFromCoins: CoinInfo, pr
 		// Broadcast the approval transaction
 		const approvalTxId = await account.pushTransaction(signedApprovalTx);
 
-		console.log(`Token approval transaction submitted: ${approvalTxId}`);
+		console.log(`${isRevoke ? "Revoke" : "Approval"} transaction submitted: ${approvalTxId}`);
+		return approvalTxId;
 	} catch (error) {
-		throw new Error(`Token approval failed: ${error instanceof Error ? error.message : "Unknown error"}`);
+		throw new Error(`Token ${isRevoke ? "revoke" : "approval"} failed: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
-};
-
-/**
- * Common function to validate and prepare basic swap parameters
- */
-const prepareSwapParams = async (privateKey: string, fromAddress: string, dataFromCoins: CoinInfo, account: BlockchainLink) => {
-	// Testnet validation
-	if (dataFromCoins.isTestnet) {
-		throw new Error("Token swap is not supported on testnet");
-	}
-
-	// Validate Ethereum address
-	const fromAddressValidation = validateEthereumAddress(fromAddress, dataFromCoins);
-	if (!fromAddressValidation.isValid) {
-		throw new Error("Invalid from address");
-	}
-
-	// Create wallet instance for signing
-	const wallet = new ethers.Wallet(privateKey);
-
-	// Verify the wallet address matches fromAddress
-	if (wallet.address.toLowerCase() !== fromAddress.toLowerCase()) {
-		throw new Error("Private key does not match from address");
-	}
-
-	// Get current account info for nonce
-	const accountInfo = await account.getAccountInfo({
-		descriptor: fromAddress,
-		details: "basic",
-	});
-
-	const currentNonce = Number(accountInfo.misc?.nonce || 0);
-
-	return { wallet, currentNonce };
 };
 
 /**
  * Swap ERC20 tokens to other ERC20 tokens
  */
-export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, fromToken: CoinInfo, toToken: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
+export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
 	try {
-		const { wallet, currentNonce } = await prepareSwapParams(privateKey, fromAddress, fromToken, account);
+		// Validate Ethereum addresses
+		validateEthereumAddress(fromAddress, fromCoinInfo);
 
-		// Validate that both tokens are ERC20
-		if (fromToken.type !== "ERC20" || toToken.type !== "ERC20") {
-			throw new Error("Both tokens must be ERC20 for ERC20-to-ERC20 swap");
-		}
+		// Create wallet instance for signing
+		const wallet = new ethers.Wallet(privateKey);
+
+		// Amount is already in wei (base units) from CoinPayments.toBaseUnit()
+		const amountInWei = BigInt(amount.toString());
 
 		// Use Universal Router for consistency
-		const tokenInAddress = fromToken.tokenAddress!;
-		const tokenOutAddress = toToken.tokenAddress!;
-
-		// Convert amount to appropriate units
-		const decimals = fromToken.decimals || 18;
-		const amountInWei = ethers.parseUnits(amount.toString(), decimals);
-
-		// Check if user has sufficient token balance
-		const accountInfo = await account.getAccountInfo({
-			descriptor: fromAddress,
-			details: "tokenBalances",
-		});
-		const tokenData = accountInfo.tokens?.find((t: TokenInfo) => t.symbol?.toLowerCase() === fromToken.shortcut.toLowerCase());
-		const currentTokenBalance = BigInt(tokenData?.balance || "0");
-
-		if (currentTokenBalance < amountInWei) {
-			throw new Error(`Insufficient ${fromToken.shortcut} balance. Required: ${ethers.formatUnits(amountInWei, decimals)} ${fromToken.shortcut}, ` + `Available: ${ethers.formatUnits(currentTokenBalance, decimals)} ${fromToken.shortcut}`);
-		}
-
-		// Auto-calculate gas price
-		const feeInfo = await account.estimateFee({
-			blocks: [1],
-			specific: {
-				from: fromAddress,
-				to: UNIVERSAL_ROUTER,
-				value: "0",
-			},
-		});
-
-		const gasPrice = feeInfo[0].feePerUnit;
-		const gasLimit = 250000; // Gas limit for ERC20 to ERC20 swap
-
-		// Check if user has sufficient ETH for gas fees
-		const ethAccountInfo = await account.getAccountInfo({
-			descriptor: fromAddress,
-			details: "basic",
-		});
-		const currentEthBalance = BigInt(ethAccountInfo.balance || "0");
-		const gasCost = BigInt(gasPrice) * BigInt(gasLimit);
-
-		if (currentEthBalance < gasCost) {
-			throw new Error(`Insufficient ETH for gas fees. Required: ${ethers.formatEther(gasCost)} ETH, ` + `Available: ${ethers.formatEther(currentEthBalance)} ETH`);
-		}
+		const tokenInAddress = fromCoinInfo.tokenAddress!;
+		const tokenOutAddress = toCoinInfo.tokenAddress!;
 
 		// Apply custom fee rate if provided (treat as slippage percentage)
-		let amountOutMin = 1n; // Very conservative minimum
-		if (feeRate) {
-			// Calculate minimum output based on slippage tolerance
-			const slippagePercent = Number(feeRate);
-			const expectedOutput = amountInWei; // This would need actual price calculation in production
-			amountOutMin = (expectedOutput * BigInt(100 - slippagePercent)) / 100n;
-		}
+		const amountOutMin = 1n; // Very conservative minimum
 
 		// Use Universal Router for ERC20 to ERC20 swap
 		const universalRouterInterface = new ethers.Interface(["function execute(bytes calldata commands, bytes[] calldata inputs, uint256 deadline) external payable"]);
@@ -480,8 +490,11 @@ export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, 
 		const data = universalRouterInterface.encodeFunctionData("execute", [
 			V3_SWAP_EXACT_IN,
 			[swapInput],
-			Math.floor(Date.now() / 1000) + 60 * 20, // 20 minutes deadline
+			Math.floor(Date.now() / 1000) + 60 * 5, // 5 minutes deadline (longer for better execution)
 		]);
+
+		// get balance,fee,nonce
+		const { currentNonce, gasPriceWei, gasLimit } = await getBalancesAndFee(fromCoinInfo, fromAddress, fromAddress, amountInWei, account, data);
 
 		// Build the transaction object (using EIP-1559 format for consistency)
 		const transaction = {
@@ -490,10 +503,10 @@ export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, 
 			value: "0", // No ETH value for ERC20 to ERC20 swap
 			data: data,
 			nonce: currentNonce,
-			maxFeePerGas: gasPrice, // Use as maxFeePerGas for EIP-1559
-			maxPriorityFeePerGas: Math.ceil(Number(gasPrice) * 0.1).toString(), // 10% of maxFeePerGas as priority fee
-			gasLimit: gasLimit,
-			chainId: fromToken.chainId,
+			maxFeePerGas: gasPriceWei.toString(), // Use as maxFeePerGas for EIP-1559
+			maxPriorityFeePerGas: Math.ceil(Number(gasPriceWei) * 0.03).toString(), // 3% of maxFeePerGas as priority fee
+			gasLimit: gasLimit.toString(),
+			chainId: fromCoinInfo.chainId,
 		};
 
 		// Sign the transaction locally
@@ -503,130 +516,6 @@ export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, 
 		return { txid };
 	} catch (error) {
 		throw new Error(`ERC20 to ERC20 swap failed: ${error instanceof Error ? error.message : "Unknown error"}`);
-	}
-};
-
-/**
- * Swap ERC20 tokens to ETH
- */
-export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fromToken: CoinInfo, ethCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
-	try {
-		const { wallet, currentNonce } = await prepareSwapParams(privateKey, fromAddress, fromToken, account);
-
-		// Validate swap types
-		if (fromToken.type !== "ERC20" || ethCoinInfo.shortcut !== "ETH") {
-			throw new Error("Invalid swap combination: must be ERC20 to ETH");
-		}
-
-		// Router and addresses
-		const tokenInAddress = fromToken.tokenAddress!;
-
-		// Convert amount to appropriate units
-		const decimals = fromToken.decimals || 18;
-		const amountInWei = ethers.parseUnits(amount.toString(), decimals);
-
-		// Check if user has sufficient token balance
-		const accountInfo = await account.getAccountInfo({
-			descriptor: fromAddress,
-			details: "tokenBalances",
-		});
-		const tokenData = accountInfo.tokens?.find((t: TokenInfo) => t.symbol?.toLowerCase() === fromToken.shortcut.toLowerCase());
-		const currentTokenBalance = BigInt(tokenData?.balance || "0");
-
-		if (currentTokenBalance < amountInWei) {
-			throw new Error(`Insufficient ${fromToken.shortcut} balance. Required: ${ethers.formatUnits(amountInWei, decimals)} ${fromToken.shortcut}, ` + `Available: ${ethers.formatUnits(currentTokenBalance, decimals)} ${fromToken.shortcut}`);
-		}
-
-		// Apply custom fee rate if provided (treat as slippage percentage)
-		let amountOutMin = 1n; // Very conservative minimum
-		if (feeRate) {
-			// Calculate minimum output based on slippage tolerance
-			const slippagePercent = Number(feeRate);
-			const expectedOutput = amountInWei; // This would need actual price calculation in production
-			amountOutMin = (expectedOutput * BigInt(100 - slippagePercent)) / 100n;
-		}
-
-		// Use Universal Router for WETH unwrapping
-		const universalRouterInterface = new ethers.Interface(["function execute(bytes calldata commands, bytes[] calldata inputs, uint256 deadline) external payable"]);
-
-		// Universal Router commands (as bytes)
-		const V3_SWAP_EXACT_IN = "0x00"; // V3 exact input swap
-		const UNWRAP_WETH = "0x0c"; // Unwrap WETH to ETH
-
-		// ERC20 → ETH: Swap then unwrap (combine as bytes)
-		const commands = "0x" + V3_SWAP_EXACT_IN.slice(2) + UNWRAP_WETH.slice(2); // "0x000c"
-
-		// V3 swap input (swap to WETH)
-		const swapInput = ethers.AbiCoder.defaultAbiCoder().encode(
-			["address", "uint256", "uint256", "bytes", "bool"],
-			[
-				"0x0000000000000000000000000000000000000002", // recipient = ADDRESS_THIS (router holds WETH)
-				amountInWei, // amountIn
-				amountOutMin, // amountOutMin
-				ethers.solidityPacked(["address", "uint24", "address"], [tokenInAddress, 3000, WETH_ADDRESS]), // path
-				true, // payerIsUser (user pays the ERC20)
-			]
-		);
-
-		// Unwrap WETH input
-		const unwrapInput = ethers.AbiCoder.defaultAbiCoder().encode(
-			["address", "uint256"],
-			[fromAddress, amountOutMin] // recipient, minimum amount
-		);
-
-		const inputs = [swapInput, unwrapInput];
-
-		const data = universalRouterInterface.encodeFunctionData("execute", [
-			commands,
-			inputs,
-			Math.floor(Date.now() / 1000) + 60 * 20, // 20 minutes deadline
-		]);
-
-		// Auto-calculate gas price
-		const feeInfo = await account.estimateFee({
-			blocks: [1],
-			specific: {
-				from: fromAddress,
-				to: UNIVERSAL_ROUTER,
-				value: "0",
-			},
-		});
-
-		const gasPrice = feeInfo[0].feePerUnit;
-		const gasLimit = 250000; // Higher gas limit for ERC20 to ETH swap (with unwrapping)
-
-		// Check if user has sufficient ETH for gas fees
-		const ethAccountInfo = await account.getAccountInfo({
-			descriptor: fromAddress,
-			details: "basic",
-		});
-		const currentEthBalance = BigInt(ethAccountInfo.balance || "0");
-		const gasCost = BigInt(gasPrice) * BigInt(gasLimit);
-
-		if (currentEthBalance < gasCost) {
-			throw new Error(`Insufficient ETH for gas fees. Required: ${ethers.formatEther(gasCost)} ETH, ` + `Available: ${ethers.formatEther(currentEthBalance)} ETH`);
-		}
-
-		// Build the transaction object (using EIP-1559 format)
-		const transaction = {
-			type: 2,
-			to: UNIVERSAL_ROUTER,
-			value: "0", // No ETH value for ERC20 to ETH swap
-			data: data,
-			nonce: currentNonce,
-			maxFeePerGas: gasPrice, // Use as maxFeePerGas for EIP-1559
-			maxPriorityFeePerGas: Math.ceil(Number(gasPrice) * 0.1).toString(), // 10% of maxFeePerGas as priority fee
-			gasLimit: gasLimit,
-			chainId: fromToken.chainId,
-		};
-
-		// Sign the transaction locally
-		const hash = await wallet.signTransaction(transaction);
-		const txid = await account.pushTransaction(hash); // Broadcast the transaction
-
-		return { txid };
-	} catch (error) {
-		throw new Error(`ERC20 to ETH swap failed: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 
@@ -642,12 +531,12 @@ export const swapTransactionEthereum = async (privateKey: string, fromAddress: s
 			return { txid };
 		} else if (dataFromCoins.type === "ERC20" && dataToCoins.shortcut === "ETH") {
 			// ERC20 to ETH requires token approval first
-			// await createTokenApprovalTransaction(dataFromCoins, privateKey, fromAddress, amount, account);
+			// await swapApproval(privateKey, fromAddress, dataFromCoins, account);
 			const { txid } = await swapERC20ToETH(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account, feeRate);
 			return { txid };
 		} else if (dataFromCoins.type === "ERC20" && dataToCoins.type === "ERC20") {
 			// ERC20 to ERC20 requires token approval first
-			await createTokenApprovalTransaction(dataFromCoins, privateKey, fromAddress, amount, account);
+			// await swapApproval(dataFromCoins, privateKey, fromAddress, amount, account);
 			const { txid } = await swapERC20ToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account, feeRate);
 			return { txid };
 		} else {

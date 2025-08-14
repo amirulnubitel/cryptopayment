@@ -86,7 +86,7 @@ async function swapEthToERC20() {
 async function swapERC20ToETH() {
 	try {
 		const bitcoinConfig: CoinPaymentsConfig = {
-			coins: "USDT",
+			coins: "YFI",
 			network: "mainnet",
 			seed: SAMPLE_MNEMONIC,
 			debug: true,
@@ -96,9 +96,9 @@ async function swapERC20ToETH() {
 
 		const privateKey = "0x17b8dd5e1923b4d7778b95de1eb13d97d03fd7d8c622626fc5781b244d2c3c3d";
 		const fromAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
-		const fromCoins = "USDT";
+		const fromCoins = "YFI";
 		const toCoins = "ETH";
-		const amount = "2";
+		const amount = "0.000162";
 
 		console.log("Creating ERC20 to ETH swap transaction...");
 

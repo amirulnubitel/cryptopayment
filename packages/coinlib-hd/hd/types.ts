@@ -1,4 +1,4 @@
-import { MnemonicWordCount, MnemonicLanguage } from "../mnemonic/types.js";
+import { MnemonicWordCount, MnemonicLanguage } from "../mnemonic/types";
 
 /**
  * Supported coin shortcuts
