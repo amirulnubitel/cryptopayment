@@ -1,17 +1,17 @@
-import { bip32 } from "coinlib-utxo-lib";
-import type { BIP32Interface } from "coinlib-utxo-lib";
-import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, DerivedAccountInfo, NetworkType, CoinLookupOptions } from "coinlib-hd/hd/types";
+import { bip32 } from "../../coinlib-utxo-lib";
+import type { BIP32Interface } from "../../coinlib-utxo-lib";
+import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, DerivedAccountInfo, NetworkType, CoinLookupOptions } from "../../coinlib-hd/hd/types";
 
-import { generateAddress } from "coinlib-hd/hd/address";
+import { generateAddress } from "../../coinlib-hd/hd/address";
 
 // Mnemonic related imports
 import * as bip39 from "bip39";
-import { generateMnemonic } from "coinlib-hd/mnemonic";
-import { MnemonicWordCount, MnemonicLanguage } from "coinlib-hd/mnemonic/types";
+import { generateMnemonic } from "../../coinlib-hd/mnemonic";
+import { MnemonicWordCount, MnemonicLanguage } from "../../coinlib-hd/mnemonic/types";
 
 // Coin data
-import coinsData from "coinlib-hd/files/coins.json";
-import ethCoinsData from "coinlib-hd/files/coins-eth.json";
+import coinsData from "../../coinlib-hd/files/coins.json";
+import ethCoinsData from "../../coinlib-hd/files/coins-eth.json";
 
 /**
  * HD Wallet class for multi-currency support

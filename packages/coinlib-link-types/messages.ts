@@ -1,6 +1,6 @@
-import type { BlockchainSettings, ChannelMessage, SubscriptionAccountInfo } from "coinlib-link-types/common";
-import * as MESSAGES from "coinlib-link-types/constants/messages";
-import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, GetFiatRatesTickersListParams, RpcCallParams } from "coinlib-link-types/params";
+import type { BlockchainSettings, ChannelMessage, SubscriptionAccountInfo } from "../coinlib-link-types/common";
+import * as MESSAGES from "../coinlib-link-types/constants/messages";
+import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, GetFiatRatesTickersListParams, RpcCallParams } from "../coinlib-link-types/params";
 
 // messages sent from blockchain.js to worker
 

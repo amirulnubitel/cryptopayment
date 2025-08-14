@@ -1,4 +1,4 @@
-import { BigNumber, BigNumberValue } from "coinlib-utils/bigNumber";
+import { BigNumber, BigNumberValue } from "../coinlib-utils/bigNumber";
 
 /**
  * Check if two BigNumber values are approximately equal based on relative difference

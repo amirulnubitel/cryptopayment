@@ -1,13 +1,13 @@
-import { BIP32Interface } from "coinlib-utxo-lib/bip32";
-import { CoinInfo, CoinShortcut, DerivedAccountInfo, AccountOptions } from "coinlib-hd/hd/types";
+import { BIP32Interface } from "../../../coinlib-utxo-lib/bip32";
+import { CoinInfo, CoinShortcut, DerivedAccountInfo, AccountOptions } from "../../../coinlib-hd/hd/types";
 
 // Address generation functions
-import { getDerivationPathBitcoin, generateBitcoinAddress, validateBitcoinAddress } from "coinlib-hd/hd/address/bitcoin";
-import { getDerivationPathEthereum, generateEthereumAddress, validateEthereumAddress } from "coinlib-hd/hd/address/ethereum";
-import { getDerivationPathSolana, generateSolanaAddress, validateSolanaAddress } from "coinlib-hd/hd/address/solana";
-import { getDerivationPathCardano, generateCardanoAddress, validateCardanoAddress } from "coinlib-hd/hd/address/cardano";
-import { getDerivationPathRipple, generateRippleAddress, validateRippleAddress } from "coinlib-hd/hd/address/ripple";
-import { getDerivationPathStellar, generateStellarAddress, validateStellarAddress } from "coinlib-hd/hd/address/stellar";
+import { getDerivationPathBitcoin, generateBitcoinAddress, validateBitcoinAddress } from "../../../coinlib-hd/hd/address/bitcoin";
+import { getDerivationPathEthereum, generateEthereumAddress, validateEthereumAddress } from "../../../coinlib-hd/hd/address/ethereum";
+import { getDerivationPathSolana, generateSolanaAddress, validateSolanaAddress } from "../../../coinlib-hd/hd/address/solana";
+import { getDerivationPathCardano, generateCardanoAddress, validateCardanoAddress } from "../../../coinlib-hd/hd/address/cardano";
+import { getDerivationPathRipple, generateRippleAddress, validateRippleAddress } from "../../../coinlib-hd/hd/address/ripple";
+import { getDerivationPathStellar, generateStellarAddress, validateStellarAddress } from "../../../coinlib-hd/hd/address/stellar";
 
 export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, seed: Buffer, entropy: string, accountIndex: number, addressIndex: number, isChange: boolean, coinShortcut: CoinShortcut, options: AccountOptions = {}): DerivedAccountInfo => {
 	const buildAccountInfo = (derivationPath: string, addressResult: { address: string | undefined; publicKey: string; privateKey?: string; xpub: string; xprv?: string }, rewardAddress?: string): DerivedAccountInfo => {

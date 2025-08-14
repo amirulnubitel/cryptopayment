@@ -1,10 +1,10 @@
-import type { BlockchainSettings } from "coinlib-link-types";
-import { MESSAGES, RESPONSES } from "coinlib-link-types/constants";
-import { CustomError } from "coinlib-link-types/constants/errors";
-import type { Events } from "coinlib-link-types/events";
-import type * as MessageTypes from "coinlib-link-types/messages";
-import type * as ResponseTypes from "coinlib-link-types/responses";
-import { Throttler, TypedEmitter, createDeferred, createDeferredManager, createLazy } from "coinlib-utils";
+import type { BlockchainSettings } from "../coinlib-link-types";
+import { MESSAGES, RESPONSES } from "../coinlib-link-types/constants";
+import { CustomError } from "../coinlib-link-types/constants/errors";
+import type { Events } from "../coinlib-link-types/events";
+import type * as MessageTypes from "../coinlib-link-types/messages";
+import type * as ResponseTypes from "../coinlib-link-types/responses";
+import { Throttler, TypedEmitter, createDeferred, createDeferredManager, createLazy } from "../coinlib-utils";
 
 const workerWrapper = (factory: BlockchainSettings["worker"]): Worker | Promise<Worker> => {
 	if (typeof factory === "function") return factory();
@@ -310,6 +310,6 @@ export type BlockchainLinkParams<T extends keyof BlockchainLinkInterface> = Bloc
 export type BlockchainLinkResponse<T extends keyof BlockchainLinkInterface> = BlockchainLinkInterface[T] extends (...args: any[]) => any ? (ReturnType<BlockchainLinkInterface[T]> extends Promise<infer R> ? R : never) : never;
 
 // reexport types
-export type { Message } from "coinlib-link-types/messages";
-export type { Response, BlockEvent, NotificationEvent, FiatRatesEvent } from "coinlib-link-types/responses";
-export type { Address, AccountAddresses, AccountInfo, AccountBalanceHistory, AnonymitySet, BlockchainSettings, FiatRatesBySymbol, ServerInfo, SubscriptionAccountInfo, Target, TokenInfo, TokenTransfer, InternalTransfer, Transaction, TransactionDetail, Utxo } from "coinlib-link-types/common";
+export type { Message } from "../coinlib-link-types/messages";
+export type { Response, BlockEvent, NotificationEvent, FiatRatesEvent } from "../coinlib-link-types/responses";
+export type { Address, AccountAddresses, AccountInfo, AccountBalanceHistory, AnonymitySet, BlockchainSettings, FiatRatesBySymbol, ServerInfo, SubscriptionAccountInfo, Target, TokenInfo, TokenTransfer, InternalTransfer, Transaction, TransactionDetail, Utxo } from "../coinlib-link-types/common";

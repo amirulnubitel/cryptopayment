@@ -1,4 +1,4 @@
-import type { BlockEvent, FiatRatesEvent, MempoolEvent, NotificationEvent } from "coinlib-link-types/responses";
+import type { BlockEvent, FiatRatesEvent, MempoolEvent, NotificationEvent } from "../coinlib-link-types/responses";
 
 export interface Events {
 	connected: undefined;

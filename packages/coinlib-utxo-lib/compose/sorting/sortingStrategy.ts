@@ -1,4 +1,4 @@
-import { CoinSelectSuccess, ComposeChangeAddress, ComposeFinalOutput, ComposeInput, ComposeRequest, ComposedTransaction } from "coinlib-utxo-lib/types";
+import { CoinSelectSuccess, ComposeChangeAddress, ComposeFinalOutput, ComposeInput, ComposeRequest, ComposedTransaction } from "../../../coinlib-utxo-lib/types";
 
 type SortingStrategyParams<Input extends ComposeInput, Change extends ComposeChangeAddress> = {
 	request: ComposeRequest<Input, ComposeFinalOutput, Change>;

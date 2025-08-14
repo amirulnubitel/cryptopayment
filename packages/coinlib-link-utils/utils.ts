@@ -1,7 +1,7 @@
-import type { VinVout } from "coinlib-link-types/blockbook";
-import type { EnhancedVinVout, Transaction } from "coinlib-link-types/common";
-import { isNotUndefined, topologicalSort } from "coinlib-utils";
-import { BigNumber, BigNumberValue } from "coinlib-utils/bigNumber";
+import type { VinVout } from "../coinlib-link-types/blockbook";
+import type { EnhancedVinVout, Transaction } from "../coinlib-link-types/common";
+import { isNotUndefined, topologicalSort } from "../coinlib-utils";
+import { BigNumber, BigNumberValue } from "../coinlib-utils/bigNumber";
 
 export type Addresses = ({ address: string } | string)[] | string;
 

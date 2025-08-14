@@ -1,12 +1,12 @@
-import type { Response, SubscriptionAccountInfo } from "coinlib-link-types";
-import type { AddressNotification, BlockNotification, FiatRatesNotification, MempoolTransactionNotification } from "coinlib-link-types/blockbook";
-import { MESSAGES, RESPONSES } from "coinlib-link-types/constants";
-import { CustomError } from "coinlib-link-types/constants/errors";
-import type * as MessageTypes from "coinlib-link-types/messages";
-import * as utils from "coinlib-link-utils/blockbook";
+import type { Response, SubscriptionAccountInfo } from "../../../coinlib-link-types";
+import type { AddressNotification, BlockNotification, FiatRatesNotification, MempoolTransactionNotification } from "../../../coinlib-link-types/blockbook";
+import { MESSAGES, RESPONSES } from "../../../coinlib-link-types/constants";
+import { CustomError } from "../../../coinlib-link-types/constants/errors";
+import type * as MessageTypes from "../../../coinlib-link-types/messages";
+import * as utils from "../../../coinlib-link-utils/blockbook";
 
-import { BlockbookAPI } from "coinlib-link/workers/blockbook/websocket";
-import { BaseWorker, CONTEXT, ContextType } from "coinlib-link/workers/baseWorker";
+import { BlockbookAPI } from "../../../coinlib-link/workers/blockbook/websocket";
+import { BaseWorker, CONTEXT, ContextType } from "../../../coinlib-link/workers/baseWorker";
 
 type Context = ContextType<BlockbookAPI>;
 type Request<T> = T & Context;

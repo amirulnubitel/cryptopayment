@@ -1,10 +1,10 @@
-import type { Network } from "coinlib-utxo-lib";
-import { getBitcoinNetwork, validateBitcoinAddress } from "coinlib-hd/hd/address/bitcoin";
-import type { CoinInfo } from "coinlib-hd/hd/types";
+import type { Network } from "../../../coinlib-utxo-lib";
+import { getBitcoinNetwork, validateBitcoinAddress } from "../../../coinlib-hd/hd/address/bitcoin";
+import type { CoinInfo } from "../../../coinlib-hd/hd/types";
 import * as bitcoin from "bitcoinjs-lib";
 import * as ecc from "@bitcoinerlab/secp256k1";
 import { ECPairFactory, ECPairInterface } from "ecpair";
-import BlockchainLink from "coinlib-link";
+import BlockchainLink from "../../../coinlib-link";
 
 // Initialize bitcoin-js with secp256k1
 bitcoin.initEccLib(ecc);

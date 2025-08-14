@@ -1,4 +1,4 @@
-import { getMutex } from "coinlib-utils/getMutex";
+import { getMutex } from "../coinlib-utils/getMutex";
 
 /**
  * Ensures that all async actions passed to the returned function are called

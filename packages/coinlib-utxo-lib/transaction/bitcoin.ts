@@ -1,6 +1,6 @@
-import { BufferReader, BufferWriter } from "coinlib-utxo-lib/bufferutils";
-import { isNetworkType } from "coinlib-utxo-lib/networks";
-import { TransactionBase, TransactionOptions } from "coinlib-utxo-lib/transaction/base";
+import { BufferReader, BufferWriter } from "../../coinlib-utxo-lib/bufferutils";
+import { isNetworkType } from "../../coinlib-utxo-lib/networks";
+import { TransactionBase, TransactionOptions } from "../../coinlib-utxo-lib/transaction/base";
 
 const ADVANCED_TRANSACTION_MARKER = 0x00;
 const ADVANCED_TRANSACTION_FLAG = 0x01;

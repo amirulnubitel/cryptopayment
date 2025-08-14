@@ -1,8 +1,8 @@
-import { CoinSelectSuccess, ComposeChangeAddress, ComposeFinalOutput, ComposeInput, ComposeRequest, ComposedTransaction, TransactionInputOutputSortingStrategy } from "coinlib-utxo-lib/types";
-import { bip69SortingStrategy } from "coinlib-utxo-lib/compose/sorting/bip69SortingStrategy";
-import { noneSortingStrategy } from "coinlib-utxo-lib/compose/sorting/noneSortingStrategy";
-import { randomSortingStrategy } from "coinlib-utxo-lib/compose/sorting/randomSortingStrategy";
-import { SortingStrategy } from "coinlib-utxo-lib/compose/sorting/sortingStrategy";
+import { CoinSelectSuccess, ComposeChangeAddress, ComposeFinalOutput, ComposeInput, ComposeRequest, ComposedTransaction, TransactionInputOutputSortingStrategy } from "../../coinlib-utxo-lib/types";
+import { bip69SortingStrategy } from "../../coinlib-utxo-lib/compose/sorting/bip69SortingStrategy";
+import { noneSortingStrategy } from "../../coinlib-utxo-lib/compose/sorting/noneSortingStrategy";
+import { randomSortingStrategy } from "../../coinlib-utxo-lib/compose/sorting/randomSortingStrategy";
+import { SortingStrategy } from "../../coinlib-utxo-lib/compose/sorting/sortingStrategy";
 
 const strategyMap: Record<TransactionInputOutputSortingStrategy, SortingStrategy> = {
 	bip69: bip69SortingStrategy,

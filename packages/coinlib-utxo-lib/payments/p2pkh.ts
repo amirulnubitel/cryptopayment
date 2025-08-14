@@ -5,12 +5,12 @@
 
 import * as ecc from "tiny-secp256k1";
 
-import * as bs58check from "coinlib-utxo-lib/bs58check";
-import * as bcrypto from "coinlib-utxo-lib/crypto";
-import { bitcoin as BITCOIN_NETWORK } from "coinlib-utxo-lib/networks";
-import * as bscript from "coinlib-utxo-lib/script";
-import * as lazy from "coinlib-utxo-lib/payments/lazy";
-import { Payment, PaymentOpts, StackFunction, typeforce } from "coinlib-utxo-lib/types";
+import * as bs58check from "../../coinlib-utxo-lib/bs58check";
+import * as bcrypto from "../../coinlib-utxo-lib/crypto";
+import { bitcoin as BITCOIN_NETWORK } from "../../coinlib-utxo-lib/networks";
+import * as bscript from "../../coinlib-utxo-lib/script";
+import * as lazy from "../../coinlib-utxo-lib/payments/lazy";
+import { Payment, PaymentOpts, StackFunction, typeforce } from "../../coinlib-utxo-lib/types";
 
 const { OPS } = bscript;
 

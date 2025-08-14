@@ -4,9 +4,9 @@
 import { blake2b } from "blakejs";
 import * as varuint from "varuint-bitcoin";
 
-import { BufferReader, BufferWriter, varIntSize } from "coinlib-utxo-lib/bufferutils";
-import { EMPTY_SCRIPT, TransactionBase, TransactionOptions, varSliceSize } from "coinlib-utxo-lib/transaction/base";
-import { hash256 } from "coinlib-utxo-lib/crypto";
+import { BufferReader, BufferWriter, varIntSize } from "../../coinlib-utxo-lib/bufferutils";
+import { EMPTY_SCRIPT, TransactionBase, TransactionOptions, varSliceSize } from "../../coinlib-utxo-lib/transaction/base";
+import { hash256 } from "../../coinlib-utxo-lib/crypto";
 
 const ZCASH_JOINSPLITS_SUPPORT_VERSION = 2;
 const ZCASH_OVERWINTER_VERSION = 3;

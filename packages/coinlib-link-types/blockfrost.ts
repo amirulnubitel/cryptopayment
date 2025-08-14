@@ -1,5 +1,5 @@
-import type { AccountBalanceHistory } from "coinlib-link-types/common";
-import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams } from "coinlib-link-types/params";
+import type { AccountBalanceHistory } from "../coinlib-link-types/common";
+import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams } from "../coinlib-link-types/params";
 
 type TxContentUtxo = {
 	/** Transaction hash */

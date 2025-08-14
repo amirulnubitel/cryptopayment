@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 
-import { WebsocketError } from "coinlib-websocket/client";
+import { WebsocketError } from "../coinlib-websocket/client";
 
 /**
  * Provides `EventEmitter` interface for React Native `WebSocket`,

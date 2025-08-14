@@ -1,4 +1,4 @@
-import { OUTPUT_SCRIPT_LENGTH } from "coinlib-utxo-lib/coinselect/coinselectUtils";
+import { OUTPUT_SCRIPT_LENGTH } from "../coinlib-utxo-lib/coinselect/coinselectUtils";
 
 // transaction header size: 4 byte version
 const _TXSIZE_HEADER = 4;

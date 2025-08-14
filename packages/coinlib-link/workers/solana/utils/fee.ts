@@ -17,8 +17,8 @@ import {
 	pipe,
 } from "@solana/kit";
 
-import { COMPUTE_BUDGET_PROGRAM_ID } from "coinlib-link-utils/solana";
-import { BigNumber } from "coinlib-utils/bigNumber";
+import { COMPUTE_BUDGET_PROGRAM_ID } from "../../../../coinlib-link-utils/solana";
+import { BigNumber } from "../../../../coinlib-utils/bigNumber";
 
 const DEFAULT_COMPUTE_UNIT_PRICE_MICROLAMPORTS = BigInt(300_000); // micro-lamports, value taken from other wallets
 

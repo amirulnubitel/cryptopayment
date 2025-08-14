@@ -9,9 +9,9 @@ import BN from "bn.js";
 import { Int64LE } from "int64-buffer";
 import pushdata from "pushdata-bitcoin";
 import * as varuint from "varuint-bitcoin";
-import { bufferUtils } from "coinlib-utils";
+import { bufferUtils } from "../coinlib-utils";
 
-import * as types from "coinlib-utxo-lib/types";
+import * as types from "../coinlib-utxo-lib/types";
 
 const OUT_OF_RANGE_ERROR = "value out of range";
 

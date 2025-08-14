@@ -4,10 +4,10 @@
 
 import { bech32, bech32m } from "bech32";
 
-import * as bs58check from "coinlib-utxo-lib/bs58check";
-import { bitcoin as BITCOIN_NETWORK, Network } from "coinlib-utxo-lib/networks";
-import * as payments from "coinlib-utxo-lib/payments";
-import * as bscript from "coinlib-utxo-lib/script";
+import * as bs58check from "../coinlib-utxo-lib/bs58check";
+import { bitcoin as BITCOIN_NETWORK, Network } from "../coinlib-utxo-lib/networks";
+import * as payments from "../coinlib-utxo-lib/payments";
+import * as bscript from "../coinlib-utxo-lib/script";
 
 export interface Base58CheckResult {
 	hash: Buffer;

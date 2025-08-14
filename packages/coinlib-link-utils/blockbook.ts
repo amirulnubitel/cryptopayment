@@ -1,8 +1,8 @@
-import type { AccountAddresses, AccountInfo, Address, InternalTransfer, TokenInfo, TokenTransfer, Transaction, Utxo } from "coinlib-link-types";
-import type { AccountInfo as BlockbookAccountInfo, AccountUtxo as BlockbookAccountUtxo, Transaction as BlockbookTransaction, ServerInfo, VinVout } from "coinlib-link-types/blockbook";
-import { BigNumber } from "coinlib-utils/bigNumber";
+import type { AccountAddresses, AccountInfo, Address, InternalTransfer, TokenInfo, TokenTransfer, Transaction, Utxo } from "../coinlib-link-types";
+import type { AccountInfo as BlockbookAccountInfo, AccountUtxo as BlockbookAccountUtxo, Transaction as BlockbookTransaction, ServerInfo, VinVout } from "../coinlib-link-types/blockbook";
+import { BigNumber } from "../coinlib-utils/bigNumber";
 
-import { Addresses, enhanceVinVout, filterTargets, sumVinVout, transformTarget } from "coinlib-link-utils/utils";
+import { Addresses, enhanceVinVout, filterTargets, sumVinVout, transformTarget } from "../coinlib-link-utils/utils";
 
 export const transformServerInfo = (payload: ServerInfo) => ({
 	name: payload.name,

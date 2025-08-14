@@ -1,6 +1,6 @@
-import { convertOutput } from "coinlib-utxo-lib/compose/sorting/convertOutput";
-import { SortingStrategy } from "coinlib-utxo-lib/compose/sorting/sortingStrategy";
-import { CoinSelectOutputFinal, ComposeInput } from "coinlib-utxo-lib/types";
+import { convertOutput } from "../../../coinlib-utxo-lib/compose/sorting/convertOutput";
+import { SortingStrategy } from "../../../coinlib-utxo-lib/compose/sorting/sortingStrategy";
+import { CoinSelectOutputFinal, ComposeInput } from "../../../coinlib-utxo-lib/types";
 
 function inputComparator(a: ComposeInput, b: ComposeInput) {
 	return Buffer.from(a.txid, "hex").compare(Buffer.from(b.txid, "hex")) || a.vout - b.vout;

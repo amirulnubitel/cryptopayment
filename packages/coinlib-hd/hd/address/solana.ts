@@ -1,4 +1,4 @@
-import type { CoinInfo } from "coinlib-hd/hd/types";
+import type { CoinInfo } from "../../../coinlib-hd/hd/types";
 import { Keypair as SolanaKeypair, PublicKey } from "@solana/web3.js";
 import { derivePath } from "ed25519-hd-key";
 

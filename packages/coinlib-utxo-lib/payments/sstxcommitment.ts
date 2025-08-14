@@ -1,9 +1,9 @@
-import * as bs58check from "coinlib-utxo-lib/bs58check";
-import { BufferWriter } from "coinlib-utxo-lib/bufferutils";
-import { decred as DECRED_NETWORK } from "coinlib-utxo-lib/networks";
-import * as bscript from "coinlib-utxo-lib/script";
-import * as lazy from "coinlib-utxo-lib/payments/lazy";
-import { Payment, PaymentOpts, Stack, typeforce } from "coinlib-utxo-lib/types";
+import * as bs58check from "../../coinlib-utxo-lib/bs58check";
+import { BufferWriter } from "../../coinlib-utxo-lib/bufferutils";
+import { decred as DECRED_NETWORK } from "../../coinlib-utxo-lib/networks";
+import * as bscript from "../../coinlib-utxo-lib/script";
+import * as lazy from "../../coinlib-utxo-lib/payments/lazy";
+import { Payment, PaymentOpts, Stack, typeforce } from "../../coinlib-utxo-lib/types";
 
 const { OPS } = bscript;
 

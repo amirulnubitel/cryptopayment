@@ -1,11 +1,11 @@
-import { Target, TokenTransfer, Transaction } from "coinlib-link-types";
-import type { StakeType, TokenInfo, TokenStandard } from "coinlib-link-types";
-import { SolanaTokenAccountInfo, TokenDetailByMint } from "coinlib-link-types/solana";
-import { arrayPartition } from "coinlib-utils";
-import { BigNumber } from "coinlib-utils/bigNumber";
+import { Target, TokenTransfer, Transaction } from "../coinlib-link-types";
+import type { StakeType, TokenInfo, TokenStandard } from "../coinlib-link-types";
+import { SolanaTokenAccountInfo, TokenDetailByMint } from "../coinlib-link-types/solana";
+import { arrayPartition } from "../coinlib-utils";
+import { BigNumber } from "../coinlib-utils/bigNumber";
 
-import type { AccountInfo, Address, ParsedAccountData, ParsedInstruction, ParsedTransactionWithMeta, PartiallyDecodedInstruction, SolanaValidParsedTxWithMeta } from "coinlib-link-utils/solana-types";
-import { formatTokenSymbol } from "coinlib-link-utils/utils";
+import type { AccountInfo, Address, ParsedAccountData, ParsedInstruction, ParsedTransactionWithMeta, PartiallyDecodedInstruction, SolanaValidParsedTxWithMeta } from "../coinlib-link-utils/solana-types";
+import { formatTokenSymbol } from "../coinlib-link-utils/utils";
 
 export type ApiTokenAccount = {
 	account: AccountInfo<ParsedAccountData>;

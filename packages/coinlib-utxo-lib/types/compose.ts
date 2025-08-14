@@ -1,5 +1,5 @@
-import type { Network } from "coinlib-utxo-lib/networks";
-import type { CoinSelectPaymentType } from "coinlib-utxo-lib/types/coinselect";
+import type { Network } from "../../coinlib-utxo-lib/networks";
+import type { CoinSelectPaymentType } from "../../coinlib-utxo-lib/types/coinselect";
 
 // UTXO == unspent transaction output = all I can spend
 export interface ComposeInput {

@@ -1,5 +1,5 @@
-import { deriveAddresses } from "coinlib-utxo-lib/derivation";
-import type { Network } from "coinlib-utxo-lib/networks";
+import { deriveAddresses } from "../coinlib-utxo-lib/derivation";
+import type { Network } from "../coinlib-utxo-lib/networks";
 
 const DISCOVERY_LOOKOUT = 20;
 

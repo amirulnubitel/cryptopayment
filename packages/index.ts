@@ -1,14 +1,14 @@
 // Main entry point for coinlib-sdk
-export * from "coinlib";
-export { default } from "coinlib";
-export { Coinlib } from "coinlib";
-export type { CoinlibConfig } from "coinlib";
+export * from "./coinlib";
+export { default } from "./coinlib";
+export { Coinlib } from "./coinlib";
+export type { CoinlibConfig } from "./coinlib";
 
 // Re-export types that users might need
-export type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "coinlib-hd/hd/types";
+export type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "./coinlib-hd/hd/types";
 
-export type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "coinlib-hd/mnemonic/types";
+export type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "./coinlib-hd/mnemonic/types";
 
-export type { SocksProxyAgentOptions, ServerInfo, AccountInfo, Transaction, TokenInfo } from "coinlib-link-types/common";
+export type { SocksProxyAgentOptions, ServerInfo, AccountInfo, Transaction, TokenInfo } from "./coinlib-link-types/common";
 
-export type { AccountInfoParams } from "coinlib-link-types";
+export type { AccountInfoParams } from "./coinlib-link-types";

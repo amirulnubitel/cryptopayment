@@ -1,4 +1,4 @@
-import { throwError } from "coinlib-utils/throwError";
+import { throwError } from "../coinlib-utils/throwError";
 
 type VersionArray = [number, number, number];
 type VersionInput = VersionArray | string;

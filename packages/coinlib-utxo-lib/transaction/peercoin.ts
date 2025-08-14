@@ -1,5 +1,5 @@
-import { BufferReader, BufferWriter } from "coinlib-utxo-lib/bufferutils";
-import { TransactionBase, TransactionOptions } from "coinlib-utxo-lib/transaction/base";
+import { BufferReader, BufferWriter } from "../../coinlib-utxo-lib/bufferutils";
+import { TransactionBase, TransactionOptions } from "../../coinlib-utxo-lib/transaction/base";
 
 function toBuffer(tx: TransactionBase, buffer?: Buffer, initialOffset?: number) {
 	if (!buffer) buffer = Buffer.allocUnsafe(tx.byteLength(false));

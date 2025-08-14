@@ -1,6 +1,6 @@
 import BN from "bn.js";
 
-import { TransactionInputOutputSortingStrategy } from "coinlib-utxo-lib/types/compose";
+import { TransactionInputOutputSortingStrategy } from "../../coinlib-utxo-lib/types/compose";
 
 export type CoinSelectPaymentType = "p2pkh" | "p2sh" | "p2tr" | "p2wpkh" | "p2wsh";
 

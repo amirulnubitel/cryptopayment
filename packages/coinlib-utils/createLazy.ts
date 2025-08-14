@@ -1,4 +1,4 @@
-import { Deferred, createDeferred } from "coinlib-utils/createDeferred";
+import { Deferred, createDeferred } from "../coinlib-utils/createDeferred";
 
 export const createLazy = <T, TArgs extends Array<any>>(initLazy: (...args: TArgs) => Promise<T>, disposeLazy?: (t: T) => void) => {
 	let value: T | undefined;

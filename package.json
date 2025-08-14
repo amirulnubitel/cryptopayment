@@ -1,6 +1,6 @@
 {
 	"name": "coinlib-sdk",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "A unified multi-cryptocurrency wallet, transaction and payments library supporting Bitcoin, Ethereum, Ripple, Stellar, ERC20, Solana, Litecoin, Bitcoin Cash, and Dogecoin",
 	"main": "dist/index.js",
 	"module": "dist/index.js",
@@ -10,6 +10,51 @@
 			"import": "./dist/index.js",
 			"require": "./dist/index.js",
 			"types": "./dist/index.d.ts"
+		},
+		"./coinlib": {
+			"import": "./dist/coinlib/index.js",
+			"require": "./dist/coinlib/index.js",
+			"types": "./dist/coinlib/index.d.ts"
+		},
+		"./coinlib-hd": {
+			"import": "./dist/coinlib-hd/index.js",
+			"require": "./dist/coinlib-hd/index.js",
+			"types": "./dist/coinlib-hd/index.d.ts"
+		},
+		"./coinlib-link": {
+			"import": "./dist/coinlib-link/index.js",
+			"require": "./dist/coinlib-link/index.js",
+			"types": "./dist/coinlib-link/index.d.ts"
+		},
+		"./coinlib-link-types": {
+			"import": "./dist/coinlib-link-types/index.js",
+			"require": "./dist/coinlib-link-types/index.js",
+			"types": "./dist/coinlib-link-types/index.d.ts"
+		},
+		"./coinlib-link-utils": {
+			"import": "./dist/coinlib-link-utils/index.js",
+			"require": "./dist/coinlib-link-utils/index.js",
+			"types": "./dist/coinlib-link-utils/index.d.ts"
+		},
+		"./coinlib-type-utils": {
+			"import": "./dist/coinlib-type-utils/index.js",
+			"require": "./dist/coinlib-type-utils/index.js",
+			"types": "./dist/coinlib-type-utils/index.d.ts"
+		},
+		"./coinlib-utils": {
+			"import": "./dist/coinlib-utils/index.js",
+			"require": "./dist/coinlib-utils/index.js",
+			"types": "./dist/coinlib-utils/index.d.ts"
+		},
+		"./coinlib-utxo-lib": {
+			"import": "./dist/coinlib-utxo-lib/index.js",
+			"require": "./dist/coinlib-utxo-lib/index.js",
+			"types": "./dist/coinlib-utxo-lib/index.d.ts"
+		},
+		"./coinlib-websocket": {
+			"import": "./dist/coinlib-websocket/index.js",
+			"require": "./dist/coinlib-websocket/index.js",
+			"types": "./dist/coinlib-websocket/index.d.ts"
 		},
 		"./package.json": "./package.json"
 	},

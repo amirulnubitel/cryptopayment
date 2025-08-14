@@ -1,7 +1,7 @@
 import BN from "bn.js";
 
-import { CoinSelectAlgorithm, CoinSelectInput, CoinSelectResult } from "coinlib-utxo-lib/types";
-import { OUTPUT_SCRIPT_LENGTH, ZERO, bignumberOrNaN, finalize, getDustAmount, getFeeForBytes, inputBytes, outputBytes, sumOrNaN, transactionBytes } from "coinlib-utxo-lib/coinselect/coinselectUtils";
+import { CoinSelectAlgorithm, CoinSelectInput, CoinSelectResult } from "../../../coinlib-utxo-lib/types";
+import { OUTPUT_SCRIPT_LENGTH, ZERO, bignumberOrNaN, finalize, getDustAmount, getFeeForBytes, inputBytes, outputBytes, sumOrNaN, transactionBytes } from "../../../coinlib-utxo-lib/coinselect/coinselectUtils";
 
 const MAX_TRIES = 1000000;
 

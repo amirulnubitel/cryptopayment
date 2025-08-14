@@ -2,9 +2,9 @@
 
 import * as varuint from "varuint-bitcoin";
 
-import { BufferReader, BufferWriter } from "coinlib-utxo-lib/bufferutils";
-import * as bcrypto from "coinlib-utxo-lib/crypto";
-import { EMPTY_SCRIPT, TransactionBase, TransactionOptions, varSliceSize } from "coinlib-utxo-lib/transaction/base";
+import { BufferReader, BufferWriter } from "../../coinlib-utxo-lib/bufferutils";
+import * as bcrypto from "../../coinlib-utxo-lib/crypto";
+import { EMPTY_SCRIPT, TransactionBase, TransactionOptions, varSliceSize } from "../../coinlib-utxo-lib/transaction/base";
 
 const DECRED_TX_VERSION = 1;
 const DECRED_TX_SERIALIZE_FULL = 0;

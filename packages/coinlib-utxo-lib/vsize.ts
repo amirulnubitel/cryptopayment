@@ -1,7 +1,7 @@
-import * as BitcoinJsAddress from "coinlib-utxo-lib/address";
-import { getAddressType } from "coinlib-utxo-lib/address";
-import { INPUT_SCRIPT_LENGTH, transactionBytes } from "coinlib-utxo-lib/coinselect/coinselectUtils";
-import type { Network } from "coinlib-utxo-lib/networks";
+import * as BitcoinJsAddress from "../coinlib-utxo-lib/address";
+import { getAddressType } from "../coinlib-utxo-lib/address";
+import { INPUT_SCRIPT_LENGTH, transactionBytes } from "../coinlib-utxo-lib/coinselect/coinselectUtils";
+import type { Network } from "../coinlib-utxo-lib/networks";
 
 const isKnownInputAddress = (type: string): type is keyof typeof INPUT_SCRIPT_LENGTH => type in INPUT_SCRIPT_LENGTH;
 

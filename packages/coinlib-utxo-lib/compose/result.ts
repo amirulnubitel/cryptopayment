@@ -1,8 +1,8 @@
 import BN from "bn.js";
 
-import { createTransaction } from "coinlib-utxo-lib/compose/transaction";
-import { transactionBytes } from "coinlib-utxo-lib/coinselect/coinselectUtils";
-import { COMPOSE_ERROR_TYPES, CoinSelectRequest, CoinSelectResult, ComposeChangeAddress, ComposeFinalOutput, ComposeInput, ComposeNotFinalOutput, ComposeOutput, ComposeRequest, ComposeResult, ComposeResultError, ComposeResultFinal } from "coinlib-utxo-lib/types";
+import { createTransaction } from "../../coinlib-utxo-lib/compose/transaction";
+import { transactionBytes } from "../../coinlib-utxo-lib/coinselect/coinselectUtils";
+import { COMPOSE_ERROR_TYPES, CoinSelectRequest, CoinSelectResult, ComposeChangeAddress, ComposeFinalOutput, ComposeInput, ComposeNotFinalOutput, ComposeOutput, ComposeRequest, ComposeResult, ComposeResultError, ComposeResultFinal } from "../../coinlib-utxo-lib/types";
 
 export function getErrorResult(error: unknown): ComposeResultError {
 	const message = error instanceof Error ? error.message : `${error}`;

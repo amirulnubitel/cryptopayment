@@ -1,10 +1,10 @@
 import bs58 from "bs58";
 
-import { throwError } from "coinlib-utils";
+import { throwError } from "../coinlib-utils";
 
-import { fromBase58 } from "coinlib-utxo-lib/bip32";
-import { Network, bitcoin } from "coinlib-utxo-lib/networks";
-import { p2pkh, p2sh, p2tr, p2wpkh } from "coinlib-utxo-lib/payments";
+import { fromBase58 } from "../coinlib-utxo-lib/bip32";
+import { Network, bitcoin } from "../coinlib-utxo-lib/networks";
+import { p2pkh, p2sh, p2tr, p2wpkh } from "../coinlib-utxo-lib/payments";
 
 const BIP32_PAYMENT_TYPES = {
 	0x0488b21e: "p2pkh", // 76067358, xpub

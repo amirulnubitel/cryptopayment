@@ -1,6 +1,6 @@
-import { validateSolanaAddress, createKeypairFromPrivateKey } from "coinlib-hd/hd/address/solana";
-import type { CoinInfo } from "coinlib-hd/hd/types";
-import BlockchainLink from "coinlib-link";
+import { validateSolanaAddress, createKeypairFromPrivateKey } from "../../../coinlib-hd/hd/address/solana";
+import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import BlockchainLink from "../../../coinlib-link";
 import { Connection, PublicKey, SystemProgram, Transaction, LAMPORTS_PER_SOL } from "@solana/web3.js";
 
 export const signTransactionSolana = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {

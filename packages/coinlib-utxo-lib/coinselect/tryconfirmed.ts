@@ -1,5 +1,5 @@
-import { MINIMAL_COINBASE_CONFIRMATIONS, filterCoinbase } from "coinlib-utxo-lib/coinselect/coinselectUtils";
-import { CoinSelectAlgorithm, CoinSelectInput, CoinSelectOptions } from "coinlib-utxo-lib/types";
+import { MINIMAL_COINBASE_CONFIRMATIONS, filterCoinbase } from "../../coinlib-utxo-lib/coinselect/coinselectUtils";
+import { CoinSelectAlgorithm, CoinSelectInput, CoinSelectOptions } from "../../coinlib-utxo-lib/types";
 
 function filterUtxos(utxos: CoinSelectInput[], minConfOwn: number, minConfOther: number) {
 	const usable: CoinSelectInput[] = [];

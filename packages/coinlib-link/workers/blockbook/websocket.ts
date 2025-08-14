@@ -1,9 +1,9 @@
-import type { AddressNotification, BlockNotification, FiatRatesNotification, FilterRequestParams, MempoolTransactionNotification, Send } from "coinlib-link-types/blockbook";
-import { CustomError } from "coinlib-link-types/constants/errors";
-import type { GetCurrentFiatRates, GetFiatRatesForTimestamps, GetFiatRatesTickersList } from "coinlib-link-types/messages";
-import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams, RpcCallParams } from "coinlib-link-types/params";
+import type { AddressNotification, BlockNotification, FiatRatesNotification, FilterRequestParams, MempoolTransactionNotification, Send } from "../../../coinlib-link-types/blockbook";
+import { CustomError } from "../../../coinlib-link-types/constants/errors";
+import type { GetCurrentFiatRates, GetFiatRatesForTimestamps, GetFiatRatesTickersList } from "../../../coinlib-link-types/messages";
+import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams, RpcCallParams } from "../../../coinlib-link-types/params";
 
-import { BaseWebsocket } from "coinlib-link/workers/baseWebsocket";
+import { BaseWebsocket } from "../../../coinlib-link/workers/baseWebsocket";
 
 interface BlockbookEvents {
 	block: BlockNotification;

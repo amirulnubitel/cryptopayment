@@ -1,7 +1,7 @@
 import BN from "bn.js";
 
-import { CoinSelectInput, CoinSelectOptions, CoinSelectOutput, CoinSelectResult } from "coinlib-utxo-lib/types";
-import { MINIMAL_COINBASE_CONFIRMATIONS, ZERO, bignumberOrNaN, filterCoinbase, finalize, getDustAmount, getFee, sumOrNaN } from "coinlib-utxo-lib/coinselect/coinselectUtils";
+import { CoinSelectInput, CoinSelectOptions, CoinSelectOutput, CoinSelectResult } from "../../../coinlib-utxo-lib/types";
+import { MINIMAL_COINBASE_CONFIRMATIONS, ZERO, bignumberOrNaN, filterCoinbase, finalize, getDustAmount, getFee, sumOrNaN } from "../../../coinlib-utxo-lib/coinselect/coinselectUtils";
 
 // split utxos between each output, ignores outputs with .value defined
 export function split(utxosOrig: CoinSelectInput[], outputs: CoinSelectOutput[], feeRate: number, options: CoinSelectOptions): CoinSelectResult {

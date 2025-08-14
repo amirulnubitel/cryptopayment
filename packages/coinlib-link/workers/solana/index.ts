@@ -37,21 +37,21 @@ import {
 import { getTokenSize as _getTokenSize } from "@solana-program/token";
 import { getTokenSize as _getToken2022Size } from "@solana-program/token-2022";
 
-import type { AccountInfo, Response, SubscriptionAccountInfo, TokenInfo, Transaction } from "coinlib-link-types";
-import { MESSAGES, RESPONSES } from "coinlib-link-types/constants";
-import { CustomError } from "coinlib-link-types/constants/errors";
-import type * as MessageTypes from "coinlib-link-types/messages";
-import type { SolanaTokenAccountInfo, TokenDetailByMint } from "coinlib-link-types/solana";
-import { solanaUtils } from "coinlib-link-utils";
-import { type TokenProgramName, tokenProgramsInfo, transformTokenInfo } from "coinlib-link-utils/solana";
-import type { ParsedTransactionWithMeta, SolanaValidParsedTxWithMeta } from "coinlib-link-utils/solana-types";
-import { IntervalId } from "coinlib-type-utils";
-import { BigNumber, createDeferred, createLazy } from "coinlib-utils";
+import type { AccountInfo, Response, SubscriptionAccountInfo, TokenInfo, Transaction } from "../../../coinlib-link-types";
+import { MESSAGES, RESPONSES } from "../../../coinlib-link-types/constants";
+import { CustomError } from "../../../coinlib-link-types/constants/errors";
+import type * as MessageTypes from "../../../coinlib-link-types/messages";
+import type { SolanaTokenAccountInfo, TokenDetailByMint } from "../../../coinlib-link-types/solana";
+import { solanaUtils } from "../../../coinlib-link-utils";
+import { type TokenProgramName, tokenProgramsInfo, transformTokenInfo } from "../../../coinlib-link-utils/solana";
+import type { ParsedTransactionWithMeta, SolanaValidParsedTxWithMeta } from "../../../coinlib-link-utils/solana-types";
+import { IntervalId } from "../../../coinlib-type-utils";
+import { BigNumber, createDeferred, createLazy } from "../../../coinlib-utils";
 
-import { BaseWorker, CONTEXT, ContextType } from "coinlib-link/workers/baseWorker";
-import { getBaseFee, getPriorityFee } from "coinlib-link/workers/solana/utils/fee";
-import { ThrottledTransportOptions, getThrottledTransport } from "coinlib-link/workers/solana/utils/getThrottledTransport";
-import { STAKE_ACCOUNT_V2_SIZE, getSolanaStakingData } from "coinlib-link/workers/solana/utils/stakingAccounts";
+import { BaseWorker, CONTEXT, ContextType } from "../../../coinlib-link/workers/baseWorker";
+import { getBaseFee, getPriorityFee } from "../../../coinlib-link/workers/solana/utils/fee";
+import { ThrottledTransportOptions, getThrottledTransport } from "../../../coinlib-link/workers/solana/utils/getThrottledTransport";
+import { STAKE_ACCOUNT_V2_SIZE, getSolanaStakingData } from "../../../coinlib-link/workers/solana/utils/stakingAccounts";
 
 const THROTTLE_OPTIONS: ThrottledTransportOptions = {
 	maxRps: 4,

@@ -1,8 +1,8 @@
-import type { Block, MempoolTransactionNotification } from "coinlib-link-types/blockbook";
-import { Eip1559Fees } from "coinlib-link-types/blockbook-api";
-import type { AccountBalanceHistory, AccountInfo, ChannelMessage, FiatRatesBySymbol, ServerInfo, Transaction, Utxo } from "coinlib-link-types/common";
-import { HANDSHAKE } from "coinlib-link-types/constants/messages";
-import * as RESPONSES from "coinlib-link-types/constants/responses";
+import type { Block, MempoolTransactionNotification } from "../coinlib-link-types/blockbook";
+import { Eip1559Fees } from "../coinlib-link-types/blockbook-api";
+import type { AccountBalanceHistory, AccountInfo, ChannelMessage, FiatRatesBySymbol, ServerInfo, Transaction, Utxo } from "../coinlib-link-types/common";
+import { HANDSHAKE } from "../coinlib-link-types/constants/messages";
+import * as RESPONSES from "../coinlib-link-types/constants/responses";
 
 // messages sent from worker to blockchain.js
 

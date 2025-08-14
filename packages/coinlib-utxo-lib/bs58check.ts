@@ -1,9 +1,9 @@
 import bs58 from "bs58";
 import bs58check from "bs58check";
 
-import { isCashAddress, toCashAddress, toLegacyAddress } from "coinlib-utxo-lib/bchUtils";
-import { blake256 } from "coinlib-utxo-lib/crypto";
-import { bitcoin as BITCOIN_NETWORK, isNetworkType } from "coinlib-utxo-lib/networks";
+import { isCashAddress, toCashAddress, toLegacyAddress } from "../coinlib-utxo-lib/bchUtils";
+import { blake256 } from "../coinlib-utxo-lib/crypto";
+import { bitcoin as BITCOIN_NETWORK, isNetworkType } from "../coinlib-utxo-lib/networks";
 
 export function decodeBlake(buffer: Buffer) {
 	const want = buffer.subarray(-4);

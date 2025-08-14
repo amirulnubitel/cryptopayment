@@ -1,5 +1,5 @@
 import * as bip39 from "bip39";
-import { MnemonicWordCount, MnemonicGenerationOptions, MnemonicValidationOptions, MnemonicValidationResult, MnemonicLanguage, ENTROPY_MAPPING, MnemonicErrorType } from "coinlib-hd/mnemonic/types";
+import { MnemonicWordCount, MnemonicGenerationOptions, MnemonicValidationOptions, MnemonicValidationResult, MnemonicLanguage, ENTROPY_MAPPING, MnemonicErrorType } from "../../coinlib-hd/mnemonic/types";
 
 /**
  * Generate a new mnemonic phrase

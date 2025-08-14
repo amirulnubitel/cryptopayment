@@ -2,7 +2,7 @@
 
 import * as bip66 from "bip66";
 
-import * as types from "coinlib-utxo-lib/types";
+import * as types from "../../coinlib-utxo-lib/types";
 
 const ZERO = Buffer.alloc(1, 0);
 

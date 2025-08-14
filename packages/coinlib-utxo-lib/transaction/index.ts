@@ -7,13 +7,13 @@
 // - added new fields: network, type, timestamp, expiry.
 // - added new methods: getExtraData, getSpecificData.
 
-import { isNetworkType } from "coinlib-utxo-lib/networks";
-import { TransactionBase, TransactionOptions, isCoinbaseHash } from "coinlib-utxo-lib/transaction/base";
-import * as bitcoin from "coinlib-utxo-lib/transaction/bitcoin";
-import * as dash from "coinlib-utxo-lib/transaction/dash";
-import * as decred from "coinlib-utxo-lib/transaction/decred";
-import * as peercoin from "coinlib-utxo-lib/transaction/peercoin";
-import * as zcash from "coinlib-utxo-lib/transaction/zcash";
+import { isNetworkType } from "../../coinlib-utxo-lib/networks";
+import { TransactionBase, TransactionOptions, isCoinbaseHash } from "../../coinlib-utxo-lib/transaction/base";
+import * as bitcoin from "../../coinlib-utxo-lib/transaction/bitcoin";
+import * as dash from "../../coinlib-utxo-lib/transaction/dash";
+import * as decred from "../../coinlib-utxo-lib/transaction/decred";
+import * as peercoin from "../../coinlib-utxo-lib/transaction/peercoin";
+import * as zcash from "../../coinlib-utxo-lib/transaction/zcash";
 
 export type TxOptions = TransactionOptions & {
 	txSpecific?: dash.DashSpecific | zcash.ZcashSpecific;
@@ -48,5 +48,5 @@ class Transaction extends TransactionBase<dash.DashSpecific | zcash.ZcashSpecifi
 	}
 }
 
-export type { TransactionOptions } from "coinlib-utxo-lib/transaction/base";
+export type { TransactionOptions } from "../../coinlib-utxo-lib/transaction/base";
 export { Transaction };

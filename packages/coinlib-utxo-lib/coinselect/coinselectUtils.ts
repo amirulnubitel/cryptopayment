@@ -1,7 +1,7 @@
 import BN from "bn.js";
 
-import { Network, isNetworkType } from "coinlib-utxo-lib/networks";
-import { CoinSelectAlgorithm, CoinSelectInput, CoinSelectOptions, CoinSelectOutput, CoinSelectOutputFinal, CoinSelectPaymentType } from "coinlib-utxo-lib/types";
+import { Network, isNetworkType } from "../../coinlib-utxo-lib/networks";
+import { CoinSelectAlgorithm, CoinSelectInput, CoinSelectOptions, CoinSelectOutput, CoinSelectOutputFinal, CoinSelectPaymentType } from "../../coinlib-utxo-lib/types";
 
 export const ZERO = new BN(0);
 

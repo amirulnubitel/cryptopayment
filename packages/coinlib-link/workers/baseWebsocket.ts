@@ -1,5 +1,5 @@
-import { CustomError } from "coinlib-link-types/constants/errors";
-import { WebsocketClient, WebsocketRequest, WebsocketResponse } from "coinlib-websocket";
+import { CustomError } from "../../coinlib-link-types/constants/errors";
+import { WebsocketClient, WebsocketRequest, WebsocketResponse } from "../../coinlib-websocket";
 
 interface Subscription<T> {
 	id: string;

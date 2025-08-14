@@ -1,9 +1,9 @@
 // upstream: https://github.com/bitcoinjs/bitcoinjs-lib/blob/master/ts_src/payments/embed.ts
 
-import { bitcoin as BITCOIN_NETWORK } from "coinlib-utxo-lib/networks";
-import * as bscript from "coinlib-utxo-lib/script";
-import * as lazy from "coinlib-utxo-lib/payments/lazy";
-import { Payment, PaymentOpts, Stack, typeforce } from "coinlib-utxo-lib/types";
+import { bitcoin as BITCOIN_NETWORK } from "../../coinlib-utxo-lib/networks";
+import * as bscript from "../../coinlib-utxo-lib/script";
+import * as lazy from "../../coinlib-utxo-lib/payments/lazy";
+import { Payment, PaymentOpts, Stack, typeforce } from "../../coinlib-utxo-lib/types";
 
 const { OPS } = bscript;
 

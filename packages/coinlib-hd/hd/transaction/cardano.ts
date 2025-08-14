@@ -1,5 +1,5 @@
-import { validateCardanoAddress } from "coinlib-hd/hd/address/cardano";
-import BlockchainLink from "coinlib-link";
+import { validateCardanoAddress } from "../../../coinlib-hd/hd/address/cardano";
+import BlockchainLink from "../../../coinlib-link";
 import * as CSL from "@emurgo/cardano-serialization-lib-nodejs";
 
 export const signTransactionCardano = async (privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {

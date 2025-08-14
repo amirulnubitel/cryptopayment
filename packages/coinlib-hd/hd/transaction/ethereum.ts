@@ -1,7 +1,7 @@
-import { validateEthereumAddress } from "coinlib-hd/hd/address/ethereum";
-import type { CoinInfo } from "coinlib-hd/hd/types";
+import { validateEthereumAddress } from "../../../coinlib-hd/hd/address/ethereum";
+import type { CoinInfo } from "../../../coinlib-hd/hd/types";
 import * as ethers from "ethers";
-import BlockchainLink from "coinlib-link";
+import BlockchainLink from "../../../coinlib-link";
 
 /**
  * Ethereum transaction utilities for local signing without provider

@@ -1,4 +1,4 @@
-import type { CoinInfo, NetworkType } from "coinlib-hd/hd/types";
+import type { CoinInfo, NetworkType } from "../../../coinlib-hd/hd/types";
 import * as CSL from "@emurgo/cardano-serialization-lib-nodejs";
 
 /**

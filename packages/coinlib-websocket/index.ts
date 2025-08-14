@@ -1,1 +1,1 @@
-export { WebsocketClient, type WebsocketRequest, type WebsocketResponse } from "coinlib-websocket/client";
+export { WebsocketClient, type WebsocketRequest, type WebsocketResponse } from "./client";

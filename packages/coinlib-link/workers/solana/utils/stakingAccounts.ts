@@ -2,7 +2,7 @@ import { Rpc, RpcMainnet, SolanaRpcApiMainnet, parseBase64RpcAccount } from "@so
 import type { Base58EncodedBytes } from "@solana/rpc-types";
 import { STAKE_PROGRAM_ADDRESS, StakeStateAccount, StakeStateV2, decodeStakeStateAccount } from "@solana-program/stake";
 
-import { SolanaStakingAccount, StakeState } from "coinlib-link-types/solana";
+import { SolanaStakingAccount, StakeState } from "../../../../coinlib-link-types/solana";
 
 export const STAKE_ACCOUNT_V2_SIZE = 200;
 export const FILTER_DATA_SIZE = 200n;

@@ -1,4 +1,4 @@
-import { Log, LogMessage, LogWriter } from "coinlib-utils/logs";
+import { Log, LogMessage, LogWriter } from "../coinlib-utils/logs";
 
 export class LogsManager {
 	logs: { [k: string]: Log } = {};

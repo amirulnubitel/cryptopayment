@@ -1,7 +1,7 @@
-import { arrayShuffle, getRandomInt } from "coinlib-utils";
+import { arrayShuffle, getRandomInt } from "../../../coinlib-utils";
 
-import { convertOutput } from "coinlib-utxo-lib/compose/sorting/convertOutput";
-import { SortingStrategy } from "coinlib-utxo-lib/compose/sorting/sortingStrategy";
+import { convertOutput } from "../../../coinlib-utxo-lib/compose/sorting/convertOutput";
+import { SortingStrategy } from "../../../coinlib-utxo-lib/compose/sorting/sortingStrategy";
 
 export const randomSortingStrategy: SortingStrategy = ({ result, request, convertedInputs }) => {
 	const nonChangeOutputPermutation: number[] = [];

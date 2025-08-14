@@ -1,4 +1,4 @@
-import { CoinSelectOutputFinal, ComposeChangeAddress, ComposeFinalOutput } from "coinlib-utxo-lib/types";
+import { CoinSelectOutputFinal, ComposeChangeAddress, ComposeFinalOutput } from "../../../coinlib-utxo-lib/types";
 
 export const convertOutput = (selectedOutput: CoinSelectOutputFinal, composeOutput: ComposeFinalOutput | ({ type: "change" } & ComposeChangeAddress)) => {
 	if (composeOutput.type === "change") {

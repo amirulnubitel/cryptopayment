@@ -1,4 +1,4 @@
-import { IntervalId } from "coinlib-type-utils";
+import { IntervalId } from "../coinlib-type-utils";
 
 export class Throttler {
 	private readonly delay: number;

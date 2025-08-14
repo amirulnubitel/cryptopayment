@@ -1,5 +1,5 @@
-import { convertOutput } from "coinlib-utxo-lib/compose/sorting/convertOutput";
-import { SortingStrategy } from "coinlib-utxo-lib/compose/sorting/sortingStrategy";
+import { convertOutput } from "../../../coinlib-utxo-lib/compose/sorting/convertOutput";
+import { SortingStrategy } from "../../../coinlib-utxo-lib/compose/sorting/sortingStrategy";
 
 export const noneSortingStrategy: SortingStrategy = ({ result, request, convertedInputs }) => {
 	const convertedOutputs = result.outputs.map((output, index) => {

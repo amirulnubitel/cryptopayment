@@ -1,4 +1,4 @@
-import type { Network } from "coinlib-utxo-lib/networks";
+import type { Network } from "../../coinlib-utxo-lib/networks";
 
 export type PaymentName =
 	| "p2pk"

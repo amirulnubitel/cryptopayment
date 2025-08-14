@@ -1,7 +1,7 @@
 import BN from "bn.js";
 
-import { CoinSelectAlgorithm, CoinSelectInput, CoinSelectResult } from "coinlib-utxo-lib/types";
-import { ZERO, bignumberOrNaN, finalize, getFee, getFeeForBytes, inputBytes, sumOrNaN } from "coinlib-utxo-lib/coinselect/coinselectUtils";
+import { CoinSelectAlgorithm, CoinSelectInput, CoinSelectResult } from "../../../coinlib-utxo-lib/types";
+import { ZERO, bignumberOrNaN, finalize, getFee, getFeeForBytes, inputBytes, sumOrNaN } from "../../../coinlib-utxo-lib/coinselect/coinselectUtils";
 
 // add inputs until we reach or surpass the target value (or deplete)
 // worst-case: O(n)

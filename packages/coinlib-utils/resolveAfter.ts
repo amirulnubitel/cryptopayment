@@ -1,4 +1,4 @@
-import { createDeferred } from "coinlib-utils/createDeferred";
+import { createDeferred } from "../coinlib-utils/createDeferred";
 
 export const resolveAfter = <T = void>(msec: number, signal?: AbortSignal, value?: T) => {
 	const { promise, reject, resolve } = createDeferred<T>();

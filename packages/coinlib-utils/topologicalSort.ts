@@ -1,4 +1,4 @@
-import { arrayPartition } from "coinlib-utils/arrayPartition";
+import { arrayPartition } from "../coinlib-utils/arrayPartition";
 
 /**
  * Not very effective implementation of topological sorting. Returns the `elements` sorted

@@ -1,8 +1,8 @@
-import { toOutputScript } from "coinlib-utxo-lib/address";
-import { INPUT_SCRIPT_LENGTH, OUTPUT_SCRIPT_LENGTH, bignumberOrNaN, getFeePolicy, inputWeight, outputWeight } from "coinlib-utxo-lib/coinselect/coinselectUtils";
-import type { Network } from "coinlib-utxo-lib/networks";
-import { p2data } from "coinlib-utxo-lib/payments/embed";
-import type { CoinSelectInput, CoinSelectOutput, CoinSelectPaymentType, CoinSelectRequest, ComposeChangeAddress, ComposeInput, ComposeOutput, ComposeRequest, ComposeResultError } from "coinlib-utxo-lib/types";
+import { toOutputScript } from "../../coinlib-utxo-lib/address";
+import { INPUT_SCRIPT_LENGTH, OUTPUT_SCRIPT_LENGTH, bignumberOrNaN, getFeePolicy, inputWeight, outputWeight } from "../../coinlib-utxo-lib/coinselect/coinselectUtils";
+import type { Network } from "../../coinlib-utxo-lib/networks";
+import { p2data } from "../../coinlib-utxo-lib/payments/embed";
+import type { CoinSelectInput, CoinSelectOutput, CoinSelectPaymentType, CoinSelectRequest, ComposeChangeAddress, ComposeInput, ComposeOutput, ComposeRequest, ComposeResultError } from "../../coinlib-utxo-lib/types";
 
 type Request = ComposeRequest<ComposeInput, ComposeOutput, ComposeChangeAddress>;
 

@@ -1,11 +1,11 @@
-import type { CoinInfo } from "coinlib-hd/hd/types";
-import { signTransactionBitcoin } from "coinlib-hd/hd/transaction/bitcoin";
-import { signTransactionRipple } from "coinlib-hd/hd/transaction/ripple";
-import { signTransactionStellar } from "coinlib-hd/hd/transaction/stellar";
-import { signTransactionSolana } from "coinlib-hd/hd/transaction/solana";
-import { signTransactionCardano } from "coinlib-hd/hd/transaction/cardano";
-import { signTransactionEthereum, swapTransactionEthereum } from "coinlib-hd/hd/transaction/ethereum";
-import BlockchainLink from "coinlib-link";
+import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import { signTransactionBitcoin } from "../../../coinlib-hd/hd/transaction/bitcoin";
+import { signTransactionRipple } from "../../../coinlib-hd/hd/transaction/ripple";
+import { signTransactionStellar } from "../../../coinlib-hd/hd/transaction/stellar";
+import { signTransactionSolana } from "../../../coinlib-hd/hd/transaction/solana";
+import { signTransactionCardano } from "../../../coinlib-hd/hd/transaction/cardano";
+import { signTransactionEthereum, swapTransactionEthereum } from "../../../coinlib-hd/hd/transaction/ethereum";
+import BlockchainLink from "../../../coinlib-link";
 
 export const signTransaction = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	switch (coinInfo.paymentType) {

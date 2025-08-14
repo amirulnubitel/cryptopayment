@@ -4,12 +4,26 @@
       "module": "commonjs",
       "moduleResolution": "node",
       "target": "ES2022",
-      "importHelpers": true,
+      "lib": [
+         "ES2022",
+         "DOM"
+      ],
+      "allowSyntheticDefaultImports": true,
+      "esModuleInterop": true,
+      "importHelpers": false,
       "composite": false,
       "incremental": false,
+      "declaration": true,
       "declarationMap": true,
+      "sourceMap": true,
       "noEmit": false,
-      "emitDeclarationOnly": false
+      "emitDeclarationOnly": false,
+      "outDir": "./dist",
+      "rootDir": "./packages",
+      "baseUrl": "./",
+      "preserveSymlinks": false,
+      "skipLibCheck": true,
+      "paths": {}
    },
    "include": [
       "packages/**/*.ts",
