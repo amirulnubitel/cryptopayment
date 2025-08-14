@@ -12,6 +12,7 @@ import { MnemonicWordCount, MnemonicLanguage } from "../../coinlib-hd/mnemonic/t
 // Coin data
 import coinsData from "../../coinlib-hd/files/coins.json";
 import ethCoinsData from "../../coinlib-hd/files/coins-eth.json";
+import erc20CoinsData from "../../coinlib-hd/files/coins-erc20.json";
 
 /**
  * HD Wallet class for multi-currency support
@@ -138,8 +139,8 @@ export class HDWallet {
 	getSupportedCoinsByNetwork(network: NetworkType = "mainnet"): string[] {
 		const isMainnet = network === "mainnet";
 		return Array.from(this.supportedCoins.values())
-			.filter((coin) => coin.isTestnet !== isMainnet)
-			.map((coin) => coin.shortcut)
+			.filter((coin: CoinInfo) => coin.isTestnet === isMainnet)
+			.map((coin: CoinInfo) => coin.shortcut)
 			.filter((shortcut, index, arr) => arr.indexOf(shortcut) === index) // Remove duplicates
 			.sort();
 	}
@@ -310,8 +311,8 @@ export class HDWallet {
 						type: coin?.blockchain_link?.type,
 						url: coin?.blockchain_link?.url,
 					},
-					shortcut: coin.coin_shortcut || coin.shortcut,
-					name: coin.coin_name || coin.name,
+					shortcut: coin.shortcut,
+					name: coin.name,
 					slip44: coin.slip44,
 					isTestnet: coin.is_testnet || false,
 					curve: coin.curve_name || "secp256k1",
@@ -334,7 +335,33 @@ export class HDWallet {
 		}
 
 		// Process Ethereum family coins
+
 		for (const [_, chainArray] of Object.entries(ethCoinsData)) {
+			for (const chain of chainArray as any[]) {
+				const coinInfo: CoinInfo = {
+					blockchain_link: {
+						type: chain?.blockchain_link?.type,
+						url: chain?.blockchain_link?.url,
+					},
+					shortcut: chain.shortcut,
+					type: chain.type,
+					tokenAddress: chain.tokenAddress, // For ERC20 tokens addr
+					label: chain.label,
+					name: chain.name,
+					slip44: chain.slip44,
+					isTestnet: chain.is_testnet || false,
+					curve: "secp256k1",
+					paymentType: "ethereum",
+					decimals: chain.decimals || 18,
+					chainId: chain.chain_id,
+				};
+
+				const key = this.getCoinKey(coinInfo.shortcut, coinInfo.isTestnet);
+				coins.set(key, coinInfo);
+			}
+		}
+
+		for (const [_, chainArray] of Object.entries(erc20CoinsData)) {
 			for (const chain of chainArray as any[]) {
 				const coinInfo: CoinInfo = {
 					blockchain_link: {

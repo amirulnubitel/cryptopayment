@@ -10,9 +10,9 @@
  * 6. Proper error handling and connection management
  */
 
-// import { Coinlib, CoinlibConfig } from "../packages/coinlib";
-import { Coinlib } from "../dist";
-import type { CoinlibConfig } from "../dist";
+import { Coinlib, CoinlibConfig } from "../packages/coinlib";
+// import { Coinlib } from "../dist";
+// import type { CoinlibConfig } from "../dist";
 
 // Sample mnemonic for consistent testing (DO NOT use in production)
 const SAMPLE_MNEMONIC = "expand cotton side explain height property coil quality honey inhale demise now";
