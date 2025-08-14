@@ -139,7 +139,7 @@ export class HDWallet {
 	getSupportedCoinsByNetwork(network: NetworkType = "mainnet"): string[] {
 		const isMainnet = network === "mainnet";
 		return Array.from(this.supportedCoins.values())
-			.filter((coin: CoinInfo) => coin.isTestnet === isMainnet)
+			.filter((coin: CoinInfo) => coin.isTestnet !== isMainnet)
 			.map((coin: CoinInfo) => coin.shortcut)
 			.filter((shortcut, index, arr) => arr.indexOf(shortcut) === index) // Remove duplicates
 			.sort();
