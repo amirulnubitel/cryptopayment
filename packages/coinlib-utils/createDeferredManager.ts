@@ -1,6 +1,6 @@
-import { TimerId } from "../coinlib-type-utils";
+import { TimerId } from "coinlib-type-utils";
 
-import { Deferred, createDeferred } from "./createDeferred";
+import { Deferred, createDeferred } from "coinlib-utils/createDeferred";
 
 type ManagedDeferred<T> = Deferred<T, number> & { deadline: number };
 

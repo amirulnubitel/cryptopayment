@@ -6,11 +6,11 @@ import * as bip66 from "bip66";
 import pushdata from "pushdata-bitcoin";
 import * as ecc from "tiny-secp256k1";
 
-import { OPS, REVERSE_OPS } from "./ops";
-import * as scriptNumber from "./scriptNumber";
-import * as scriptSignature from "./scriptSignature";
-import * as types from "../types";
-import { Stack, StackElement, typeforce } from "../types";
+import { OPS, REVERSE_OPS } from "coinlib-utxo-lib/script/ops";
+import * as scriptNumber from "coinlib-utxo-lib/script/scriptNumber";
+import * as scriptSignature from "coinlib-utxo-lib/script/scriptSignature";
+import * as types from "coinlib-utxo-lib/types";
+import { Stack, StackElement, typeforce } from "coinlib-utxo-lib/types";
 
 const OP_INT_BASE = OPS.OP_RESERVED; // OP_1 - 1
 
@@ -198,4 +198,4 @@ export function isCanonicalScriptSignature(buffer: Buffer) {
 export const number = scriptNumber;
 export const signature = scriptSignature;
 
-export { OPS } from "./ops";
+export { OPS } from "coinlib-utxo-lib/script/ops";

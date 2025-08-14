@@ -1,20 +1,21 @@
-import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "../coinlib-hd/hd/types";
-import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "../coinlib-hd/mnemonic/types";
-import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction } from "../coinlib-hd";
-import { BigNumber } from "../coinlib-utils";
-import BlockchainLink from "../coinlib-link";
-import { AccountInfoParams, Utxo } from "../coinlib-link-types";
-import { SocksProxyAgentOptions, ServerInfo, AccountInfo, Transaction, TokenInfo } from "../coinlib-link-types/common";
-import BlockbookWorker from "../coinlib-link/workers/blockbook";
-import RippleWorker from "../coinlib-link/workers/ripple";
-import SolanaWorker from "../coinlib-link/workers/solana";
-import CardanoWorker from "../coinlib-link/workers/blockfrost";
-import StellarWorker from "../coinlib-link/workers/stellar";
+import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "coinlib-hd/hd/types";
+import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "coinlib-hd/mnemonic/types";
+import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction } from "coinlib-hd";
+import { BigNumber } from "coinlib-utils";
+import BlockchainLink from "coinlib-link";
+import { AccountInfoParams, Utxo } from "coinlib-link-types";
+import { SocksProxyAgentOptions, ServerInfo, AccountInfo, Transaction, TokenInfo } from "coinlib-link-types/common";
+import BlockbookWorker from "coinlib-link/workers/blockbook";
+import RippleWorker from "coinlib-link/workers/ripple";
+import SolanaWorker from "coinlib-link/workers/solana";
+import CardanoWorker from "coinlib-link/workers/blockfrost";
+import StellarWorker from "coinlib-link/workers/stellar";
 
 export interface CoinPaymentsConfig {
 	coins?: CoinShortcut;
 	network: NetworkType;
 	seed?: string;
+	passphrase?: string;
 	proxy?: SocksProxyAgentOptions;
 	debug?: boolean;
 }
@@ -26,17 +27,19 @@ export class CoinPayments {
 	readonly account: BlockchainLink;
 	readonly proxy?: SocksProxyAgentOptions;
 	readonly debug?: boolean;
+	readonly seed?: string;
+	readonly passphrase?: string;
 
 	constructor(public readonly config: CoinPaymentsConfig) {
 		this.network = config.network;
 		this.coins = config.coins || "BTC"; // Default to BTC if not specified
 		this.proxy = config.proxy;
 		this.debug = config.debug;
-		this.wallet = this.initHDWallet(config.seed);
+		this.wallet = this.initHDWallet(config.seed, config.passphrase);
 		this.account = this.initCoinlibLink(config.network);
 	}
 
-	private initHDWallet(seed?: string): HDWallet {
+	private initHDWallet(seed?: string, passphrase?: string): HDWallet {
 		// Validate mnemonic first
 		if (!seed) {
 			seed = generateMnemonic(12, { language: "english" });
@@ -46,7 +49,7 @@ export class CoinPayments {
 			throw new Error(`Invalid mnemonic: ${validation.error}`);
 		}
 
-		return HDWallet.fromMnemonic(seed);
+		return HDWallet.fromMnemonic(seed, passphrase);
 	}
 
 	private initCoinlibLink(network: NetworkType): BlockchainLink {
@@ -198,12 +201,11 @@ export class CoinPayments {
 		fromAddress: string,
 		fromCoins: CoinShortcut,
 		toCoins: CoinShortcut,
-		amount: number | string,
-		feeRate?: number | string
+		amount: number | string
 	): Promise<{
 		txid: string;
 	}> {
-		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(fromCoins), this.getCoinInfo(toCoins), this.toBaseUnit(amount), this.account, this.toBaseUnit(feeRate || 0));
+		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(fromCoins), this.getCoinInfo(toCoins), this.toBaseUnit(amount), this.account);
 		return data;
 	}
 

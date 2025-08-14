@@ -1,10 +1,10 @@
-import { getPubkeyToPayment, BIP32_PURPOSES, bip32 } from "../../../coinlib-utxo-lib";
-import type { BIP32Interface, Network, PaymentType } from "../../../coinlib-utxo-lib";
-import type { CoinInfo } from "../../hd/types";
+import { getPubkeyToPayment, BIP32_PURPOSES, bip32 } from "coinlib-utxo-lib";
+import type { BIP32Interface, Network, PaymentType } from "coinlib-utxo-lib";
+import type { CoinInfo } from "coinlib-hd/hd/types";
 
 // Additional imports for address validation
-import { isCashAddress, toLegacyAddress, toCashAddress } from "../../../coinlib-utxo-lib/bchUtils";
-import { fromBase58Check, fromBech32, getAddressType } from "../../../coinlib-utxo-lib/address";
+import { isCashAddress, toLegacyAddress, toCashAddress } from "coinlib-utxo-lib/bchUtils";
+import { fromBase58Check, fromBech32, getAddressType } from "coinlib-utxo-lib/address";
 
 /**
  * Get Bitcoin family network configuration

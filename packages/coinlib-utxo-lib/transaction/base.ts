@@ -1,10 +1,10 @@
 import * as varuint from "varuint-bitcoin";
 
-import { getChunkSize, reverseBuffer } from "../bufferutils";
-import * as bcrypto from "../crypto";
-import { bitcoin as BITCOIN_NETWORK, Network, isNetworkType } from "../networks";
-import * as bscript from "../script";
-import * as types from "../types";
+import { getChunkSize, reverseBuffer } from "coinlib-utxo-lib/bufferutils";
+import * as bcrypto from "coinlib-utxo-lib/crypto";
+import { bitcoin as BITCOIN_NETWORK, Network, isNetworkType } from "coinlib-utxo-lib/networks";
+import * as bscript from "coinlib-utxo-lib/script";
+import * as types from "coinlib-utxo-lib/types";
 
 export function varSliceSize(someScript: Buffer) {
 	const { length } = someScript;

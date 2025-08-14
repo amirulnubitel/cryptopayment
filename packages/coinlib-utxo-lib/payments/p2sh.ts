@@ -3,12 +3,12 @@
 // - using bs58check.decodeAddress instead of bs58check.decode
 // - using bs58check.encodeAddress instead of bs58check.encode
 
-import * as bs58check from "../bs58check";
-import * as bcrypto from "../crypto";
-import { bitcoin as BITCOIN_NETWORK } from "../networks";
-import * as bscript from "../script";
-import * as lazy from "./lazy";
-import { Payment, PaymentFunction, PaymentOpts, Stack, StackFunction, typeforce } from "../types";
+import * as bs58check from "coinlib-utxo-lib/bs58check";
+import * as bcrypto from "coinlib-utxo-lib/crypto";
+import { bitcoin as BITCOIN_NETWORK } from "coinlib-utxo-lib/networks";
+import * as bscript from "coinlib-utxo-lib/script";
+import * as lazy from "coinlib-utxo-lib/payments/lazy";
+import { Payment, PaymentFunction, PaymentOpts, Stack, StackFunction, typeforce } from "coinlib-utxo-lib/types";
 
 const { OPS } = bscript;
 

@@ -1,4 +1,4 @@
-import { getMutex } from './getMutex';
+import { getMutex } from "coinlib-utils/getMutex";
 
 /**
  * Ensures that all async actions passed to the returned function are called
@@ -16,10 +16,9 @@ import { getMutex } from './getMutex';
  * ```
  */
 export const getSynchronize = (mutex?: ReturnType<typeof getMutex>) => {
-    const lock = mutex ?? getMutex();
+	const lock = mutex ?? getMutex();
 
-    return <T>(action: () => T, lockId?: keyof any): T extends Promise<unknown> ? T : Promise<T> =>
-        lock(lockId).then(unlock => Promise.resolve().then(action).finally(unlock)) as any;
+	return <T>(action: () => T, lockId?: keyof any): T extends Promise<unknown> ? T : Promise<T> => lock(lockId).then((unlock) => Promise.resolve().then(action).finally(unlock)) as any;
 };
 
 export type Synchronize = ReturnType<typeof getSynchronize>;

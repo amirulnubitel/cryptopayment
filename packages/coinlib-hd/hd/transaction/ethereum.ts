@@ -1,7 +1,7 @@
-import { validateEthereumAddress } from "../../hd/address/ethereum";
-import type { CoinInfo } from "../../hd/types";
+import { validateEthereumAddress } from "coinlib-hd/hd/address/ethereum";
+import type { CoinInfo } from "coinlib-hd/hd/types";
 import * as ethers from "ethers";
-import BlockchainLink from "../../../coinlib-link";
+import BlockchainLink from "coinlib-link";
 
 /**
  * Ethereum transaction utilities for local signing without provider
@@ -155,7 +155,7 @@ export const signTransactionEthereum = async (coinInfo: CoinInfo, privateKey: st
 /**
  * Swap ETH to ERC20 tokens
  */
-export const swapETHToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
+export const swapETHToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<{ txid: string }> => {
 	try {
 		// Validate Ethereum addresses
 		validateEthereumAddress(fromAddress, fromCoinInfo);
@@ -263,7 +263,7 @@ async function getProvider() {
 	}
 }
 
-async function getPermit2Nonce(owner: string, token: string, spender: string, account: BlockchainLink) {
+async function getPermit2Nonce(owner: string, token: string, spender: string) {
 	const provider = await getProvider();
 	const PERMIT2_ABI = ["function allowance(address owner, address token, address spender) view returns (uint160 amount, uint48 expiration, uint48 nonce)"];
 	const permit2 = new ethers.Contract(PERMIT2_ADDRESS, PERMIT2_ABI, provider);
@@ -274,7 +274,7 @@ async function getPermit2Nonce(owner: string, token: string, spender: string, ac
 /**
  * Swap ERC20 tokens to ETH
  */
-export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
+export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<{ txid: string }> => {
 	try {
 		// Validate Ethereum addresses
 		validateEthereumAddress(fromAddress, fromCoinInfo);
@@ -293,7 +293,7 @@ export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fr
 		const tokenInAddress = fromCoinInfo.tokenAddress!;
 
 		// Router and addresses
-		const { nonce: nonces } = await getPermit2Nonce(fromAddress, tokenInAddress, UNIVERSAL_ROUTER, account);
+		const { nonce: nonces } = await getPermit2Nonce(fromAddress, tokenInAddress, UNIVERSAL_ROUTER);
 
 		// First ensure we have proper Permit2 allowance
 		// ---- Permit2 Approval ----
@@ -451,7 +451,7 @@ export const swapApproval = async (privateKey: string, fromAddress: string, from
 /**
  * Swap ERC20 tokens to other ERC20 tokens
  */
-export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
+export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<{ txid: string }> => {
 	try {
 		// Validate Ethereum addresses
 		validateEthereumAddress(fromAddress, fromCoinInfo);
@@ -522,22 +522,22 @@ export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, 
 /**
  * Generic swap function that routes to the appropriate specific swap function
  */
-export const swapTransactionEthereum = async (privateKey: string, fromAddress: string, dataFromCoins: CoinInfo, dataToCoins: CoinInfo, amount: number | string, account: BlockchainLink, feeRate?: number | string): Promise<{ txid: string }> => {
+export const swapTransactionEthereum = async (privateKey: string, fromAddress: string, dataFromCoins: CoinInfo, dataToCoins: CoinInfo, amount: number | string, account: BlockchainLink): Promise<{ txid: string }> => {
 	try {
 		// Route to appropriate specific swap function
 		if (dataFromCoins.shortcut === "ETH" && dataToCoins.type === "ERC20") {
 			// ETH to ERC20 doesn't require token approval since we're sending native ETH
-			const { txid } = await swapETHToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account, feeRate);
+			const { txid } = await swapETHToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
 			return { txid };
 		} else if (dataFromCoins.type === "ERC20" && dataToCoins.shortcut === "ETH") {
 			// ERC20 to ETH requires token approval first
 			// await swapApproval(privateKey, fromAddress, dataFromCoins, account);
-			const { txid } = await swapERC20ToETH(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account, feeRate);
+			const { txid } = await swapERC20ToETH(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
 			return { txid };
 		} else if (dataFromCoins.type === "ERC20" && dataToCoins.type === "ERC20") {
 			// ERC20 to ERC20 requires token approval first
 			// await swapApproval(dataFromCoins, privateKey, fromAddress, amount, account);
-			const { txid } = await swapERC20ToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account, feeRate);
+			const { txid } = await swapERC20ToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
 			return { txid };
 		} else {
 			throw new Error(`Unsupported swap combination: ${dataFromCoins.shortcut} to ${dataToCoins.shortcut}`);

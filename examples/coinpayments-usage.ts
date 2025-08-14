@@ -11,6 +11,8 @@
  */
 
 import { CoinPayments, CoinPaymentsConfig } from "../packages/coinlib/CoinPayments";
+// import { CoinPayments } from "../dist";
+// import type { CoinPaymentsConfig } from "../dist";
 
 // Sample mnemonic for consistent testing (DO NOT use in production)
 const SAMPLE_MNEMONIC = "expand cotton side explain height property coil quality honey inhale demise now";
@@ -53,7 +55,7 @@ async function demonstrateCoinPaymentsUsage() {
 		const amount = 0.001;
 		const feeRate = 0.000005;
 
-		const datas = await coinPayments.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
+		// const datas = await coinPayments.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
 
 		// const privateKey = "0x17b8dd5e1923b4d7778b95de1eb13d97d03fd7d8c622626fc5781b244d2c3c3d";
 		// const fromAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
@@ -61,8 +63,8 @@ async function demonstrateCoinPaymentsUsage() {
 		// const toCoins = "ETH";
 		// const amount = "3";
 		// const datas = await coinPayments.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
-		const data = await coinPayments.broadcastTransaction(datas.hash);
-		// const data = await coinPayments.getBalance("tb1pcc262exa9vct2ckca73thu05l85p6fxv3cv7efs2z5nuu0xm4tfs4w4mp8");
+		// const data = await coinPayments.broadcastTransaction(datas.hash);
+		const data = await coinPayments.getBalance("0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9");
 		// const data = await coinPayments.getAccountUtxo("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ");
 		// const data = await coinPayments.getTransactionHistory("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ", {
 		// 	details: "txs",

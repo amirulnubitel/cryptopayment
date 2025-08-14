@@ -2,7 +2,7 @@ import type { Signature } from "@solana/keys";
 import type { GetTransactionApi } from "@solana/rpc-api";
 import type { AccountInfoBase, AccountInfoWithBase58EncodedData, AccountInfoWithBase64EncodedData, AccountInfoWithBase64EncodedZStdCompressedData, AccountInfoWithJsonData } from "@solana/rpc-types";
 
-import type { GetObjectWithKey, GetObjectWithoutKey, ObjectsOnly, Overloads } from "../coinlib-type-utils";
+import type { GetObjectWithKey, GetObjectWithoutKey, ObjectsOnly, Overloads } from "coinlib-type-utils";
 
 type GetTransactionApiOverloads = Overloads<GetTransactionApi["getTransaction"]>;
 type GetJsonParsedTransactionApiOverloads = {

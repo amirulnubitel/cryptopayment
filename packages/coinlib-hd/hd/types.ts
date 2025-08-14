@@ -1,4 +1,4 @@
-import { MnemonicWordCount, MnemonicLanguage } from "../mnemonic/types";
+import { MnemonicWordCount, MnemonicLanguage } from "coinlib-hd/mnemonic/types";
 
 /**
  * Supported coin shortcuts

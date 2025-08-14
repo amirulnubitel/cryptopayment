@@ -1,10 +1,10 @@
-import type { Network } from "../../../coinlib-utxo-lib";
-import { getBitcoinNetwork, validateBitcoinAddress } from "../../hd/address/bitcoin";
-import type { CoinInfo } from "../../hd/types";
+import type { Network } from "coinlib-utxo-lib";
+import { getBitcoinNetwork, validateBitcoinAddress } from "coinlib-hd/hd/address/bitcoin";
+import type { CoinInfo } from "coinlib-hd/hd/types";
 import * as bitcoin from "bitcoinjs-lib";
 import * as ecc from "@bitcoinerlab/secp256k1";
 import { ECPairFactory, ECPairInterface } from "ecpair";
-import BlockchainLink from "../../../coinlib-link";
+import BlockchainLink from "coinlib-link";
 
 // Initialize bitcoin-js with secp256k1
 bitcoin.initEccLib(ecc);
@@ -51,7 +51,7 @@ const generateWalletFromWif = (privateKey: string, network: Network) => {
 /**
  * Create a P2TR transaction
  */
-export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink, changeAddress?: string): Promise<{ txid: string; hash: string }> => {
+export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	const defaultUtxos = await account.getAccountUtxo(fromAddress);
 	const utxos = (
 		await Promise.all(
@@ -175,7 +175,7 @@ export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: str
 		throw new Error(`Insufficient funds for address ${fromAddress} and current balance is ${totalIn}. At least must have ${Number(amount) + Number(feeRate)}.`);
 	}
 
-	utxos.forEach((d, idx) => {
+	utxos.forEach((_, idx) => {
 		const tweakedPoint = ecc.pointFromScalar(keys.tweakedPrivateKey);
 		if (!tweakedPoint) {
 			throw new Error("Failed to generate tweaked point");

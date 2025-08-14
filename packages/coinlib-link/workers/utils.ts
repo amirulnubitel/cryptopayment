@@ -1,4 +1,4 @@
-import { parseHostname } from "../../coinlib-utils";
+import { parseHostname } from "coinlib-utils";
 
 /**
  * Sorts array of backend urls so the localhost addresses are first,

@@ -2,10 +2,10 @@
 
 import * as ecc from "tiny-secp256k1";
 
-import { bitcoin as BITCOIN_NETWORK } from "../networks";
-import * as bscript from "../script";
-import * as lazy from "./lazy";
-import { Payment, PaymentOpts, Stack, typeforce } from "../types";
+import { bitcoin as BITCOIN_NETWORK } from "coinlib-utxo-lib/networks";
+import * as bscript from "coinlib-utxo-lib/script";
+import * as lazy from "coinlib-utxo-lib/payments/lazy";
+import { Payment, PaymentOpts, Stack, typeforce } from "coinlib-utxo-lib/types";
 
 const { OPS } = bscript;
 

@@ -1,14 +1,14 @@
 import { Client, ClientOptions, ErrorResponse, LedgerStream, TransactionStream, XrplError, xrpToDrops } from "xrpl";
 
-import type { AccountInfo, AccountInfoParams, Response, SubscriptionAccountInfo } from "../../../coinlib-link-types";
-import { MESSAGES, RESPONSES } from "../../../coinlib-link-types/constants";
-import { CustomError } from "../../../coinlib-link-types/constants/errors";
-import type * as MessageTypes from "../../../coinlib-link-types/messages";
-import * as utils from "../../../coinlib-link-utils/ripple";
-import { TimerId } from "../../../coinlib-type-utils";
-import { BigNumber } from "../../../coinlib-utils/bigNumber";
+import type { AccountInfo, AccountInfoParams, Response, SubscriptionAccountInfo } from "coinlib-link-types";
+import { MESSAGES, RESPONSES } from "coinlib-link-types/constants";
+import { CustomError } from "coinlib-link-types/constants/errors";
+import type * as MessageTypes from "coinlib-link-types/messages";
+import * as utils from "coinlib-link-utils/ripple";
+import { TimerId } from "coinlib-type-utils";
+import { BigNumber } from "coinlib-utils/bigNumber";
 
-import { BaseWorker, CONTEXT, ContextType } from "../baseWorker";
+import { BaseWorker, CONTEXT, ContextType } from "coinlib-link/workers/baseWorker";
 
 type Context = ContextType<Client>;
 type Request<T> = T & Context;

@@ -1,10 +1,7 @@
 #!/usr/bin/env node
 
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import fs from "node:fs";
+import path from "node:path";
 
 // Get all dependencies from package.json
 const packageJson = JSON.parse(fs.readFileSync("./package.json", "utf8"));

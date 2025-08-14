@@ -1,7 +1,7 @@
-import { validateRippleAddress } from "../../hd/address/ripple";
-import type { CoinInfo } from "../../hd/types";
+import { validateRippleAddress } from "coinlib-hd/hd/address/ripple";
+import type { CoinInfo } from "coinlib-hd/hd/types";
 import { Client, Payment, Wallet, xrpToDrops, dropsToXrp } from "xrpl";
-import BlockchainLink from "../../../coinlib-link";
+import BlockchainLink from "coinlib-link";
 
 export const signTransactionRipple = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	try {

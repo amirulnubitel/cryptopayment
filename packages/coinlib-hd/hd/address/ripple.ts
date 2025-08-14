@@ -1,7 +1,7 @@
 import baseX from "base-x";
-import { sha256, ripemd160 } from "../../../coinlib-utxo-lib/crypto";
-import type { BIP32Interface } from "../../../coinlib-utxo-lib";
-import type { CoinInfo } from "../../hd/types";
+import { sha256, ripemd160 } from "coinlib-utxo-lib/crypto";
+import type { BIP32Interface } from "coinlib-utxo-lib";
+import type { CoinInfo } from "coinlib-hd/hd/types";
 
 /**
  * Get derivation path for coin

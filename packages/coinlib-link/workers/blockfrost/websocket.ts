@@ -1,7 +1,7 @@
-import type { BlockContent, BlockfrostTransaction, Send } from "../../../coinlib-link-types/blockfrost";
-import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams } from "../../../coinlib-link-types/params";
+import type { BlockContent, BlockfrostTransaction, Send } from "coinlib-link-types/blockfrost";
+import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams } from "coinlib-link-types/params";
 
-import { BaseWebsocket } from "../baseWebsocket";
+import { BaseWebsocket } from "coinlib-link/workers/baseWebsocket";
 interface BlockfrostEvents {
 	block: BlockContent;
 	notification: BlockfrostTransaction;

@@ -1,101 +1,79 @@
-import BN from 'bn.js';
+import BN from "bn.js";
 
-import { createTransaction } from './transaction';
-import { transactionBytes } from '../coinselect/coinselectUtils';
-import {
-    COMPOSE_ERROR_TYPES,
-    CoinSelectRequest,
-    CoinSelectResult,
-    ComposeChangeAddress,
-    ComposeFinalOutput,
-    ComposeInput,
-    ComposeNotFinalOutput,
-    ComposeOutput,
-    ComposeRequest,
-    ComposeResult,
-    ComposeResultError,
-    ComposeResultFinal,
-} from '../types';
+import { createTransaction } from "coinlib-utxo-lib/compose/transaction";
+import { transactionBytes } from "coinlib-utxo-lib/coinselect/coinselectUtils";
+import { COMPOSE_ERROR_TYPES, CoinSelectRequest, CoinSelectResult, ComposeChangeAddress, ComposeFinalOutput, ComposeInput, ComposeNotFinalOutput, ComposeOutput, ComposeRequest, ComposeResult, ComposeResultError, ComposeResultFinal } from "coinlib-utxo-lib/types";
 
 export function getErrorResult(error: unknown): ComposeResultError {
-    const message = error instanceof Error ? error.message : `${error}`;
-    const known = COMPOSE_ERROR_TYPES.find(e => e === message);
-    if (known) {
-        return { type: 'error', error: known };
-    }
+	const message = error instanceof Error ? error.message : `${error}`;
+	const known = COMPOSE_ERROR_TYPES.find((e) => e === message);
+	if (known) {
+		return { type: "error", error: known };
+	}
 
-    return { type: 'error', error: 'COINSELECT', message };
+	return { type: "error", error: "COINSELECT", message };
 }
 
 function splitByCompleteness(outputs: ComposeOutput[]) {
-    const complete: ComposeFinalOutput[] = [];
-    const incomplete: ComposeNotFinalOutput[] = [];
+	const complete: ComposeFinalOutput[] = [];
+	const incomplete: ComposeNotFinalOutput[] = [];
 
-    outputs.forEach(output => {
-        if (output.type === 'payment' || output.type === 'send-max' || output.type === 'opreturn') {
-            complete.push(output);
-        } else {
-            incomplete.push(output);
-        }
-    });
+	outputs.forEach((output) => {
+		if (output.type === "payment" || output.type === "send-max" || output.type === "opreturn") {
+			complete.push(output);
+		} else {
+			incomplete.push(output);
+		}
+	});
 
-    return {
-        complete,
-        incomplete,
-    };
+	return {
+		complete,
+		incomplete,
+	};
 }
 
-export function getResult<
-    Input extends ComposeInput,
-    Output extends ComposeOutput,
-    Change extends ComposeChangeAddress,
->(
-    request: ComposeRequest<Input, Output, Change>,
-    { sendMaxOutputIndex }: CoinSelectRequest,
-    result: CoinSelectResult,
-): ComposeResult<Input, Output, Change> {
-    if (!result.inputs || !result.outputs) {
-        return { type: 'error', error: 'NOT-ENOUGH-FUNDS' };
-    }
+export function getResult<Input extends ComposeInput, Output extends ComposeOutput, Change extends ComposeChangeAddress>(request: ComposeRequest<Input, Output, Change>, { sendMaxOutputIndex }: CoinSelectRequest, result: CoinSelectResult): ComposeResult<Input, Output, Change> {
+	if (!result.inputs || !result.outputs) {
+		return { type: "error", error: "NOT-ENOUGH-FUNDS" };
+	}
 
-    const totalSpent = result.outputs.reduce((total, output, index) => {
-        if (request.outputs[index]) {
-            return total.add(output.value);
-        }
+	const totalSpent = result.outputs.reduce((total, output, index) => {
+		if (request.outputs[index]) {
+			return total.add(output.value);
+		}
 
-        return total;
-    }, new BN(result.fee));
+		return total;
+	}, new BN(result.fee));
 
-    const max =
-        sendMaxOutputIndex >= 0 ? result.outputs[sendMaxOutputIndex].value.toString() : undefined;
-    const bytes = transactionBytes(result.inputs, result.outputs);
-    const feePerByte = result.fee / bytes;
+	const max = sendMaxOutputIndex >= 0 ? result.outputs[sendMaxOutputIndex].value.toString() : undefined;
+	const bytes = transactionBytes(result.inputs, result.outputs);
+	const feePerByte = result.fee / bytes;
 
-    const { complete, incomplete } = splitByCompleteness(request.outputs);
+	const { complete, incomplete } = splitByCompleteness(request.outputs);
 
-    if (incomplete.length > 0) {
-        const inputs = result.inputs.map(input => request.utxos[input.i]);
+	if (incomplete.length > 0) {
+		const inputs = result.inputs.map((input) => request.utxos[input.i]);
 
-        return {
-            type: 'nonfinal',
-            fee: result.fee.toString(),
-            feePerByte: feePerByte.toString(),
-            bytes,
-            max,
-            totalSpent: totalSpent.toString(),
-            inputs,
-        };
-    }
+		return {
+			type: "nonfinal",
+			fee: result.fee.toString(),
+			feePerByte: feePerByte.toString(),
+			bytes,
+			max,
+			totalSpent: totalSpent.toString(),
+			inputs,
+		};
+	}
 
-    const transaction = createTransaction({ ...request, outputs: complete }, result);
+	const transaction = createTransaction({ ...request, outputs: complete }, result);
 
-    return {
-        type: 'final',
-        fee: result.fee.toString(),
-        feePerByte: feePerByte.toString(),
-        bytes,
-        max,
-        totalSpent: totalSpent.toString(),
-        ...transaction,
-    } as ComposeResultFinal<Input, Output, Change>;
+	return {
+		type: "final",
+		fee: result.fee.toString(),
+		feePerByte: feePerByte.toString(),
+		bytes,
+		max,
+		totalSpent: totalSpent.toString(),
+		...transaction,
+	} as ComposeResultFinal<Input, Output, Change>;
 }

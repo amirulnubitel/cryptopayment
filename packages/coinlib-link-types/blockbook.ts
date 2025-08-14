@@ -1,8 +1,23 @@
-import type { RequiredKey } from "../coinlib-type-utils";
+import type { RequiredKey } from "coinlib-type-utils";
 
-import type { AddressAlias, Token as BlockbookToken, TokenTransfer as BlockbookTokenTransfer, Tx as BlockbookTx, Utxo as BlockbookUtxo, ContractInfo, MempoolTxidFilterEntries, StakingPool, Vin, Vout, WsBlockFilterReq, WsBlockFiltersBatchReq, WsBlockHashRes, WsInfoRes } from "./blockbook-api";
-import type { AccountBalanceHistory, FiatRatesBySymbol, TokenStandard } from "./common";
-import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, GetFiatRatesTickersListParams, RpcCallParams } from "./params";
+import type {
+	AddressAlias,
+	Token as BlockbookToken,
+	TokenTransfer as BlockbookTokenTransfer,
+	Tx as BlockbookTx,
+	Utxo as BlockbookUtxo,
+	ContractInfo,
+	MempoolTxidFilterEntries,
+	StakingPool,
+	Vin,
+	Vout,
+	WsBlockFilterReq,
+	WsBlockFiltersBatchReq,
+	WsBlockHashRes,
+	WsInfoRes,
+} from "coinlib-link-types/blockbook-api";
+import type { AccountBalanceHistory, FiatRatesBySymbol, TokenStandard } from "coinlib-link-types/common";
+import type { AccountBalanceHistoryParams, AccountInfoParams, EstimateFeeParams, GetCurrentFiatRatesParams, GetFiatRatesForTimestampsParams, GetFiatRatesTickersListParams, RpcCallParams } from "coinlib-link-types/params";
 
 type OptionalKey<M, K extends keyof M> = Omit<M, K> & Partial<Pick<M, K>>;
 

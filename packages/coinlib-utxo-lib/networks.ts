@@ -4,7 +4,7 @@
 // - more specific networks (zcash/komodo, dash, peercoin, decred)
 // - network type validation function.
 
-import { typeforce } from "./types/typeforce";
+import { typeforce } from "coinlib-utxo-lib/types/typeforce";
 
 export interface Bip32 {
 	public: number;

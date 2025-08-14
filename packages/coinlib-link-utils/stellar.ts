@@ -1,7 +1,7 @@
 import { Account, Asset, Horizon, Memo, Networks, Operation, Transaction as StellarTransaction, TransactionBuilder, extractBaseAddress } from "@stellar/stellar-sdk";
 
-import type { Target, Transaction, TransactionDetail } from "../coinlib-link-types";
-import { BigNumber } from "../coinlib-utils/bigNumber";
+import type { Target, Transaction, TransactionDetail } from "coinlib-link-types";
+import { BigNumber } from "coinlib-utils/bigNumber";
 
 export const STELLAR_DECIMALS = 7;
 

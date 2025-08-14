@@ -37,21 +37,21 @@ import {
 import { getTokenSize as _getTokenSize } from "@solana-program/token";
 import { getTokenSize as _getToken2022Size } from "@solana-program/token-2022";
 
-import type { AccountInfo, Response, SubscriptionAccountInfo, TokenInfo, Transaction } from "../../../coinlib-link-types";
-import { MESSAGES, RESPONSES } from "../../../coinlib-link-types/constants";
-import { CustomError } from "../../../coinlib-link-types/constants/errors";
-import type * as MessageTypes from "../../../coinlib-link-types/messages";
-import type { SolanaTokenAccountInfo, TokenDetailByMint } from "../../../coinlib-link-types/solana";
-import { solanaUtils } from "../../../coinlib-link-utils";
-import { type TokenProgramName, tokenProgramsInfo, transformTokenInfo } from "../../../coinlib-link-utils/solana";
-import type { ParsedTransactionWithMeta, SolanaValidParsedTxWithMeta } from "../../../coinlib-link-utils/solana-types";
-import { IntervalId } from "../../../coinlib-type-utils";
-import { BigNumber, createDeferred, createLazy } from "../../../coinlib-utils";
+import type { AccountInfo, Response, SubscriptionAccountInfo, TokenInfo, Transaction } from "coinlib-link-types";
+import { MESSAGES, RESPONSES } from "coinlib-link-types/constants";
+import { CustomError } from "coinlib-link-types/constants/errors";
+import type * as MessageTypes from "coinlib-link-types/messages";
+import type { SolanaTokenAccountInfo, TokenDetailByMint } from "coinlib-link-types/solana";
+import { solanaUtils } from "coinlib-link-utils";
+import { type TokenProgramName, tokenProgramsInfo, transformTokenInfo } from "coinlib-link-utils/solana";
+import type { ParsedTransactionWithMeta, SolanaValidParsedTxWithMeta } from "coinlib-link-utils/solana-types";
+import { IntervalId } from "coinlib-type-utils";
+import { BigNumber, createDeferred, createLazy } from "coinlib-utils";
 
-import { BaseWorker, CONTEXT, ContextType } from "../baseWorker";
-import { getBaseFee, getPriorityFee } from "./utils/fee";
-import { ThrottledTransportOptions, getThrottledTransport } from "./utils/getThrottledTransport";
-import { STAKE_ACCOUNT_V2_SIZE, getSolanaStakingData } from "./utils/stakingAccounts";
+import { BaseWorker, CONTEXT, ContextType } from "coinlib-link/workers/baseWorker";
+import { getBaseFee, getPriorityFee } from "coinlib-link/workers/solana/utils/fee";
+import { ThrottledTransportOptions, getThrottledTransport } from "coinlib-link/workers/solana/utils/getThrottledTransport";
+import { STAKE_ACCOUNT_V2_SIZE, getSolanaStakingData } from "coinlib-link/workers/solana/utils/stakingAccounts";
 
 const THROTTLE_OPTIONS: ThrottledTransportOptions = {
 	maxRps: 4,
@@ -90,7 +90,7 @@ const getAllSignatures = async (api: SolanaAPI, descriptor: MessageTypes.GetAcco
 	let keepFetching = true;
 	let allSignatures: SignatureWithSlot[] = [];
 
-	const defaultValueLimit = 1000; // default value of getSignaturesForAddress
+	const defaultValueLimit = 100; // default value of getSignaturesForAddress
 	while (keepFetching) {
 		const signaturesInfos = await api.rpc
 			.getSignaturesForAddress(address(descriptor), {
@@ -199,6 +199,8 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 
 	const { value: accountInfo } = await api.rpc.getAccountInfo(publicKey, { encoding: "base64" }).send();
 
+	const tokenMetadata = await request.getTokenMetadata();
+
 	const getAllTxIds = async (tokenAccountPubkeys: string[]) => {
 		const sortedTokenAccountPubkeys = tokenAccountPubkeys.sort();
 
@@ -281,8 +283,6 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 
 		const transactionsPage = await fetchTransactionPage(api, txIds);
 
-		const tokenMetadata = await request.getTokenMetadata();
-
 		const page = transactionsPage
 			.filter(isValidTransaction)
 			.map((tx) => solanaUtils.transformTransaction(tx, payload.descriptor, tokenAccountsInfos, tokenMetadata))
@@ -291,7 +291,7 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 		const transactions: Transaction[] = await Promise.all(
 			page.map(async (tx) => {
 				const tokens = await Promise.all(
-					tx.tokens.map(async (transfer: any) => {
+					tx.tokens.map(async (transfer) => {
 						// token account address is derived from the wallet address who is owner of that account
 						const from = transfer.from !== payload.descriptor ? await getATAOwnerAddress(address(transfer.from)) : transfer.from;
 						const to = transfer.to !== payload.descriptor ? await getATAOwnerAddress(address(transfer.to)) : transfer.to;
@@ -324,7 +324,17 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 
 	const tokenAccounts = (await Promise.all(Object.values(tokenProgramsInfo).map((programInfo) => getTokenAccountsForProgram(programInfo.publicKey)))).map((res) => res.value).flat();
 
-	const allTxIds = await getAllTxIds(tokenAccounts.map((a) => a.pubkey));
+	const recognisedWithBalance = tokenAccounts.filter((acc) => {
+		const info = acc.account.data.parsed?.info;
+		const mint = info?.mint;
+		const amount = info?.tokenAmount?.amount;
+
+		return mint && tokenMetadata[mint] && amount !== "0";
+	});
+
+	const allAccounts = tokenAccounts.length > 100 ? recognisedWithBalance.map((a) => a.pubkey) : [payload.descriptor, ...recognisedWithBalance.map((a) => a.pubkey)];
+
+	const allTxIds = await getAllTxIds(allAccounts);
 
 	const pageNumber = payload.page ? payload.page - 1 : 0;
 	// for the first page of txs, payload.page is undefined, for the second page is 2
@@ -346,8 +356,6 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 	// Fetch token info only if the account owns tokens
 	let tokens: TokenInfo[] = [];
 	if (tokenAccounts.length > 0) {
-		const tokenMetadata = await request.getTokenMetadata();
-
 		tokens = transformTokenInfo(tokenAccounts, tokenMetadata);
 	}
 
@@ -530,19 +538,8 @@ const unsubscribeBlock = ({ state }: Context) => {
 	state.removeSubscription("block");
 };
 
-const extractTokenAccounts = (accounts: SubscriptionAccountInfo[]): SubscriptionAccountInfo[] =>
-	accounts
-		.map((account) =>
-			(
-				account.tokens?.map(
-					(token: any) =>
-						token.accounts?.map((tokenAccount: any) => ({
-							descriptor: tokenAccount.publicKey,
-						})) || []
-				) || []
-			).flat()
-		)
-		.flat();
+const extractTokenAccounts = (accounts: SubscriptionAccountInfo[], tokenMetadata: TokenDetailByMint): SubscriptionAccountInfo[] =>
+	accounts.flatMap((account) => account.tokens?.flatMap((token) => token.accounts?.filter((tokenAccount) => tokenAccount.balance !== "0" && tokenMetadata[token.contract]).map((tokenAccount) => ({ descriptor: tokenAccount.publicKey })) || []) || []);
 
 const findTokenAccountOwner = (accounts: SubscriptionAccountInfo[], accountDescriptor: string): SubscriptionAccountInfo | undefined => accounts.find((account) => account.tokens?.find((token) => token.accounts?.find((tokenAccount) => tokenAccount.publicKey === accountDescriptor)));
 
@@ -614,9 +611,11 @@ const subscribeAccounts = async (context: Context, accounts: SubscriptionAccount
 	const { connect, state } = context;
 	const api = await connect();
 	const subscribedAccounts = state.getAccounts();
-	const tokenAccounts = extractTokenAccounts(accounts);
+	const tokenMetadata = await context.getTokenMetadata();
+	const tokenAccounts = extractTokenAccounts(accounts, tokenMetadata);
 	// we have to subscribe to both system and token accounts
 	const newAccounts = [...accounts, ...tokenAccounts].filter((account) => !subscribedAccounts.some((subscribedAccount) => account.descriptor === subscribedAccount.descriptor));
+
 	await Promise.all(
 		newAccounts.map(async (a) => {
 			const abortController = new AbortController();
@@ -645,8 +644,8 @@ const unsubscribeAccounts = ({ state }: Context, accounts: SubscriptionAccountIn
 		}
 
 		// unsubscribe token accounts as well
-		a.tokens?.forEach((t: any) => {
-			t.accounts?.forEach((ta: any) => {
+		a.tokens?.forEach((t) => {
+			t.accounts?.forEach((ta) => {
 				const tokenAccount = subscribedAccounts.find((sa) => sa.descriptor === ta.publicKey);
 				if (tokenAccount?.subscriptionId != null) {
 					abortSubscription(tokenAccount.subscriptionId);

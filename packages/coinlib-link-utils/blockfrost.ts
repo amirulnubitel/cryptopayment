@@ -1,9 +1,9 @@
-import type { VinVout } from "../coinlib-link-types/blockbook";
-import type { AssetBalance, BlockfrostAccountInfo, BlockfrostTransaction, BlockfrostUtxos, ParseAssetResult } from "../coinlib-link-types/blockfrost";
-import type { AccountAddresses, AccountInfo, TokenInfo, TokenTransfer, Transaction, TransferType, Utxo } from "../coinlib-link-types/common";
-import { BigNumber, BigNumberValue } from "../coinlib-utils/bigNumber";
+import type { VinVout } from "coinlib-link-types/blockbook";
+import type { AssetBalance, BlockfrostAccountInfo, BlockfrostTransaction, BlockfrostUtxos, ParseAssetResult } from "coinlib-link-types/blockfrost";
+import type { AccountAddresses, AccountInfo, TokenInfo, TokenTransfer, Transaction, TransferType, Utxo } from "coinlib-link-types/common";
+import { BigNumber, BigNumberValue } from "coinlib-utils/bigNumber";
 
-import { enhanceVinVout, filterTargets, formatTokenSymbol, sumVinVout, transformTarget } from "./utils";
+import { enhanceVinVout, filterTargets, formatTokenSymbol, sumVinVout, transformTarget } from "coinlib-link-utils/utils";
 
 export const transformUtxos = (utxos: BlockfrostUtxos[]): Utxo[] => {
 	const result: Utxo[] = [];

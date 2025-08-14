@@ -1,6 +1,6 @@
-import type { SubscriptionAccountInfo } from "../../coinlib-link-types";
-import { CustomError } from "../../coinlib-link-types/constants/errors";
-import { Cache } from "../../coinlib-utils";
+import type { SubscriptionAccountInfo } from "coinlib-link-types";
+import { CustomError } from "coinlib-link-types/constants/errors";
+import { Cache } from "coinlib-utils";
 
 export class WorkerState {
 	addresses: string[];

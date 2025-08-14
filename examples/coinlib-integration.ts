@@ -9,10 +9,11 @@
  * 4. Best practices for error handling and configuration
  */
 
-import { CoinPayments, CoinPaymentsConfig } from "../packages/coinlib";
-import type { CoinShortcut, AccountInfo as DerivedAccountInfo } from "../packages/coinlib-hd/hd/types";
+import { CoinPayments, CoinPaymentsConfig } from "../packages/coinlib/CoinPayments";
+import type { CoinShortcut, DerivedAccountInfo } from "../packages/coinlib-hd/hd/types";
 import type { MnemonicWordCount, MnemonicValidationResult } from "../packages/coinlib-hd/mnemonic/types";
 import { ServerInfo, AccountInfo, Transaction } from "../packages/coinlib-link-types/common";
+import { AccountInfoParams } from "../packages/coinlib-link-types/params";
 
 export class WalletService {
 	readonly coinPayments: CoinPayments;
@@ -61,8 +62,8 @@ export class WalletService {
 		return data;
 	}
 
-	getEstimateFees(addressIndex: number | 0, accountIndex: number | 0) {
-		return this.coinPayments.getEstimateFees(addressIndex, accountIndex, {});
+	getEstimateFees(address: string, toAddress: string, value: string) {
+		return this.coinPayments.getEstimateFees(address, toAddress, value);
 	}
 
 	getWallet(addressIndex: number | 0, accountIndex: number | 0, coins: CoinShortcut[] | CoinShortcut): DerivedAccountInfo | DerivedAccountInfo[] {
@@ -74,17 +75,27 @@ export class WalletService {
 		return data;
 	}
 
-	async getTransactionHistory(address: string, options?: { page?: number; pageSize?: number; details?: "basic" | "tokens" | "tokenBalances" | "txids" | "txs" }): Promise<AccountInfo> {
-		const params = options ? { ...options, descriptor: address } : { descriptor: address };
-		const data = await this.coinPayments.getTransactionHistory(address, params);
+	async getTransactionHistory(address: string, options: Pick<AccountInfoParams, "details" | "tokens" | "page" | "pageSize">): Promise<AccountInfo> {
+		const data = await this.coinPayments.getTransactionHistory(address, options);
 		return data;
 	}
 
-	async getBalance(addressIndex: number | 0, accountIndex: number | 0): Promise<Pick<AccountInfo, "balance" | "availableBalance">> {
-		const data = await this.coinPayments.getBalance(addressIndex, accountIndex);
-		return {
-			balance: this.coinPayments.fromBaseUnit(data.balance),
-			availableBalance: this.coinPayments.fromBaseUnit(data.availableBalance),
-		};
+	async getBalance(address: string): Promise<Pick<AccountInfo, "balance" | "availableBalance">> {
+		const data = await this.coinPayments.getBalance(address);
+		return data;
+	}
+
+	async swapTransaction(privateKey: string, fromAddress: string, fromCoins: CoinShortcut, toCoins: CoinShortcut, amount: number | string): Promise<{ txid: string }> {
+		const data = await this.coinPayments.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
+		return data;
+	}
+
+	async signTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string): Promise<{ txid: string; hash: string }> {
+		const data = await this.coinPayments.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
+		return data;
+	}
+
+	validateAddress(address: string): { isValid: boolean; addressType?: string } {
+		return this.coinPayments.validateAddress(address);
 	}
 }

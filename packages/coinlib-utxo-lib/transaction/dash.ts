@@ -1,7 +1,7 @@
 import * as varuint from "varuint-bitcoin";
 
-import { BufferReader, BufferWriter } from "../bufferutils";
-import { TransactionBase, TransactionOptions, varSliceSize, vectorSize } from "./base";
+import { BufferReader, BufferWriter } from "coinlib-utxo-lib/bufferutils";
+import { TransactionBase, TransactionOptions, varSliceSize, vectorSize } from "coinlib-utxo-lib/transaction/base";
 
 const DASH_NORMAL = 0;
 const DASH_QUORUM_COMMITMENT = 6;

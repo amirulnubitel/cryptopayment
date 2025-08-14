@@ -1,8 +1,8 @@
-import { validateStellarAddress } from "../../hd/address/stellar";
-import type { CoinInfo } from "../../hd/types";
-import BlockchainLink from "../../../coinlib-link";
-import { Keypair, Account, TransactionBuilder, Operation, Asset, Memo, Networks, BASE_FEE } from "@stellar/stellar-sdk";
-import { BigNumber } from "../../../coinlib-utils/bigNumber";
+import { validateStellarAddress } from "coinlib-hd/hd/address/stellar";
+import type { CoinInfo } from "coinlib-hd/hd/types";
+import BlockchainLink from "coinlib-link";
+import { Keypair, Account, TransactionBuilder, Operation, Asset, Networks } from "@stellar/stellar-sdk";
+import { BigNumber } from "coinlib-utils/bigNumber";
 
 const toStroops = (value: string, decimals: number): BigNumber => {
 	const multiplier = new BigNumber(10).pow(decimals);

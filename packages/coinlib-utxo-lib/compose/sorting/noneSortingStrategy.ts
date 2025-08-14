@@ -1,18 +1,18 @@
-import { convertOutput } from './convertOutput';
-import { SortingStrategy } from './sortingStrategy';
+import { convertOutput } from "coinlib-utxo-lib/compose/sorting/convertOutput";
+import { SortingStrategy } from "coinlib-utxo-lib/compose/sorting/sortingStrategy";
 
 export const noneSortingStrategy: SortingStrategy = ({ result, request, convertedInputs }) => {
-    const convertedOutputs = result.outputs.map((output, index) => {
-        if (request.outputs[index]) {
-            return convertOutput(output, request.outputs[index]);
-        }
+	const convertedOutputs = result.outputs.map((output, index) => {
+		if (request.outputs[index]) {
+			return convertOutput(output, request.outputs[index]);
+		}
 
-        return convertOutput(output, { type: 'change', ...request.changeAddress });
-    });
+		return convertOutput(output, { type: "change", ...request.changeAddress });
+	});
 
-    return {
-        inputs: convertedInputs,
-        outputs: convertedOutputs,
-        outputsPermutation: Array.from(convertedOutputs.keys()),
-    };
+	return {
+		inputs: convertedInputs,
+		outputs: convertedOutputs,
+		outputsPermutation: Array.from(convertedOutputs.keys()),
+	};
 };

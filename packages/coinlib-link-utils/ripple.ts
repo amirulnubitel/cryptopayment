@@ -1,6 +1,6 @@
 import type { AccountTxTransaction, ServerInfoResponse } from "xrpl";
 
-import type { ServerInfo, Transaction } from "../coinlib-link-types";
+import type { ServerInfo, Transaction } from "coinlib-link-types";
 
 export const transformServerInfo = (payload: ServerInfoResponse): Omit<ServerInfo, "url"> => ({
 	name: "Ripple",

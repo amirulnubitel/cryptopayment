@@ -1,10 +1,10 @@
 import type tls from "node:tls";
 
-import type { BaseCurrencyCode } from "../coinlib-link-types";
+import type { BaseCurrencyCode } from "coinlib-link-types";
 
-import type { Transaction as BlockbookTransaction, VinVout } from "./blockbook";
-import type { AddressAlias, TokenTransfer as BlockbookTokenTransfer, ContractInfo, MultiTokenValue, StakingPool } from "./blockbook-api";
-import type { SolanaStakingAccount } from "./solana";
+import type { Transaction as BlockbookTransaction, VinVout } from "coinlib-link-types/blockbook";
+import type { AddressAlias, TokenTransfer as BlockbookTokenTransfer, ContractInfo, MultiTokenValue, StakingPool } from "coinlib-link-types/blockbook-api";
+import type { SolanaStakingAccount } from "coinlib-link-types/solana";
 
 /* Common types used in both params and responses */
 
@@ -172,7 +172,7 @@ export interface AccountAddresses {
 	change: Address[];
 	used: Address[];
 	unused: Address[];
-	// NOTE: anonymitySet currently is not calculated by ../../coinlib-link
+	// NOTE: anonymitySet currently is not calculated by
 	// format: key -> address, value -> anonymityLevel
 	anonymitySet?: AnonymitySet;
 }

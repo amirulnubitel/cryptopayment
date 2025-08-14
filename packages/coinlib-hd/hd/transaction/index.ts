@@ -1,11 +1,11 @@
-import type { CoinInfo } from "../../hd/types";
-import { signTransactionBitcoin } from "../../hd/transaction/bitcoin";
-import { signTransactionRipple } from "../../hd/transaction/ripple";
-import { signTransactionStellar } from "../../hd/transaction/stellar";
-import { signTransactionSolana } from "../../hd/transaction/solana";
-import { signTransactionCardano } from "../../hd/transaction/cardano";
-import { signTransactionEthereum, swapTransactionEthereum } from "../../hd/transaction/ethereum";
-import BlockchainLink from "../../../coinlib-link";
+import type { CoinInfo } from "coinlib-hd/hd/types";
+import { signTransactionBitcoin } from "coinlib-hd/hd/transaction/bitcoin";
+import { signTransactionRipple } from "coinlib-hd/hd/transaction/ripple";
+import { signTransactionStellar } from "coinlib-hd/hd/transaction/stellar";
+import { signTransactionSolana } from "coinlib-hd/hd/transaction/solana";
+import { signTransactionCardano } from "coinlib-hd/hd/transaction/cardano";
+import { signTransactionEthereum, swapTransactionEthereum } from "coinlib-hd/hd/transaction/ethereum";
+import BlockchainLink from "coinlib-link";
 
 export const signTransaction = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	switch (coinInfo.paymentType) {
@@ -25,7 +25,7 @@ export const signTransaction = async (coinInfo: CoinInfo, privateKey: string, fr
 		}
 
 		case "cardano": {
-			const data = await signTransactionCardano(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
+			const data = await signTransactionCardano(privateKey, fromAddress, toAddress, amount, feeRate, account);
 			return data;
 		}
 
@@ -46,14 +46,13 @@ export const swapTransaction = async (
 	dataFromCoins: CoinInfo,
 	dataToCoins: CoinInfo,
 	amount: number | string,
-	account: BlockchainLink,
-	feeRate?: number | string
+	account: BlockchainLink
 ): Promise<{
 	txid: string;
 }> => {
 	switch (dataFromCoins.paymentType) {
 		case "ethereum": {
-			const data = await swapTransactionEthereum(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account, feeRate);
+			const data = await swapTransactionEthereum(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
 			return data;
 		}
 		default:

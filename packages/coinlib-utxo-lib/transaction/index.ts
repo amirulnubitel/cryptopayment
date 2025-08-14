@@ -7,46 +7,46 @@
 // - added new fields: network, type, timestamp, expiry.
 // - added new methods: getExtraData, getSpecificData.
 
-import { isNetworkType } from '../networks';
-import { TransactionBase, TransactionOptions, isCoinbaseHash } from './base';
-import * as bitcoin from './bitcoin';
-import * as dash from './dash';
-import * as decred from './decred';
-import * as peercoin from './peercoin';
-import * as zcash from './zcash';
+import { isNetworkType } from "coinlib-utxo-lib/networks";
+import { TransactionBase, TransactionOptions, isCoinbaseHash } from "coinlib-utxo-lib/transaction/base";
+import * as bitcoin from "coinlib-utxo-lib/transaction/bitcoin";
+import * as dash from "coinlib-utxo-lib/transaction/dash";
+import * as decred from "coinlib-utxo-lib/transaction/decred";
+import * as peercoin from "coinlib-utxo-lib/transaction/peercoin";
+import * as zcash from "coinlib-utxo-lib/transaction/zcash";
 
 export type TxOptions = TransactionOptions & {
-    txSpecific?: dash.DashSpecific | zcash.ZcashSpecific;
+	txSpecific?: dash.DashSpecific | zcash.ZcashSpecific;
 };
 
 class Transaction extends TransactionBase<dash.DashSpecific | zcash.ZcashSpecific> {
-    constructor(options: TxOptions = {}) {
-        super(options);
-        if (isNetworkType('dash', this.network)) return dash.fromConstructor(options);
-        if (isNetworkType('decred', this.network)) return decred.fromConstructor(options);
-        if (isNetworkType('peercoin', this.network)) return peercoin.fromConstructor(options);
-        if (isNetworkType('zcash', this.network)) return zcash.fromConstructor(options);
+	constructor(options: TxOptions = {}) {
+		super(options);
+		if (isNetworkType("dash", this.network)) return dash.fromConstructor(options);
+		if (isNetworkType("decred", this.network)) return decred.fromConstructor(options);
+		if (isNetworkType("peercoin", this.network)) return peercoin.fromConstructor(options);
+		if (isNetworkType("zcash", this.network)) return zcash.fromConstructor(options);
 
-        return bitcoin.fromConstructor(options);
-    }
+		return bitcoin.fromConstructor(options);
+	}
 
-    static isCoinbaseHash(buffer: Buffer) {
-        return isCoinbaseHash(buffer);
-    }
+	static isCoinbaseHash(buffer: Buffer) {
+		return isCoinbaseHash(buffer);
+	}
 
-    static fromBuffer(buffer: Buffer, options: TransactionOptions = {}) {
-        if (isNetworkType('dash', options.network)) return dash.fromBuffer(buffer, options);
-        if (isNetworkType('decred', options.network)) return decred.fromBuffer(buffer, options);
-        if (isNetworkType('peercoin', options.network)) return peercoin.fromBuffer(buffer, options);
-        if (isNetworkType('zcash', options.network)) return zcash.fromBuffer(buffer, options);
+	static fromBuffer(buffer: Buffer, options: TransactionOptions = {}) {
+		if (isNetworkType("dash", options.network)) return dash.fromBuffer(buffer, options);
+		if (isNetworkType("decred", options.network)) return decred.fromBuffer(buffer, options);
+		if (isNetworkType("peercoin", options.network)) return peercoin.fromBuffer(buffer, options);
+		if (isNetworkType("zcash", options.network)) return zcash.fromBuffer(buffer, options);
 
-        return bitcoin.fromBuffer(buffer, options);
-    }
+		return bitcoin.fromBuffer(buffer, options);
+	}
 
-    static fromHex(hex: string, options: TransactionOptions = {}) {
-        return this.fromBuffer(Buffer.from(hex, 'hex'), { ...options, nostrict: false });
-    }
+	static fromHex(hex: string, options: TransactionOptions = {}) {
+		return this.fromBuffer(Buffer.from(hex, "hex"), { ...options, nostrict: false });
+	}
 }
 
-export type { TransactionOptions } from './base';
+export type { TransactionOptions } from "coinlib-utxo-lib/transaction/base";
 export { Transaction };

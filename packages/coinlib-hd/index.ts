@@ -1,11 +1,11 @@
 // Export HD Wallet functionality
-export * from "./hd";
-export * from "./hd/address";
-export * from "./hd/transaction";
+export * from "coinlib-hd/hd";
+export * from "coinlib-hd/hd/address";
+export * from "coinlib-hd/hd/transaction";
 
 // Export HD address generators
-export * from "./mnemonic";
+export * from "coinlib-hd/mnemonic";
 
 // Export Types
-export * from "./hd/types";
-export * from "./mnemonic/types";
+export * from "coinlib-hd/hd/types";
+export * from "coinlib-hd/mnemonic/types";

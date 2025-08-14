@@ -1,5 +1,5 @@
-import type { CoinInfo } from "../../hd/types";
-import { Keypair as StellarKeypair, StrKey, Networks, Contract } from "@stellar/stellar-sdk";
+import type { CoinInfo } from "coinlib-hd/hd/types";
+import { Keypair as StellarKeypair, StrKey } from "@stellar/stellar-sdk";
 import { derivePath } from "ed25519-hd-key";
 
 /**
@@ -141,7 +141,7 @@ const validateAccountId = (address: string): StellarAddressValidation => {
  * @param network - Optional network validation
  * @returns Validation result
  */
-const validateContractAddress = (address: string, network?: "mainnet" | "testnet"): StellarAddressValidation => {
+const validateContractAddress = (address: string): StellarAddressValidation => {
 	try {
 		// Use StrKey to validate the contract address format
 		if (!StrKey.isValidContract(address)) {

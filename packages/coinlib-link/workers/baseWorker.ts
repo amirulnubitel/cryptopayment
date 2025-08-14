@@ -1,12 +1,12 @@
 import { SocksProxyAgent } from "socks-proxy-agent";
 
-import type { BlockchainSettings, Response } from "../../coinlib-link-types";
-import { MESSAGES, RESPONSES } from "../../coinlib-link-types/constants";
-import { CustomError } from "../../coinlib-link-types/constants/errors";
-import type { Message } from "../../coinlib-link-types/messages";
+import type { BlockchainSettings, Response } from "coinlib-link-types";
+import { MESSAGES, RESPONSES } from "coinlib-link-types/constants";
+import { CustomError } from "coinlib-link-types/constants/errors";
+import type { Message } from "coinlib-link-types/messages";
 
-import { WorkerState } from "./state";
-import { prioritizeEndpoints } from "./utils";
+import { WorkerState } from "coinlib-link/workers/state";
+import { prioritizeEndpoints } from "coinlib-link/workers/utils";
 
 // self is not declared in TS Webworker lib typings
 declare const self: { postMessage: (...args: any[]) => any };

@@ -8,11 +8,11 @@
 import * as ecc from "tiny-secp256k1";
 import * as wif from "wif";
 
-import * as bs58check from "./bs58check";
-import * as crypto from "./crypto";
-import { bitcoin as BITCOIN, isNetworkType } from "./networks";
-import type { Network } from "./networks";
-import { typeforce } from "./types/typeforce";
+import * as bs58check from "coinlib-utxo-lib/bs58check";
+import * as crypto from "coinlib-utxo-lib/crypto";
+import { bitcoin as BITCOIN, isNetworkType } from "coinlib-utxo-lib/networks";
+import type { Network } from "coinlib-utxo-lib/networks";
+import { typeforce } from "coinlib-utxo-lib/types/typeforce";
 
 const UINT256_TYPE = typeforce.BufferN(32);
 const NETWORK_TYPE = typeforce.compile({

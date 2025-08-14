@@ -1,1 +1,1 @@
-export * from "./CoinPayments";
+export * from "coinlib/CoinPayments";

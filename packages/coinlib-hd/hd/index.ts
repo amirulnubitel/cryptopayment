@@ -1,18 +1,17 @@
-import { bip32 } from "../../coinlib-utxo-lib";
-import type { BIP32Interface } from "../../coinlib-utxo-lib";
-import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, DerivedAccountInfo, NetworkType, CoinLookupOptions } from "../hd/types";
+import { bip32 } from "coinlib-utxo-lib";
+import type { BIP32Interface } from "coinlib-utxo-lib";
+import type { CoinShortcut, AddressType, CoinInfo, HDWalletConfig, AccountOptions, DerivedAccountInfo, NetworkType, CoinLookupOptions } from "coinlib-hd/hd/types";
 
-import { generateAddress } from "../hd/address";
+import { generateAddress } from "coinlib-hd/hd/address";
 
 // Mnemonic related imports
 import * as bip39 from "bip39";
-import { generateMnemonic } from "../mnemonic";
-
-import { MnemonicWordCount, MnemonicLanguage } from "../mnemonic/types";
+import { generateMnemonic } from "coinlib-hd/mnemonic";
+import { MnemonicWordCount, MnemonicLanguage } from "coinlib-hd/mnemonic/types";
 
 // Coin data
-import coinsData from "../files/coins.json";
-import ethCoinsData from "../files/coins-eth.json";
+import coinsData from "coinlib-hd/files/coins.json";
+import ethCoinsData from "coinlib-hd/files/coins-eth.json";
 
 /**
  * HD Wallet class for multi-currency support
@@ -294,7 +293,7 @@ export class HDWallet {
 		const coins = new Map<string, CoinInfo>();
 
 		// Process Bitcoin family coins
-		for (const [coinKey, coinArray] of Object.entries(coinsData)) {
+		for (const [_, coinArray] of Object.entries(coinsData)) {
 			for (const coin of coinArray as any[]) {
 				// Determine address types and default based on blockchain type
 				let paymentType: AddressType = "p2pkh"; // Default to P2PKH
@@ -335,7 +334,7 @@ export class HDWallet {
 		}
 
 		// Process Ethereum family coins
-		for (const [chainKey, chainArray] of Object.entries(ethCoinsData)) {
+		for (const [_, chainArray] of Object.entries(ethCoinsData)) {
 			for (const chain of chainArray as any[]) {
 				const coinInfo: CoinInfo = {
 					blockchain_link: {

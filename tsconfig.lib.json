@@ -1,0 +1,29 @@
+{
+   "extends": "./tsconfig.json",
+   "compilerOptions": {
+      "module": "commonjs",
+      "moduleResolution": "node",
+      "target": "ES2022",
+      "importHelpers": true,
+      "composite": false,
+      "incremental": false,
+      "declarationMap": true,
+      "noEmit": false,
+      "emitDeclarationOnly": false
+   },
+   "include": [
+      "packages/**/*.ts",
+      "packages/**/*.json"
+   ],
+   "exclude": [
+      "node_modules",
+      "dist",
+      "**/*.test.ts",
+      "**/*.spec.ts",
+      "examples/**/*",
+      "*.js",
+      "analyze_deps.js",
+      "fix-imports.js",
+      "test-import.js"
+   ]
+}

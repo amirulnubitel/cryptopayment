@@ -1,41 +1,52 @@
 {
    "compilerOptions": {
+      "allowJs": true,
+      "allowSyntheticDefaultImports": true,
+      "allowUnreachableCode": false,
+      "module": "ESNext",
+      "moduleResolution": "Bundler",
       "target": "ES2022",
-      "module": "ES2022",
-      "lib": [
-         "ES2022",
-         "DOM"
+      "removeComments": true,
+      "noUnusedLocals": true,
+      "noUnusedParameters": true,
+      "skipLibCheck": true,
+      "sourceMap": true,
+      "strict": true,
+      "strictNullChecks": true,
+      "noErrorTruncation": true,
+      "noFallthroughCasesInSwitch": true,
+      "useUnknownInCatchVariables": false,
+      "resolveJsonModule": true,
+      "forceConsistentCasingInFileNames": true,
+      "isolatedModules": true,
+      "types": [
+         "jest",
+         "node"
       ],
+      "esModuleInterop": true,
+      "composite": true,
       "declaration": true,
       "declarationMap": true,
-      "sourceMap": true,
+      "incremental": true,
+      "noEmitOnError": true,
+      "emitDeclarationOnly": true,
       "outDir": "./dist",
       "rootDir": "./packages",
-      "strict": true,
-      "esModuleInterop": true,
-      "skipLibCheck": true,
-      "forceConsistentCasingInFileNames": true,
-      "moduleResolution": "node",
-      "resolveJsonModule": true,
-      "isolatedModules": true,
-      "experimentalDecorators": true,
-      "emitDecoratorMetadata": true,
-      "baseUrl": "./packages",
-      "allowJs": true,
-      "paths": {
-         "*": [
-            "*",
-            "*/index"
-         ]
-      }
+      "baseUrl": "./packages"
    },
    "include": [
-      "packages/**/*"
+      "packages/**/*.ts",
+      "packages/**/*.json"
    ],
    "exclude": [
       "node_modules",
       "dist",
       "**/*.test.ts",
-      "**/*.spec.ts"
+      "**/*.spec.ts",
+      "examples/**/*",
+      "*.js",
+      "analyze_deps.js",
+      "fix-imports.js",
+      "test-import.js"
    ]
 }

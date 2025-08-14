@@ -1,5 +1,5 @@
-import type { BIP32Interface } from "../../../coinlib-utxo-lib";
-import type { CoinInfo } from "../../hd/types";
+import type { BIP32Interface } from "coinlib-utxo-lib";
+import type { CoinInfo } from "coinlib-hd/hd/types";
 import { getAddress, computeAddress, SigningKey, isAddress } from "ethers";
 
 /**

@@ -1,4 +1,4 @@
-import { TimerId } from "../coinlib-type-utils";
+import { TimerId } from "coinlib-type-utils";
 
 export type ScheduledAction<T> = (signal?: AbortSignal) => Promise<T>;
 

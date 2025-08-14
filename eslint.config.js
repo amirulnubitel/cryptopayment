@@ -11,7 +11,7 @@ export default [
 			parserOptions: {
 				ecmaVersion: 2022,
 				sourceType: "module",
-				project: ["./tsconfig.json", "./tsconfig.esm.json", "./tsconfig.cjs.json"],
+				project: ["./tsconfig.json", "./tsconfig.lib.json"],
 				tsconfigRootDir: ".",
 			},
 			globals: {
@@ -40,47 +40,6 @@ export default [
 			"no-undef": "off", // TypeScript handles this better
 			"no-redeclare": "off", // TypeScript handles this better
 			"no-empty": "off", // Allow empty catch blocks
-		},
-	},
-	// Configuration for CommonJS files
-	{
-		files: ["**/*.cjs", "**/*.js"],
-		languageOptions: {
-			sourceType: "script",
-			ecmaVersion: 2020,
-			globals: {
-				Buffer: "readonly",
-				process: "readonly",
-				console: "readonly",
-				require: "readonly",
-				global: "readonly",
-				__dirname: "readonly",
-				__filename: "readonly",
-				module: "readonly",
-				exports: "readonly",
-			},
-		},
-		rules: {
-			"no-console": "off",
-			"prefer-const": "error",
-		},
-	},
-	// Configuration for ES Module files
-	{
-		files: ["**/*.mjs", "**/*.esm.js"],
-		languageOptions: {
-			sourceType: "module",
-			ecmaVersion: 2020,
-			globals: {
-				Buffer: "readonly",
-				process: "readonly",
-				console: "readonly",
-				fetch: "readonly",
-			},
-		},
-		rules: {
-			"no-console": "off",
-			"prefer-const": "error",
 		},
 	},
 	{

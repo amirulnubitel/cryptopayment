@@ -1,6 +1,6 @@
 import WebSocket from "ws";
 
-import { TypedEmitter, createDeferred, createDeferredManager } from "../coinlib-utils";
+import { TypedEmitter, createDeferred, createDeferredManager } from "coinlib-utils";
 
 type WebsocketOptions = {
 	url: string;

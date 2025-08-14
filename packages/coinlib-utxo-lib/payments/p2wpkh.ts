@@ -3,11 +3,11 @@
 import { bech32 } from "bech32";
 import * as ecc from "tiny-secp256k1";
 
-import * as bcrypto from "../crypto";
-import { bitcoin as BITCOIN_NETWORK } from "../networks";
-import * as bscript from "../script";
-import { Payment, PaymentOpts, typeforce } from "../types";
-import * as lazy from "./lazy";
+import * as bcrypto from "coinlib-utxo-lib/crypto";
+import { bitcoin as BITCOIN_NETWORK } from "coinlib-utxo-lib/networks";
+import * as bscript from "coinlib-utxo-lib/script";
+import { Payment, PaymentOpts, typeforce } from "coinlib-utxo-lib/types";
+import * as lazy from "coinlib-utxo-lib/payments/lazy";
 
 const { OPS } = bscript;
 
