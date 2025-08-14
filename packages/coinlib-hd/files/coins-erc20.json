@@ -650,24 +650,6 @@
 		},
 		{
 			"chain_id": 1,
-			"tokenAddress": "0x18084fbA666a33d37592fA2633fD49a74DD93a88",
-			"name": "tBTC",
-			"shortcut": "tBTC",
-			"decimals": 18,
-			"logoURI": "https://raw.githubusercontent.com/uniswap/assets/master/blockchains/ethereum/assets/0x18084fbA666a33d37592fA2633fD49a74DD93a88/logo.png",
-			"slip44": 60,
-			"blockchain_link": {
-				"type": "blockbook",
-				"url": ["https://eth1.trezor.io", "https://eth2.trezor.io", "https://eth3.trezor.io", "https://eth4.trezor.io"]
-			},
-			"label": "ETH",
-			"type": "ERC20",
-			"chain": "eth",
-			"blocktime_seconds": 12,
-			"is_testnet": false
-		},
-		{
-			"chain_id": 1,
 			"tokenAddress": "0xec67005c4E498Ec7f55E092bd1d35cbC47C91892",
 			"name": "Melon",
 			"shortcut": "MLN",
@@ -691,24 +673,6 @@
 			"shortcut": "ENS",
 			"decimals": 18,
 			"logoURI": "https://assets.coingecko.com/coins/images/19785/thumb/acatxTm8_400x400.jpg?1635850140",
-			"slip44": 60,
-			"blockchain_link": {
-				"type": "blockbook",
-				"url": ["https://eth1.trezor.io", "https://eth2.trezor.io", "https://eth3.trezor.io", "https://eth4.trezor.io"]
-			},
-			"label": "ETH",
-			"type": "ERC20",
-			"chain": "eth",
-			"blocktime_seconds": 12,
-			"is_testnet": false
-		},
-		{
-			"name": "Synth sUSD",
-			"tokenAddress": "0x57Ab1ec28D129707052df4dF418D58a2D46d5f51",
-			"shortcut": "sUSD",
-			"decimals": 18,
-			"chain_id": 1,
-			"logoURI": "https://assets.coingecko.com/coins/images/5013/thumb/sUSD.png?1616150765",
 			"slip44": 60,
 			"blockchain_link": {
 				"type": "blockbook",
@@ -4214,24 +4178,6 @@
 		},
 		{
 			"chain_id": 1,
-			"tokenAddress": "0xBe9895146f7AF43049ca1c1AE358B0541Ea49704",
-			"name": "Coinbase Wrapped Staked ETH",
-			"shortcut": "cbETH",
-			"decimals": 18,
-			"logoURI": "https://assets.coingecko.com/coins/images/27008/large/cbeth.png",
-			"slip44": 60,
-			"blockchain_link": {
-				"type": "blockbook",
-				"url": ["https://eth1.trezor.io", "https://eth2.trezor.io", "https://eth3.trezor.io", "https://eth4.trezor.io"]
-			},
-			"label": "ETH",
-			"type": "ERC20",
-			"chain": "eth",
-			"blocktime_seconds": 12,
-			"is_testnet": false
-		},
-		{
-			"chain_id": 1,
 			"tokenAddress": "0x6982508145454Ce325dDbE47a25d4ec3d2311933",
 			"name": "Pepe",
 			"shortcut": "PEPE",
@@ -4291,24 +4237,6 @@
 			"shortcut": "CELO",
 			"decimals": 18,
 			"logoURI": "https://raw.githubusercontent.com/wormhole-foundation/wormhole-token-list/main/assets/celo_wh.png",
-			"slip44": 60,
-			"blockchain_link": {
-				"type": "blockbook",
-				"url": ["https://eth1.trezor.io", "https://eth2.trezor.io", "https://eth3.trezor.io", "https://eth4.trezor.io"]
-			},
-			"label": "ETH",
-			"type": "ERC20",
-			"chain": "eth",
-			"blocktime_seconds": 12,
-			"is_testnet": false
-		},
-		{
-			"chain_id": 1,
-			"tokenAddress": "0x1a7e4e63778B4f12a199C062f3eFdD288afCBce8",
-			"name": "agEur",
-			"shortcut": "agEUR",
-			"decimals": 18,
-			"logoURI": "https://assets.coingecko.com/coins/images/19479/standard/agEUR.png?1696518915",
 			"slip44": 60,
 			"blockchain_link": {
 				"type": "blockbook",
@@ -4921,24 +4849,6 @@
 			"shortcut": "LIT",
 			"decimals": 18,
 			"logoURI": "https://assets.coingecko.com/coins/images/13825/large/logo_200x200.png",
-			"slip44": 60,
-			"blockchain_link": {
-				"type": "blockbook",
-				"url": ["https://eth1.trezor.io", "https://eth2.trezor.io", "https://eth3.trezor.io", "https://eth4.trezor.io"]
-			},
-			"label": "ETH",
-			"type": "ERC20",
-			"chain": "eth",
-			"blocktime_seconds": 12,
-			"is_testnet": false
-		},
-		{
-			"chain_id": 1,
-			"name": "Coinbase Wrapped BTC",
-			"tokenAddress": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
-			"shortcut": "cbBTC",
-			"decimals": 8,
-			"logoURI": "https://assets.coingecko.com/coins/images/40143/standard/cbbtc.webp",
 			"slip44": 60,
 			"blockchain_link": {
 				"type": "blockbook",

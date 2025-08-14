@@ -94,7 +94,9 @@
 		"lint": "eslint packages/**/*.ts",
 		"lint:fix": "eslint packages/**/*.ts --fix",
 		"dev": "npm run build:watch",
-		"prepare": "npm run build"
+		"prepare": "npm run build",
+		"generate:coin-shortcuts": "node packages/coinlib-hd/scripts/generate-coin-shortcuts.js",
+		"prebuild": "npm run generate:coin-shortcuts"
 	},
 	"engines": {
 		"node": ">=22.0.0"

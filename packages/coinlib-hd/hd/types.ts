@@ -1,68 +1,8 @@
 import { MnemonicWordCount, MnemonicLanguage } from "../../coinlib-hd/mnemonic/types";
 
-/**
- * Supported coin shortcuts
- */
-
-export type CoinShortcut =
-	// Bitcoin family
-	| "BTC"
-	| "LTC"
-	| "BCH"
-	| "DOGE"
-	| "ZEC"
-	| "MONA"
-	| "GRS"
-	| "FJC"
-	| "RITO"
-	| "SYS"
-	// Ethereum family
-	| "ETH"
-	| "ETC"
-	| "BSC"
-	| "ARB"
-	| "OP"
-	| "POL"
-	| "BASE"
-	// Ethereum erc20 tokens
-	| "USDT"
-	| "USDC"
-	| "WETH"
-	| "WBTC"
-	| "UNI"
-	| "LINK"
-	| "DAI"
-	| "AAVE"
-	| "MKR"
-	| "CRV"
-	| "COMP"
-	| "MATIC"
-	| "LDO"
-	| "FRAX"
-	| "GRT"
-	| "1INCH"
-	| "PEPE"
-	| "SHIB"
-	| "APE"
-	| "SAND"
-	| "MANA"
-	| "ENS"
-	| "USDE"
-	| "PYTH"
-	| "FXS"
-	| "SUSHI"
-	| "SNX"
-	| "BAL"
-	| "YFI"
-	| "ZRX"
-	| "BLUR"
-	| "PENDLE"
-	| "EIGEN"
-	// Other major coins
-	| "XRP"
-	| "XLM"
-	| "ADA"
-	| "SOL";
+// Import dynamically generated coin shortcuts
+export type { CoinShortcut } from "./generated-types";
+import { CoinShortcut as CoinShortcuts } from "./generated-types";
 
 /**
  * Address types for different cryptocurrencies
@@ -167,7 +107,7 @@ export interface AccountOptions {
  * Derived account information
  */
 export interface DerivedAccountInfo {
-	coin: CoinShortcut;
+	coin: CoinShortcuts;
 	/** Account index */
 	accountIndex: number;
 	/** Address index */
