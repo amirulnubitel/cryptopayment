@@ -1,8 +1,8 @@
 /**
- * Sample usage demonstration for CoinPayments class
+ * Sample usage demonstration for Coinlib class
  *
  * This example shows how to:
- * 1. Initialize CoinPayments with different configurations
+ * 1. Initialize Coinlib with different configurations
  * 2. Derive cryptocurrency accounts and addresses
  * 3. Get account information and balances
  * 4. Handle different network types (mainnet/testnet)
@@ -10,15 +10,15 @@
  * 6. Proper error handling and connection management
  */
 
-import { CoinPayments, CoinPaymentsConfig } from "../packages/coinlib/CoinPayments";
-// import { CoinPayments } from "../dist";
-// import type { CoinPaymentsConfig } from "../dist";
+import { Coinlib, CoinlibConfig } from "../packages/coinlib";
+// import { Coinlib } from "../dist";
+// import type { CoinlibConfig } from "../dist";
 
 // Sample mnemonic for consistent testing (DO NOT use in production)
 const SAMPLE_MNEMONIC = "expand cotton side explain height property coil quality honey inhale demise now";
 
-async function demonstrateCoinPaymentsUsage() {
-	console.log("🚀 CoinPayments Usage Demonstration");
+async function demonstrateCoinlibUsage() {
+	console.log("🚀 Coinlib Usage Demonstration");
 	console.log("====================================\n");
 
 	try {
@@ -26,7 +26,7 @@ async function demonstrateCoinPaymentsUsage() {
 		console.log("1. 📦 Basic Initialization");
 		console.log("--------------------------");
 
-		const bitcoinConfig: CoinPaymentsConfig = {
+		const bitcoinConfig: CoinlibConfig = {
 			coins: "ETH",
 			network: "testnet",
 			seed: SAMPLE_MNEMONIC,
@@ -38,10 +38,10 @@ async function demonstrateCoinPaymentsUsage() {
 			debug: true,
 		};
 
-		const coinPayments = new CoinPayments(bitcoinConfig);
-		// console.log(`✅ Initialized CoinPayments for ${bitcoinConfig.coins} on ${bitcoinConfig.network}`);
-		// console.log(`📱 Network: ${coinPayments.network}`);
-		// console.log(`🪙 Coin: ${coinPayments.coins}\n`);
+		const coinlib = new Coinlib(bitcoinConfig);
+		// console.log(`✅ Initialized Coinlib for ${bitcoinConfig.coins} on ${bitcoinConfig.network}`);
+		// console.log(`📱 Network: ${coinlib.network}`);
+		// console.log(`🪙 Coin: ${coinlib.coins}\n`);
 
 		// 2. Derive accounts
 
@@ -55,22 +55,22 @@ async function demonstrateCoinPaymentsUsage() {
 		const amount = 0.001;
 		const feeRate = 0.000005;
 
-		// const datas = await coinPayments.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
+		// const datas = await coinlib.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
 
 		// const privateKey = "0x17b8dd5e1923b4d7778b95de1eb13d97d03fd7d8c622626fc5781b244d2c3c3d";
 		// const fromAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
 		// const fromCoins = "USDT";
 		// const toCoins = "ETH";
 		// const amount = "3";
-		// const datas = await coinPayments.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
-		// const data = await coinPayments.broadcastTransaction(datas.hash);
-		const data = await coinPayments.getBalance("0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9");
-		// const data = await coinPayments.getAccountUtxo("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ");
-		// const data = await coinPayments.getTransactionHistory("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ", {
+		// const datas = await coinlib.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
+		// const data = await coinlib.broadcastTransaction(datas.hash);
+		const data = await coinlib.getBalance("0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9");
+		// const data = await coinlib.getAccountUtxo("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ");
+		// const data = await coinlib.getTransactionHistory("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ", {
 		// 	details: "txs",
 		// });
 
-		// const data = await coinPayments.getBalance(fromAddress);
+		// const data = await coinlib.getBalance(fromAddress);
 
 		console.log(`📍 Data`, data);
 	} catch (error) {
@@ -79,5 +79,5 @@ async function demonstrateCoinPaymentsUsage() {
 }
 
 (async () => {
-	await demonstrateCoinPaymentsUsage();
+	await demonstrateCoinlibUsage();
 })();

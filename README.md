@@ -4,11 +4,11 @@ A unified multi-cryptocurrency wallet, swap, deploy smart contract, transaction 
 
 ## 📦 Package Overview
 
-This directory contains the core packages that make up the CoinLib SDK. Each package is designed to be modular and can be used independently or together to create comprehensive cryptocurrency applications.
+This directory contains the core packages that make up the Coinlib SDK. Each package is designed to be modular and can be used independently or together to create comprehensive cryptocurrency applications.
 
 ### Core Packages
 
--  **[`coinlib`](#coinlib)** - Main CoinPayments class and unified API
+-  **[`coinlib`](#coinlib)** - Main Coinlib class and unified API
 -  **[`coinlib-hd`](#coinlib-hd)** - HD Wallet implementation with multi-currency support
 -  **[`coinlib-link`](#coinlib-link)** - Blockchain connectivity and communication
 -  **[`coinlib-link-types`](#coinlib-link-types)** - TypeScript types for blockchain operations
@@ -29,35 +29,35 @@ npm install coinlib-sdk
 ### Basic Usage
 
 ```typescript
-import { CoinPayments } from "coinlib-sdk";
-import type { CoinPaymentsConfig } from "coinlib-sdk";
+import { Coinlib } from "coinlib-sdk";
+import type { CoinlibConfig } from "coinlib-sdk";
 
 // Initialize with Bitcoin
-const config: CoinPaymentsConfig = {
+const config: CoinlibConfig = {
 	coins: "BTC",
 	network: "mainnet",
 	seed: "your-mnemonic-phrase-here",
 };
 
-const coinPayments = new CoinPayments(config);
+const coinlib = new Coinlib(config);
 
 // Derive an address
-const address = await coinPayments.deriveAddress(0);
+const address = await coinlib.deriveAddress(0);
 console.log("Bitcoin Address:", address);
 
 // Get balance
-const balance = await coinPayments.getBalance(address);
+const balance = await coinlib.getBalance(address);
 console.log("Balance:", balance);
 
 // Sign transaction
-const transaction = await coinPayments.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
+const transaction = await coinlib.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
 ```
 
 ## 📋 Package Details
 
 ### `coinlib`
 
-The main entry point providing the unified `CoinPayments` API.
+The main entry point providing the unified `Coinlib` API.
 
 **Key Features:**
 
@@ -69,7 +69,7 @@ The main entry point providing the unified `CoinPayments` API.
 
 **Main Classes:**
 
--  `CoinPayments` - Primary class for all operations
+-  `Coinlib` - Primary class for all operations
 -  Configuration interfaces and types
 
 ### `coinlib-hd`
@@ -204,7 +204,7 @@ WebSocket client implementation for real-time blockchain data.
 
 ```typescript
 // Basic configuration
-const config: CoinPaymentsConfig = {
+const config: CoinlibConfig = {
 	coins: "BTC", // Cryptocurrency to use
 	network: "mainnet", // 'mainnet' or 'testnet'
 	seed: "mnemonic...", // BIP39 mnemonic phrase
@@ -213,7 +213,7 @@ const config: CoinPaymentsConfig = {
 };
 
 // With proxy support
-const configWithProxy: CoinPaymentsConfig = {
+const configWithProxy: CoinlibConfig = {
 	coins: "ETH",
 	network: "mainnet",
 	seed: "mnemonic...",
@@ -270,7 +270,7 @@ npm run lint:fix
 ### Multi-Currency Wallet
 
 ```typescript
-import { CoinPayments } from "coinlib-sdk";
+import { Coinlib } from "coinlib-sdk";
 
 const coins = ["BTC", "ETH", "LTC", "XRP"];
 
@@ -281,7 +281,7 @@ for (const coin of coins) {
 		seed: "your-mnemonic-here",
 	};
 
-	const payment = new CoinPayments(config);
+	const payment = new Coinlib(config);
 	const address = await payment.deriveAddress(0);
 	const balance = await payment.getBalance(address);
 
@@ -292,16 +292,16 @@ for (const coin of coins) {
 ### Transaction Signing
 
 ```typescript
-import { CoinPayments } from "coinlib-sdk";
+import { Coinlib } from "coinlib-sdk";
 
-const coinPayments = new CoinPayments({
+const coinlib = new Coinlib({
 	coins: "BTC",
 	network: "testnet",
 	seed: "your-mnemonic-here",
 });
 
 // Sign a transaction
-const signedTx = await coinPayments.signTransaction(
+const signedTx = await coinlib.signTransaction(
 	"privateKey",
 	"fromAddress",
 	"toAddress",
@@ -310,23 +310,23 @@ const signedTx = await coinPayments.signTransaction(
 );
 
 // Broadcast the transaction
-const txHash = await coinPayments.broadcastTransaction(signedTx);
+const txHash = await coinlib.broadcastTransaction(signedTx);
 console.log("Transaction hash:", txHash);
 ```
 
 ### Token Swapping
 
 ```typescript
-import { CoinPayments } from "coinlib-sdk";
+import { Coinlib } from "coinlib-sdk";
 
-const coinPayments = new CoinPayments({
+const coinlib = new Coinlib({
 	coins: "ETH",
 	network: "mainnet",
 	seed: "your-mnemonic-here",
 });
 
 // Swap USDT to ETH
-const swapTx = await coinPayments.swapTransaction(
+const swapTx = await coinlib.swapTransaction(
 	"privateKey",
 	"fromAddress",
 	"USDT", // from token
@@ -381,11 +381,11 @@ _And many more..._
 
 ## 📖 API Reference
 
-### CoinPayments Class
+### Coinlib Class
 
 ```typescript
-class CoinPayments {
-	constructor(config: CoinPaymentsConfig);
+class Coinlib {
+	constructor(config: CoinlibConfig);
 
 	// Address operations
 	deriveAddress(index: number): Promise<string>;
@@ -412,7 +412,7 @@ class CoinPayments {
 ### Configuration Interface
 
 ```typescript
-interface CoinPaymentsConfig {
+interface CoinlibConfig {
 	coins?: CoinShortcut; // Cryptocurrency symbol
 	network: NetworkType; // 'mainnet' or 'testnet'
 	seed?: string; // BIP39 mnemonic phrase
