@@ -66,6 +66,7 @@ export const stakeTransaction = async (
 	privateKey: string,
 	fromAddress: string,
 	feeRate: number | string,
+	amount: number | string,
 	account: BlockchainLink,
 	options?: {
 		// for cardano
@@ -73,18 +74,17 @@ export const stakeTransaction = async (
 		poolId?: string;
 		// for solana
 		validatorAddress?: string;
-		amount?: number;
 	}
 ): Promise<{
 	txid: string;
 }> => {
 	switch (dataFromCoins.paymentType) {
 		case "cardano": {
-			const data = await stakeTransactionCardano(privateKey, options?.stakePrivateKey, fromAddress, options?.poolId, feeRate, account);
+			const data = await stakeTransactionCardano(privateKey, options?.stakePrivateKey, fromAddress, options?.poolId, feeRate, amount, account);
 			return data;
 		}
 		case "solana": {
-			const data = await stakeTransactionSolana(dataFromCoins, privateKey, fromAddress, options?.validatorAddress, options?.amount, account);
+			const data = await stakeTransactionSolana(dataFromCoins, privateKey, fromAddress, options?.validatorAddress, amount, account);
 			return data;
 		}
 		default:

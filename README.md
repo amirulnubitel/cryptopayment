@@ -352,6 +352,7 @@ const swapTx = await coinlib.stakeTransaction(
 	"privateKey",
 	"fromAddress",
 	"0.003" // fee in ADA
+	"19" // amount in ADA
 );
 
 console.log("Stake transaction:", swapTx);
@@ -428,13 +429,13 @@ class Coinlib {
 		privateKey: string,
 		fromAddress: string,
 		feeRate: number | string,
+		amount?: number | string;
 		options?: {
 			// for cardano
 			stakePrivateKey?: string;
 			poolId?: string;
 			// for solana
 			validatorAddress?: string;
-			amount?: number;
 		}
 	): Promise<any>;
 

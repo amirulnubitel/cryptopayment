@@ -170,7 +170,7 @@ export const signTransactionCardano = async (privateKey: string, fromAddress: st
  * @param feeRate ADA fee (default 0.17)
  * @param account BlockchainLink instance for UTXOs
  */
-export const stakeTransactionCardano = async (paymentPrivateKeyHex: string, stakePrivateKeyHex: string | undefined, fromAddress: string, poolId: string | undefined, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
+export const stakeTransactionCardano = async (paymentPrivateKeyHex: string, stakePrivateKeyHex: string | undefined, fromAddress: string, poolId: string | undefined, feeRate: number | string, amount: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	try {
 		// Validate funding address
 		validateCardanoAddress(fromAddress);
@@ -219,8 +219,33 @@ export const stakeTransactionCardano = async (paymentPrivateKeyHex: string, stak
 			throw new Error("No UTXOs for funding stake transaction");
 		}
 
-		// Fee (default ~0.17 ADA)
+		// Convert amount to lovelace (1 ADA = 1,000,000 lovelace)
+		let amountInLovelace: bigint;
+
+		if (amount.toString().toLowerCase() === "max" || amount.toString().toLowerCase() === "all") {
+			// Calculate maximum sendable amount
+			const totalBalance = BigInt(accountInfo.balance);
+			const feeInLovelace = BigInt(Math.floor((Number(feeRate) || 0.17) * 1_000_000)); // Default 0.17 ADA fee
+
+			const maxSendable = totalBalance - feeInLovelace;
+			if (maxSendable <= 0n) {
+				throw new Error(`Insufficient funds. Balance: ${Number(totalBalance) / 1_000_000} ADA, Fee: ${Number(feeInLovelace) / 1_000_000} ADA`);
+			}
+
+			amountInLovelace = maxSendable;
+		} else {
+			// Convert ADA amount to lovelace
+			amountInLovelace = BigInt(Math.floor(Number(amount) * 1_000_000));
+		}
+
+		// Check if we have sufficient balance
+		const totalBalance = BigInt(accountInfo.balance);
 		const feeInLovelace = BigInt(Math.floor((Number(feeRate) || 0.17) * 1_000_000));
+		const totalRequired = amountInLovelace + feeInLovelace;
+
+		if (totalRequired > totalBalance) {
+			throw new Error(`Insufficient funds. Required: ${Number(totalRequired) / 1_000_000} ADA, ` + `Available: ${Number(totalBalance) / 1_000_000} ADA`);
+		}
 
 		// Build transaction
 		const txBuilder = CSL.TransactionBuilder.new(
@@ -238,32 +263,44 @@ export const stakeTransactionCardano = async (paymentPrivateKeyHex: string, stak
 		// const stakeReg = CSL.StakeRegistration.new(CSL.Credential.from_keyhash(stakePubKey.hash()));
 
 		// Stake delegation certificate
-		// const stakePoolKeyHash = CSL.Ed25519KeyHash.from_bytes(CSL.Ed25519KeyHash.from_bech32(poolId).to_bytes());
+		// let stakePoolKeyHash: CSL.Ed25519KeyHash;
+		// if (poolId.startsWith("pool")) {
+		// 	stakePoolKeyHash = CSL.Ed25519KeyHash.from_bech32(poolId);
+		// } else {
+		// 	stakePoolKeyHash = CSL.Ed25519KeyHash.from_bytes(Buffer.from(poolId, "hex"));
+		// }
 
 		// const delegation = CSL.StakeDelegation.new(CSL.Credential.from_keyhash(stakePubKey.hash()), stakePoolKeyHash);
 
 		const certs = CSL.Certificates.new();
 		// certs.add(stakeReg);
 		// certs.add(delegation);
-
 		txBuilder.set_certs(certs);
 
-		// Add UTXO inputs
+		// Add UTXOs until enough for fee+deposit
 		let addedValue = CSL.BigNum.from_str("0");
+		const targetAmount = CSL.BigNum.from_str(totalRequired.toString());
+
 		for (const utxo of utxos) {
 			const txHash = CSL.TransactionHash.from_bytes(Buffer.from(utxo.txid, "hex"));
-			const input = CSL.TransactionInput.new(txHash, utxo.vout);
-			const utxoValue = CSL.Value.new(CSL.BigNum.from_str(utxo.amount));
+			const utxoValue = CSL.BigNum.from_str(utxo.amount);
 
-			txBuilder.add_key_input(paymentPubKey.hash(), input, utxoValue);
-			addedValue = addedValue.checked_add(CSL.BigNum.from_str(utxo.amount));
-			if (addedValue.compare(CSL.BigNum.from_str(feeInLovelace.toString())) >= 0) break;
+			const input = CSL.TransactionInput.new(txHash, utxo.vout);
+			const utxoAmount = CSL.Value.new(utxoValue);
+
+			txBuilder.add_key_input(paymentPubKey.hash(), input, utxoAmount);
+			addedValue = addedValue.checked_add(utxoValue);
+
+			// Check if we have enough inputs
+			if (addedValue.compare(targetAmount) >= 0) {
+				break;
+			}
 		}
 
-		// Set fee
-		txBuilder.set_fee(CSL.BigNum.from_str(feeInLovelace.toString()));
+		// Set final fee
+		txBuilder.set_fee(txBuilder.min_fee());
 
-		// Build transaction body
+		// Build tx, sign with payment + stake key
 		const txBody = txBuilder.build();
 
 		// Witness set
@@ -283,6 +320,7 @@ export const stakeTransactionCardano = async (paymentPrivateKeyHex: string, stak
 		// Build final transaction
 		const transaction = CSL.Transaction.new(txBody, witnessSet, undefined);
 
+		// Get transaction hash and serialize
 		const txid = Buffer.from(txBody.to_bytes()).toString("hex");
 		const hash = Buffer.from(transaction.to_bytes()).toString("hex");
 

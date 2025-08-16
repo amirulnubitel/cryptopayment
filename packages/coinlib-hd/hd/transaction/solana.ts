@@ -99,7 +99,7 @@ export const signTransactionSolana = async (coinInfo: CoinInfo, privateKey: stri
 	}
 };
 
-export const stakeTransactionSolana = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, validatorAddress: string | undefined, amount: number | string | undefined, account: BlockchainLink): Promise<{ txid: string; stakeAccount: string }> => {
+export const stakeTransactionSolana = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, validatorAddress: string | undefined, amount: number | string, account: BlockchainLink): Promise<{ txid: string; stakeAccount: string }> => {
 	try {
 		if (!validatorAddress) {
 			throw new Error("Please provide validator address");
