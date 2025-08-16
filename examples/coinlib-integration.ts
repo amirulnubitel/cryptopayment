@@ -85,8 +85,23 @@ export class WalletService {
 		return data;
 	}
 
-	async swapTransaction(privateKey: string, fromAddress: string, fromCoins: CoinShortcut, toCoins: CoinShortcut, amount: number | string): Promise<{ txid: string }> {
-		const data = await this.coinlib.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
+	async swapTransaction(privateKey: string, fromAddress: string, toCoins: CoinShortcut, amount: number | string): Promise<{ txid: string }> {
+		const data = await this.coinlib.swapTransaction(privateKey, fromAddress, toCoins, amount);
+		return data;
+	}
+
+	async stakeTransaction(
+		privateKey: string,
+		fromAddress: string,
+		feeRate: number | string,
+		options?: {
+			stakePrivateKey?: string;
+			poolId?: string;
+			validatorAddress?: string;
+			amount?: number;
+		}
+	): Promise<{ txid: string }> {
+		const data = await this.coinlib.stakeTransaction(privateKey, fromAddress, feeRate, options);
 		return data;
 	}
 

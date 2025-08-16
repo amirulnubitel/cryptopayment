@@ -102,7 +102,7 @@ export const validateStellarAddress = (address: string): StellarAddressValidatio
 		}
 
 		// If none of the above patterns match, it's invalid
-		return { isValid: false };
+		throw new Error("Invalid Stellar address format");
 	} catch (error) {
 		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
 	}

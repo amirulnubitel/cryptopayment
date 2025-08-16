@@ -100,6 +100,8 @@ export const validateEthereumAddress = (address: string, coinInfo: CoinInfo): Et
 			throw new Error("Invalid address cannot be empty or non-string");
 		}
 
+		getChecksummedAddress(address);
+
 		return {
 			isValid: true,
 			addressType: coinInfo.type || "ETH", // Could be expanded to differentiate between mainnet/testnet if needed

@@ -94,36 +94,24 @@ export const validateSolanaAddress = (address: string): SolanaAddressValidation 
 			throw new Error("Invalid address cannot be empty or non-string");
 		}
 		const pubkey = new PublicKey(address);
-		return { isValid: PublicKey.isOnCurve(pubkey.toBuffer()), addressType: "solana" };
+		if (!pubkey) {
+			throw new Error("Invalid Solana address format");
+		}
+		const base58 = pubkey.toBase58();
+
+		// Common well-known program IDs
+		const PROGRAM_IDS: Record<string, string> = {
+			"11111111111111111111111111111111": "System",
+			Stake11111111111111111111111111111111111111: "Stake",
+			TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA: "SPL Token",
+			BPFLoader1111111111111111111111111111111111: "BPF",
+			Config1111111111111111111111111111111111111: "Config",
+			Vote111111111111111111111111111111111111111: "Vote",
+		};
+
+		return { isValid: PublicKey.isOnCurve(pubkey.toBuffer()), addressType: PROGRAM_IDS[base58] };
 	} catch (error) {
 		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
-	}
-};
-
-/**
- * Get the bytes representation of a Solana address
- */
-export const getSolanaAddressBytes = (address: string): Uint8Array => {
-	try {
-		const pubkey = new PublicKey(address);
-		return pubkey.toBytes();
-	} catch (error) {
-		throw new Error(`Invalid Solana address: ${error instanceof Error ? error.message : "Unknown error"}`);
-	}
-};
-
-/**
- * Create a Solana address from bytes
- */
-export const createSolanaAddressFromBytes = (bytes: Uint8Array): string => {
-	try {
-		if (bytes.length !== 32) {
-			throw new Error("Solana address must be exactly 32 bytes");
-		}
-		const pubkey = new PublicKey(bytes);
-		return pubkey.toBase58();
-	} catch (error) {
-		throw new Error(`Failed to create Solana address from bytes: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 

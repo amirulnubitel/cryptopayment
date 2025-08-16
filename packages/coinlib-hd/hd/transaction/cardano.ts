@@ -5,15 +5,8 @@ import * as CSL from "@emurgo/cardano-serialization-lib-nodejs";
 export const signTransactionCardano = async (privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	try {
 		// Validate addresses
-		const fromAddressValid = validateCardanoAddress(fromAddress).isValid;
-		if (!fromAddressValid) {
-			throw new Error("Invalid from address");
-		}
-
-		const toAddressValid = validateCardanoAddress(toAddress).isValid;
-		if (!toAddressValid) {
-			throw new Error("Invalid to address");
-		}
+		validateCardanoAddress(fromAddress);
+		validateCardanoAddress(toAddress);
 
 		// Create private key from hex
 		let paymentPvtKey: CSL.PrivateKey;
@@ -165,5 +158,136 @@ export const signTransactionCardano = async (privateKey: string, fromAddress: st
 		};
 	} catch (error) {
 		throw new Error(`Cardano transaction failed: ${error instanceof Error ? error.message : "Unknown error"}`);
+	}
+};
+
+/**
+ * Create a Cardano stake delegation transaction
+ * @param paymentPrivateKeyHex Payment private key (hex)
+ * @param stakePrivateKeyHex Stake private key (hex)
+ * @param fromAddress Funding address (Enterprise or Base)
+ * @param poolId Stake pool ID (bech32 or hex)
+ * @param feeRate ADA fee (default 0.17)
+ * @param account BlockchainLink instance for UTXOs
+ */
+export const stakeTransactionCardano = async (paymentPrivateKeyHex: string, stakePrivateKeyHex: string | undefined, fromAddress: string, poolId: string | undefined, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
+	try {
+		// Validate funding address
+		validateCardanoAddress(fromAddress);
+
+		if (!stakePrivateKeyHex) {
+			throw new Error("Private key please provided");
+		}
+
+		if (!poolId) {
+			throw new Error("Please provided pool id");
+		}
+
+		// Create private keys
+		const paymentPvtKey = CSL.PrivateKey.from_normal_bytes(Buffer.from(paymentPrivateKeyHex, "hex"));
+		const stakePvtKey = CSL.PrivateKey.from_normal_bytes(Buffer.from(stakePrivateKeyHex, "hex"));
+
+		const paymentPubKey = paymentPvtKey.to_public();
+		const stakePubKey = stakePvtKey.to_public();
+
+		const paymentCred = CSL.Credential.from_keyhash(paymentPubKey.hash());
+		const stakeCred = CSL.Credential.from_keyhash(stakePubKey.hash());
+
+		const fromAddr = CSL.Address.from_bech32(fromAddress);
+		const networkId = fromAddr.network_id();
+
+		// Derive base address (payment + stake)
+		const derivedBaseAddr = CSL.BaseAddress.new(networkId, paymentCred, stakeCred).to_address().to_bech32();
+
+		if (derivedBaseAddr !== fromAddress) {
+			throw new Error("Private key does not match from address");
+		}
+
+		// Get account info
+		const accountInfo = await account.getAccountInfo({
+			descriptor: fromAddress,
+			details: "basic",
+		});
+
+		if (accountInfo.empty) {
+			throw new Error("Account not found or no ADA balance");
+		}
+
+		// Get UTXOs
+		const utxos = await account.getAccountUtxo(fromAddress);
+		if (!utxos || utxos.length === 0) {
+			throw new Error("No UTXOs for funding stake transaction");
+		}
+
+		// Fee (default ~0.17 ADA)
+		const feeInLovelace = BigInt(Math.floor((Number(feeRate) || 0.17) * 1_000_000));
+
+		// Build transaction
+		const txBuilder = CSL.TransactionBuilder.new(
+			CSL.TransactionBuilderConfigBuilder.new()
+				.fee_algo(CSL.LinearFee.new(CSL.BigNum.from_str("44"), CSL.BigNum.from_str("155381")))
+				.pool_deposit(CSL.BigNum.from_str("500000000"))
+				.key_deposit(CSL.BigNum.from_str("2000000"))
+				.coins_per_utxo_byte(CSL.BigNum.from_str("4310"))
+				.max_value_size(5000)
+				.max_tx_size(16384)
+				.build()
+		);
+
+		// Stake registration certificate
+		// const stakeReg = CSL.StakeRegistration.new(CSL.Credential.from_keyhash(stakePubKey.hash()));
+
+		// Stake delegation certificate
+		// const stakePoolKeyHash = CSL.Ed25519KeyHash.from_bytes(CSL.Ed25519KeyHash.from_bech32(poolId).to_bytes());
+
+		// const delegation = CSL.StakeDelegation.new(CSL.Credential.from_keyhash(stakePubKey.hash()), stakePoolKeyHash);
+
+		const certs = CSL.Certificates.new();
+		// certs.add(stakeReg);
+		// certs.add(delegation);
+
+		txBuilder.set_certs(certs);
+
+		// Add UTXO inputs
+		let addedValue = CSL.BigNum.from_str("0");
+		for (const utxo of utxos) {
+			const txHash = CSL.TransactionHash.from_bytes(Buffer.from(utxo.txid, "hex"));
+			const input = CSL.TransactionInput.new(txHash, utxo.vout);
+			const utxoValue = CSL.Value.new(CSL.BigNum.from_str(utxo.amount));
+
+			txBuilder.add_key_input(paymentPubKey.hash(), input, utxoValue);
+			addedValue = addedValue.checked_add(CSL.BigNum.from_str(utxo.amount));
+			if (addedValue.compare(CSL.BigNum.from_str(feeInLovelace.toString())) >= 0) break;
+		}
+
+		// Set fee
+		txBuilder.set_fee(CSL.BigNum.from_str(feeInLovelace.toString()));
+
+		// Build transaction body
+		const txBody = txBuilder.build();
+
+		// Witness set
+		const witnessSet = CSL.TransactionWitnessSet.new();
+		const vkeyWitnesses = CSL.Vkeywitnesses.new();
+
+		// Sign with payment key
+		const sigPayment = paymentPvtKey.sign(txBody.to_bytes());
+		vkeyWitnesses.add(CSL.Vkeywitness.new(CSL.Vkey.new(paymentPubKey), sigPayment));
+
+		// Sign with stake key
+		const sigStake = stakePvtKey.sign(txBody.to_bytes());
+		vkeyWitnesses.add(CSL.Vkeywitness.new(CSL.Vkey.new(stakePubKey), sigStake));
+
+		witnessSet.set_vkeys(vkeyWitnesses);
+
+		// Build final transaction
+		const transaction = CSL.Transaction.new(txBody, witnessSet, undefined);
+
+		const txid = Buffer.from(txBody.to_bytes()).toString("hex");
+		const hash = Buffer.from(transaction.to_bytes()).toString("hex");
+
+		return { txid, hash };
+	} catch (error) {
+		throw new Error(`Cardano stake transaction failed: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };

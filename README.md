@@ -1,6 +1,6 @@
 # Coinlib SDK - Packages Directory
 
-A unified multi-cryptocurrency wallet, swap, deploy smart contract, transaction and payments library supporting Bitcoin, Ethereum, Ripple, Stellar, ERC20, Solana, Litecoin, Bitcoin Cash, and Dogecoin.
+A unified multi-cryptocurrency wallet, swap, stake, deploy smart contract, transaction and payments library supporting Bitcoin, Ethereum, Ripple, Stellar, ERC20, Solana, Cardano, Litecoin, Bitcoin Cash, Zcash ,and Dogecoin.
 
 ## 📦 Package Overview
 
@@ -86,7 +86,7 @@ Hierarchical Deterministic (HD) wallet implementation supporting multiple crypto
 
 **Supported Cryptocurrencies:**
 
--  **Bitcoin Family**: BTC, LTC, BCH, DOGE, DASH, ZEC, etc.
+-  **Bitcoin Family**: BTC, LTC, BCH, DOGE, ZEC, etc.
 -  **Ethereum Family**: ETH, ETC, BSC, POL, ARB, OP, BASE and ERC20
 -  **Other**: XRP, XLM, ADA, SOL, TRX, ATOM, DOT
 
@@ -329,12 +329,32 @@ const coinlib = new Coinlib({
 const swapTx = await coinlib.swapTransaction(
 	"privateKey",
 	"fromAddress",
-	"USDT", // from token
 	"ETH", // to token
 	"100" // amount in USDT
 );
 
 console.log("Swap transaction:", swapTx);
+```
+
+### Coins Staking
+
+```typescript
+import { Coinlib } from "coinlib-sdk";
+
+const coinlib = new Coinlib({
+	coins: "ADA",
+	network: "mainnet",
+	seed: "your-mnemonic-here",
+});
+
+// Stake ADA
+const swapTx = await coinlib.stakeTransaction(
+	"privateKey",
+	"fromAddress",
+	"0.003" // fee in ADA
+);
+
+console.log("Stake transaction:", swapTx);
 ```
 
 ## 🔒 Security
@@ -375,7 +395,7 @@ if (!validation.isValid) {
 | ADA    | Cardano      | Mainnet/Testnet | addr1...                  |
 | SOL    | Solana       | Mainnet/Testnet | Base58                    |
 | DOGE   | Dogecoin     | Mainnet/Testnet | D..., 9..., A...          |
-| DASH   | Dash         | Mainnet/Testnet | X..., 7...                |
+| ZEC    | Zcash        | Mainnet/Testnet | Z...,                     |
 
 _And many more..._
 
@@ -398,10 +418,25 @@ class Coinlib {
 	// Transaction operations
 	signTransaction(privateKey: string, from: string, to: string, amount: number, feeRate: number): Promise<string>;
 	broadcastTransaction(txHex: string): Promise<string>;
-	swapTransaction(privateKey: string, from: string, fromCoin: string, toCoin: string, amount: string): Promise<any>;
+	transferTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string): Promise<string>;
+	swapTransaction(privateKey: string, fromAddress: string, toCoins: CoinShortcut, amount: number | string): Promise<any>;
+	stakeTransaction(
+		privateKey: string,
+		fromAddress: string,
+		feeRate: number | string,
+		options?: {
+			// for cardano
+			stakePrivateKey?: string;
+			poolId?: string;
+			// for solana
+			validatorAddress?: string;
+			amount?: number;
+		}
+	): Promise<any>;
 
 	// History operations
-	getTransactionHistory(address: string, options?: any): Promise<Transaction[]>;
+	getTransactionHistory(address: string, options?: <AccountInfoParams>): Promise<Transaction[]>;
+	getTransactionDetails(txid: string): Promise<Transaction>;
 
 	// Connection management
 	connect(): Promise<void>;

@@ -1,5 +1,5 @@
 import { BIP32Interface } from "../../../coinlib-utxo-lib/bip32";
-import { CoinInfo, CoinShortcut, DerivedAccountInfo, AccountOptions } from "../../../coinlib-hd/hd/types";
+import { CoinInfo, DerivedAccountInfo, AccountOptions } from "../../../coinlib-hd/hd/types";
 
 // Address generation functions
 import { getDerivationPathBitcoin, generateBitcoinAddress, validateBitcoinAddress } from "../../../coinlib-hd/hd/address/bitcoin";
@@ -9,14 +9,14 @@ import { getDerivationPathCardano, generateCardanoAddress, validateCardanoAddres
 import { getDerivationPathRipple, generateRippleAddress, validateRippleAddress } from "../../../coinlib-hd/hd/address/ripple";
 import { getDerivationPathStellar, generateStellarAddress, validateStellarAddress } from "../../../coinlib-hd/hd/address/stellar";
 
-export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, seed: Buffer, entropy: string, accountIndex: number, addressIndex: number, isChange: boolean, coinShortcut: CoinShortcut, options: AccountOptions = {}): DerivedAccountInfo => {
+export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, seed: Buffer, entropy: string, accountIndex: number, addressIndex: number, isChange: boolean, mnemonic: string, options: AccountOptions = {}): DerivedAccountInfo => {
 	const buildAccountInfo = (derivationPath: string, addressResult: { address: string | undefined; publicKey: string; privateKey?: string; xpub: string; xprv?: string }, rewardAddress?: string): DerivedAccountInfo => {
 		if (!addressResult.address) {
-			throw new Error(`Failed to generate address for ${coinShortcut}`);
+			throw new Error(`Failed to generate address for ${coinInfo.shortcut}`);
 		}
 
 		return {
-			coin: coinShortcut,
+			coin: coinInfo.shortcut,
 			accountIndex,
 			addressIndex,
 			derivationPath,
@@ -33,7 +33,7 @@ export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, 
 		case "ripple": {
 			const derivationPath = options.customPath || getDerivationPathRipple(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex);
 			const node = masterNode.derivePath(derivationPath);
-			const addressResult = generateRippleAddress(node);
+			const addressResult = generateRippleAddress(node, mnemonic, derivationPath);
 			return buildAccountInfo(derivationPath, addressResult);
 		}
 

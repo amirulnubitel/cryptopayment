@@ -6,15 +6,8 @@ import BlockchainLink from "../../../coinlib-link";
 export const signTransactionRipple = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	try {
 		// Validate addresses
-		const fromAddressValid = validateRippleAddress(fromAddress).isValid;
-		if (!fromAddressValid) {
-			throw new Error("Invalid from address");
-		}
-
-		const toAddressValid = validateRippleAddress(toAddress).isValid;
-		if (!toAddressValid) {
-			throw new Error("Invalid to address");
-		}
+		validateRippleAddress(fromAddress);
+		validateRippleAddress(toAddress);
 
 		// Create wallet from private key
 		const wallet = Wallet.fromSeed(privateKey);

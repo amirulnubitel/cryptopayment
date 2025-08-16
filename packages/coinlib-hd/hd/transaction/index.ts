@@ -2,8 +2,8 @@ import type { CoinInfo } from "../../../coinlib-hd/hd/types";
 import { signTransactionBitcoin } from "../../../coinlib-hd/hd/transaction/bitcoin";
 import { signTransactionRipple } from "../../../coinlib-hd/hd/transaction/ripple";
 import { signTransactionStellar } from "../../../coinlib-hd/hd/transaction/stellar";
-import { signTransactionSolana } from "../../../coinlib-hd/hd/transaction/solana";
-import { signTransactionCardano } from "../../../coinlib-hd/hd/transaction/cardano";
+import { signTransactionSolana, stakeTransactionSolana } from "../../../coinlib-hd/hd/transaction/solana";
+import { signTransactionCardano, stakeTransactionCardano } from "../../../coinlib-hd/hd/transaction/cardano";
 import { signTransactionEthereum, swapTransactionEthereum } from "../../../coinlib-hd/hd/transaction/ethereum";
 import BlockchainLink from "../../../coinlib-link";
 
@@ -58,5 +58,36 @@ export const swapTransaction = async (
 		default:
 			// For non-ethereum swaps, return a simple swapTx format
 			throw new Error(`Swap is not supported for ${dataFromCoins.shortcut} to ${dataToCoins.shortcut}. Only ERC20 to ERC20, ETH to ERC20 and ERC20 to ETH are supported.`);
+	}
+};
+
+export const stakeTransaction = async (
+	dataFromCoins: CoinInfo,
+	privateKey: string,
+	fromAddress: string,
+	feeRate: number | string,
+	account: BlockchainLink,
+	options?: {
+		// for cardano
+		stakePrivateKey?: string;
+		poolId?: string;
+		// for solana
+		validatorAddress?: string;
+		amount?: number;
+	}
+): Promise<{
+	txid: string;
+}> => {
+	switch (dataFromCoins.paymentType) {
+		case "cardano": {
+			const data = await stakeTransactionCardano(privateKey, options?.stakePrivateKey, fromAddress, options?.poolId, feeRate, account);
+			return data;
+		}
+		case "solana": {
+			const data = await stakeTransactionSolana(dataFromCoins, privateKey, fromAddress, options?.validatorAddress, options?.amount, account);
+			return data;
+		}
+		default:
+			throw new Error(`Stake is not supported for ${dataFromCoins.shortcut}. Only Solana or Cardano`);
 	}
 };

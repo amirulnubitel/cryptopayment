@@ -190,9 +190,6 @@ export const validateCardanoAddress = (address: string): CardanoAddressValidatio
 		}
 
 		const addressType = getCardanoAddressType(address);
-		if (!addressType) {
-			throw new Error("Unknown address type");
-		}
 
 		return { isValid: true, addressType };
 	} catch (error) {

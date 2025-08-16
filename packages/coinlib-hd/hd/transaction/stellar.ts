@@ -17,15 +17,8 @@ const fromStroops = (stroops: string, decimals: number): string => {
 export const signTransactionStellar = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
 	try {
 		// Validate addresses
-		const fromAddressValid = validateStellarAddress(fromAddress).isValid;
-		if (!fromAddressValid) {
-			throw new Error("Invalid from address");
-		}
-
-		const toAddressValid = validateStellarAddress(toAddress).isValid;
-		if (!toAddressValid) {
-			throw new Error("Invalid to address");
-		}
+		validateStellarAddress(fromAddress);
+		validateStellarAddress(toAddress);
 
 		// Create keypair from private key (seed)
 		let sourceKeypair: Keypair;

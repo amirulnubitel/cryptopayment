@@ -1,6 +1,6 @@
 import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "../coinlib-hd/hd/types";
 import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "../coinlib-hd/mnemonic/types";
-import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction } from "../coinlib-hd";
+import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction, stakeTransaction } from "../coinlib-hd";
 import { BigNumber } from "../coinlib-utils";
 import BlockchainLink from "../coinlib-link";
 import { AccountInfoParams, Utxo } from "../coinlib-link-types";
@@ -199,13 +199,31 @@ export class Coinlib {
 	async swapTransaction(
 		privateKey: string,
 		fromAddress: string,
-		fromCoins: CoinShortcut,
 		toCoins: CoinShortcut,
 		amount: number | string
 	): Promise<{
 		txid: string;
 	}> {
-		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(fromCoins), this.getCoinInfo(toCoins), this.toBaseUnit(amount), this.account);
+		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(this.coins), this.getCoinInfo(toCoins), this.toBaseUnit(amount), this.account);
+		return data;
+	}
+
+	async stakeTransaction(
+		privateKey: string,
+		fromAddress: string,
+		feeRate: number | string,
+		options?: {
+			// for cardano
+			stakePrivateKey?: string;
+			poolId?: string;
+			// for solana
+			validatorAddress?: string;
+			amount?: number;
+		}
+	): Promise<{
+		txid: string;
+	}> {
+		const data = await stakeTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, feeRate, this.account, options);
 		return data;
 	}
 

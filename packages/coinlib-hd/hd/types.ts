@@ -30,7 +30,7 @@ export interface CoinInfo {
 	type?: string;
 	label?: string;
 	tokenAddress?: string; // For ERC20 tokens addr
-	shortcut: string;
+	shortcut: CoinShortcuts;
 	name: string;
 	slip44: number;
 	isTestnet: boolean;

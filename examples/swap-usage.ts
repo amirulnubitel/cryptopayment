@@ -66,14 +66,13 @@ async function swapEthToERC20() {
 
 		const privateKey = "0x17b8dd5e1923b4d7778b95de1eb13d97d03fd7d8c622626fc5781b244d2c3c3d";
 		const fromAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
-		const fromCoins = "ETH";
 		const toCoins = "USDT";
 		const amount = "0.000237106";
 
 		console.log("Creating ETH to ERC20 swap transaction...");
 
 		// No approval needed when swapping FROM ETH
-		const data = await coinlib.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
+		const data = await coinlib.swapTransaction(privateKey, fromAddress, toCoins, amount);
 
 		console.log("ETH → USDT Swap Transaction:");
 		console.log("Raw Transaction:", data.txid);
@@ -96,14 +95,13 @@ async function swapERC20ToETH() {
 
 		const privateKey = "0x17b8dd5e1923b4d7778b95de1eb13d97d03fd7d8c622626fc5781b244d2c3c3d";
 		const fromAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
-		const fromCoins = "YFI";
 		const toCoins = "ETH";
 		const amount = "0.000162";
 
 		console.log("Creating ERC20 to ETH swap transaction...");
 
 		// Approval and swap are handled automatically in swapTransaction
-		const data = await coinlib.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
+		const data = await coinlib.swapTransaction(privateKey, fromAddress, toCoins, amount);
 
 		console.log("ERC20 → ETH Swap Transaction:");
 		console.log("Transaction ID:", data.txid);

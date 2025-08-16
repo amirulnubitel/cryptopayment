@@ -220,7 +220,7 @@ export class HDWallet {
 		const isChange = options.isChange || false;
 
 		try {
-			return generateAddress(coinInfo, this.masterNode, this.seed, bip39.mnemonicToEntropy(this.mnemonic), accountIndex, addressIndex, isChange, coinShortcut, options);
+			return generateAddress(coinInfo, this.masterNode, this.seed, bip39.mnemonicToEntropy(this.mnemonic), accountIndex, addressIndex, isChange, this.mnemonic, options);
 		} catch (error) {
 			throw new Error(`Failed to derive account for ${coinShortcut}: ${error instanceof Error ? error.message : "Unknown error"}`);
 		}
