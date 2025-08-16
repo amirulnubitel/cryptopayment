@@ -230,41 +230,6 @@ const configWithProxy: CoinlibConfig = {
 -  **Mainnet**: Production networks with real cryptocurrency
 -  **Testnet**: Test networks for development and testing
 
-## 🛠 Development
-
-### Building the Packages
-
-```bash
-# Build all packages
-npm run build
-
-# Watch mode for development
-npm run build:watch
-
-# Clean build artifacts
-npm run clean
-```
-
-### Testing
-
-```bash
-# Run all tests
-npm test
-
-# Watch mode for tests
-npm run test:watch
-```
-
-### Linting
-
-```bash
-# Check code style
-npm run lint
-
-# Fix code style issues
-npm run lint:fix
-```
-
 ## 📚 Examples
 
 ### Multi-Currency Wallet
