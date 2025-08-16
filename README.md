@@ -88,7 +88,7 @@ Hierarchical Deterministic (HD) wallet implementation supporting multiple crypto
 
 -  **Bitcoin Family**: BTC, LTC, BCH, DOGE, ZEC, etc.
 -  **Ethereum Family**: ETH, ETC, BSC, POL, ARB, OP, BASE and ERC20
--  **Other**: XRP, XLM, ADA, SOL, TRX, ATOM, DOT
+-  **Other**: XRP, XLM, ADA, SOL
 
 **Usage Example:**
 
