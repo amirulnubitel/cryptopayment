@@ -320,7 +320,7 @@ console.log("Transaction hash:", txHash);
 import { Coinlib } from "coinlib-sdk";
 
 const coinlib = new Coinlib({
-	coins: "ETH",
+	coins: "USDT", // from token
 	network: "mainnet",
 	seed: "your-mnemonic-here",
 });
