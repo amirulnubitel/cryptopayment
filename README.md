@@ -407,6 +407,10 @@ _And many more..._
 class Coinlib {
 	constructor(config: CoinlibConfig);
 
+	// Wallet operations
+	generateMnemonic(wordCount: MnemonicWordCount = 12, language: MnemonicLanguage = "english"): string
+	validateMnemonic(seed: string): MnemonicValidationResult
+
 	// Address operations
 	deriveAddress(index: number): Promise<string>;
 	validateAddress(address: string): boolean;
