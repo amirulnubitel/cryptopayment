@@ -147,7 +147,7 @@
 		"@types/elliptic": "^6.4.18",
 		"@types/jest": "^30.0.0",
 		"@types/lodash": "^4.17.20",
-		"@types/node": "^24.2.1",
+		"@types/node": "^24.3.0",
 		"@types/node-fetch": "^2.6.13",
 		"@types/promise-retry": "^1.1.6",
 		"@types/qs": "^6.14.0",
@@ -164,7 +164,22 @@
 		"typescript": "^5.9.2"
 	},
 	"overrides": {
-		"base-x": "^3.0.11"
+		"base-x": "^3.0.11",
+		"glob": "^11.0.3",
+		"inflight": "npm:once@^1.4.0"
+	},
+	"pnpm": {
+		"overrides": {
+			"base-x": "^3.0.11",
+			"glob": "^11.0.3",
+			"inflight": "npm:once@^1.4.0"
+		},
+		"onlyBuiltDependencies": [
+			"blake-hash",
+			"bufferutil",
+			"unrs-resolver",
+			"utf-8-validate"
+		]
 	},
 	"files": [
 		"dist",
