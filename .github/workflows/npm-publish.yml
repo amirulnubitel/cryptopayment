@@ -38,4 +38,4 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       # Publish package
-      - run: pnpm publish --access public
+      - run: pnpm publish --access public --no-git-checks
