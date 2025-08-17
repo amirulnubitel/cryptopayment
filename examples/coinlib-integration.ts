@@ -94,14 +94,14 @@ export class WalletService {
 		privateKey: string,
 		fromAddress: string,
 		feeRate: number | string,
+		amount: number | string,
 		options?: {
 			stakePrivateKey?: string;
 			poolId?: string;
 			validatorAddress?: string;
-			amount?: number;
 		}
 	): Promise<{ txid: string }> {
-		const data = await this.coinlib.stakeTransaction(privateKey, fromAddress, feeRate, options);
+		const data = await this.coinlib.stakeTransaction(privateKey, fromAddress, feeRate, amount, options);
 		return data;
 	}
 

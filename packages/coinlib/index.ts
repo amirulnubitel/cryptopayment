@@ -212,18 +212,18 @@ export class Coinlib {
 		privateKey: string,
 		fromAddress: string,
 		feeRate: number | string,
+		amount: number | string,
 		options?: {
 			// for cardano
 			stakePrivateKey?: string;
 			poolId?: string;
 			// for solana
 			validatorAddress?: string;
-			amount?: number;
 		}
 	): Promise<{
 		txid: string;
 	}> {
-		const data = await stakeTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, feeRate, this.account, options);
+		const data = await stakeTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, feeRate, this.toBaseUnit(amount), this.account, options);
 		return data;
 	}
 

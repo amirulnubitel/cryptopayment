@@ -85,18 +85,18 @@
 		"hd-wallet"
 	],
 	"scripts": {
-		"build": "npm run clean && npm run buildall",
+		"build": "pnpm run clean && pnpm run buildall",
 		"buildall": "tsc -p tsconfig.lib.json",
-		"build:watch": "npm run buildall -- --watch",
+		"build:watch": "pnpm run buildall -- --watch",
 		"clean": "rimraf dist",
 		"test": "jest",
 		"test:watch": "jest --watch",
 		"lint": "eslint packages/**/*.ts",
 		"lint:fix": "eslint packages/**/*.ts --fix",
-		"dev": "npm run build:watch",
-		"prepare": "npm run build",
+		"dev": "pnpm run build:watch",
+		"prepare": "pnpm run build",
 		"generate:coin-shortcuts": "node packages/coinlib-hd/scripts/generate-coin-shortcuts.js",
-		"prebuild": "npm run generate:coin-shortcuts"
+		"prebuild": "pnpm run generate:coin-shortcuts"
 	},
 	"engines": {
 		"node": ">=22.0.0"
@@ -107,7 +107,10 @@
 		"@solana-program/stake": "^0.2.1",
 		"@solana-program/token": "^0.5.1",
 		"@solana-program/token-2022": "^0.4.2",
+		"@solana/addresses": "^2.3.0",
+		"@solana/keys": "^2.3.0",
 		"@solana/kit": "^2.3.0",
+		"@solana/rpc-api": "^2.3.0",
 		"@solana/rpc-types": "^2.3.0",
 		"@solana/web3.js": "^1.98.4",
 		"@stellar/stellar-sdk": "^14.0.0",
@@ -139,6 +142,7 @@
 	},
 	"devDependencies": {
 		"@types/bchaddrjs": "^0.4.3",
+		"@types/bn.js": "^5.2.0",
 		"@types/create-hmac": "^1.1.3",
 		"@types/elliptic": "^6.4.18",
 		"@types/jest": "^30.0.0",

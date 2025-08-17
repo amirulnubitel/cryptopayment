@@ -443,14 +443,17 @@ interface CoinlibConfig {
 git clone https://github.com/amirulnubitel/coinlib-sdk.git
 cd coinlib-sdk
 
+# Install PNPM Global
+npm install -g pnpm
+
 # Install dependencies
-npm install
+pnpm install
 
 # Build the project
-npm run build
+pnpm run build
 
 # Run tests
-npm test
+pnpm test
 ```
 
 ## 📄 License

@@ -21,11 +21,16 @@ jobs:
           node-version: 22.x
           registry-url: 'https://registry.npmjs.org/'
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10 # or whatever version you want
+
       - name: Install dependencies
-        run: npm install
+        run: pnpm install
 
       - name: Build packages
-        run: npm run build
+        run: pnpm run build
 
       # Authenticate with NPM
       - run: echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > .npmrc
@@ -33,4 +38,4 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       # Publish package
-      - run: npm publish --access public
+      - run: pnpm publish --access public
