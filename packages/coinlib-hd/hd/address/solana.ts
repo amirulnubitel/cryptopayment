@@ -101,12 +101,12 @@ export const validateSolanaAddress = (address: string): SolanaAddressValidation 
 
 		// Common well-known program IDs
 		const PROGRAM_IDS: Record<string, string> = {
-			"11111111111111111111111111111111": "System",
-			Stake11111111111111111111111111111111111111: "Stake",
-			TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA: "SPL Token",
-			BPFLoader1111111111111111111111111111111111: "BPF",
-			Config1111111111111111111111111111111111111: "Config",
-			Vote111111111111111111111111111111111111111: "Vote",
+			"11111111111111111111111111111111": "System Program",
+			Stake11111111111111111111111111111111111111: "Stake Program",
+			TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA: "SPL Token Program",
+			BPFLoader1111111111111111111111111111111111: "BPF Program",
+			Config1111111111111111111111111111111111111: "Config Program",
+			Vote111111111111111111111111111111111111111: "Vote Program",
 		};
 
 		return { isValid: PublicKey.isOnCurve(pubkey.toBuffer()), addressType: PROGRAM_IDS[base58] };
@@ -122,8 +122,9 @@ export const createKeypairFromPrivateKey = (privateKeyHex: string): SolanaKeypai
 	try {
 		const privateKeyBytes = Buffer.from(privateKeyHex, "hex");
 		if (privateKeyBytes.length !== 64) {
-			throw new Error("Solana private key must be exactly 64 bytes");
+			throw new Error("Solana hex private key must be exactly 64 bytes");
 		}
+
 		return SolanaKeypair.fromSecretKey(privateKeyBytes);
 	} catch (error) {
 		throw new Error(`Failed to create keypair from private key: ${error instanceof Error ? error.message : "Unknown error"}`);

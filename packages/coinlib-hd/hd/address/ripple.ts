@@ -13,17 +13,6 @@ export const getDerivationPathRipple = (coinInfo: CoinInfo, accountIndex: number
  * Generate Ripple family address
  */
 export const generateRippleAddress = (node: BIP32Interface, mnemonic: string, derivationPath: string): { address: string | undefined; publicKey: string; privateKey: string; xpub: string; xprv: string } => {
-	// Get raw secp256k1 public & private keys
-	const privateKeyHex = node.privateKey?.toString("hex");
-	const publicKeyHex = node.publicKey.toString("hex");
-
-	if (!privateKeyHex) {
-		throw new Error("BIP32 node must have a private key");
-	}
-
-	// Ripple classic address from public key
-	const address = xrpl.deriveAddress(publicKeyHex);
-
 	// Create XRPL Wallet from raw private key
 	const wallet = xrpl.Wallet.fromMnemonic(mnemonic, {
 		derivationPath: derivationPath,
@@ -31,9 +20,9 @@ export const generateRippleAddress = (node: BIP32Interface, mnemonic: string, de
 	});
 
 	return {
-		address,
-		publicKey: publicKeyHex,
-		privateKey: wallet.seed || "",
+		address: wallet.classicAddress,
+		publicKey: wallet.publicKey,
+		privateKey: wallet.seed || wallet.privateKey,
 		xpub: node.neutered().toBase58(),
 		xprv: node.toBase58(),
 	};

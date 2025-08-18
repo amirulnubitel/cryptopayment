@@ -1280,24 +1280,6 @@
 		},
 		{
 			"chain_id": 1,
-			"tokenAddress": "0xD31a59c85aE9D8edEFeC411D448f90841571b89c",
-			"name": "SOL Wormhole ",
-			"shortcut": "SOL",
-			"decimals": 9,
-			"logoURI": "https://assets.coingecko.com/coins/images/22876/thumb/SOL_wh_small.png?1644224316",
-			"slip44": 60,
-			"blockchain_link": {
-				"type": "blockbook",
-				"url": ["https://eth1.trezor.io", "https://eth2.trezor.io", "https://eth3.trezor.io", "https://eth4.trezor.io"]
-			},
-			"label": "ETH",
-			"type": "ERC20",
-			"chain": "eth",
-			"blocktime_seconds": 12,
-			"is_testnet": false
-		},
-		{
-			"chain_id": 1,
 			"tokenAddress": "0x08389495D7456E1951ddF7c3a1314A4bfb646d8B",
 			"name": "Crypterium",
 			"shortcut": "CRPT",

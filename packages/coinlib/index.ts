@@ -180,18 +180,21 @@ export class Coinlib {
 		};
 	}
 
-	async signTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string): Promise<{ txid: string; hash: string }> {
-		const data = await signTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, toAddress, this.toBaseUnit(amount), this.toBaseUnit(feeRate || 0), this.account);
+	async signTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string, destinationTag?: string): Promise<{ txid: string; hash: string }> {
+		const data = await signTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, toAddress, this.toBaseUnit(amount), this.toBaseUnit(feeRate || 0), this.account, destinationTag);
 		return data;
 	}
 
 	async broadcastTransaction(hash: string): Promise<string> {
+		if (!hash) {
+			throw new Error("Hash is required");
+		}
 		const data = await this.account.pushTransaction(hash);
 		return data;
 	}
 
-	async transferTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string): Promise<string> {
-		const { hash } = await this.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
+	async transferTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string, destinationTag?: string): Promise<string> {
+		const { hash } = await this.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate, destinationTag);
 		const data = await this.account.pushTransaction(hash);
 		return data;
 	}

@@ -5,7 +5,7 @@
  */
 
 import { HDWallet, HDWalletUtils, CoinShortcut, generateMnemonic, validateMnemonic } from "../packages/coinlib-hd";
-import { validateRippleAddress } from "../packages/coinlib-hd/hd/address/ripple";
+// import { validateRippleAddress } from "../packages/coinlib-hd/hd/address/ripple";
 
 /**
  * Example 1: Generate a new HD wallet

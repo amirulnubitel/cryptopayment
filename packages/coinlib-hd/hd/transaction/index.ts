@@ -7,20 +7,20 @@ import { signTransactionCardano, stakeTransactionCardano } from "../../../coinli
 import { signTransactionEthereum, swapTransactionEthereum } from "../../../coinlib-hd/hd/transaction/ethereum";
 import BlockchainLink from "../../../coinlib-link";
 
-export const signTransaction = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
+export const signTransaction = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink, destinationTag?: string): Promise<{ txid: string; hash: string }> => {
 	switch (coinInfo.paymentType) {
 		case "ripple": {
-			const data = await signTransactionRipple(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
+			const data = await signTransactionRipple(privateKey, fromAddress, toAddress, amount, feeRate, account, destinationTag);
 			return data;
 		}
 
 		case "stellar": {
-			const data = await signTransactionStellar(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
+			const data = await signTransactionStellar(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account, destinationTag);
 			return data;
 		}
 
 		case "solana": {
-			const data = await signTransactionSolana(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
+			const data = await signTransactionSolana(privateKey, fromAddress, toAddress, amount, feeRate, account);
 			return data;
 		}
 
@@ -84,7 +84,7 @@ export const stakeTransaction = async (
 			return data;
 		}
 		case "solana": {
-			const data = await stakeTransactionSolana(dataFromCoins, privateKey, fromAddress, options?.validatorAddress, amount, account);
+			const data = await stakeTransactionSolana(privateKey, fromAddress, options?.validatorAddress, amount, account);
 			return data;
 		}
 		default:

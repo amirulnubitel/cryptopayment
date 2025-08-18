@@ -27,7 +27,7 @@ async function demonstrateCoinlibUsage() {
 		console.log("--------------------------");
 
 		const bitcoinConfig: CoinlibConfig = {
-			coins: "ETH",
+			coins: "XRP",
 			network: "testnet",
 			seed: SAMPLE_MNEMONIC,
 			// proxy: {
@@ -48,14 +48,14 @@ async function demonstrateCoinlibUsage() {
 		// const addressIndex = 0;
 		// const accountIndex = 0;
 		// const privateKey = "cVXwn5NDjArj3LKUg68d2KYFHTm3zDNHM8tktj1QpnWMGMC8wq9F";
-		const privateKey = "0xd7d1394217e02076f60ca4e9743cdd0574c813e62a26c7ec38e29269dc40e073";
+		const privateKey = "00EE6B70B29A418D50F70E3AF2ECB236937560F485627D8934E928198B46AA3AD2";
 
-		const fromAddress = "0x8b0ff66c41210FC084200D2DE223146Bf1E6ea70";
-		const toAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
-		const amount = 0.001;
-		const feeRate = 0.000005;
+		const fromAddress = "rGV9EqmkLSZaxEmfBJ4uELtpCuQdfoFk29";
+		const toAddress = "rMPJky6R6K1WNu5qam3VuZgk7biiF2FcDS";
+		const amount = "1";
+		const feeRate = "";
 
-		// const datas = await coinlib.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
+		const datas = await coinlib.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate);
 
 		// const privateKey = "0x17b8dd5e1923b4d7778b95de1eb13d97d03fd7d8c622626fc5781b244d2c3c3d";
 		// const fromAddress = "0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9";
@@ -63,8 +63,8 @@ async function demonstrateCoinlibUsage() {
 		// const toCoins = "ETH";
 		// const amount = "3";
 		// const datas = await coinlib.swapTransaction(privateKey, fromAddress, fromCoins, toCoins, amount);
-		// const data = await coinlib.broadcastTransaction(datas.hash);
-		const data = await coinlib.getBalance("0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9");
+		const data = await coinlib.broadcastTransaction(datas.hash);
+		// const data = await coinlib.getBalance("0x01C34505A32D18E5c7e224a99cBc1f4e61FF49E9");
 		// const data = await coinlib.getAccountUtxo("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ");
 		// const data = await coinlib.getTransactionHistory("GDWM7I4YGVIQR45QOPSUQXSHANJSTRU5CUH3ENW5RQI3DXDCLELEPHPZ", {
 		// 	details: "txs",
