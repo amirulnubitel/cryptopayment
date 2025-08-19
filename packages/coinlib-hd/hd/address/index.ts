@@ -10,7 +10,11 @@ import { getDerivationPathRipple, generateRippleAddress, validateRippleAddress }
 import { getDerivationPathStellar, generateStellarAddress, validateStellarAddress } from "../../../coinlib-hd/hd/address/stellar";
 
 export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, seed: Buffer, entropy: string, accountIndex: number, addressIndex: number, isChange: boolean, mnemonic: string, options: AccountOptions = {}): DerivedAccountInfo => {
-	const buildAccountInfo = (derivationPath: string, addressResult: { address: string | undefined; publicKey: string; privateKey?: string; xpub: string; xprv?: string }, rewardAddress?: string): DerivedAccountInfo => {
+	const buildAccountInfo = (
+		derivationPath: string,
+		addressResult: { address: string | undefined; publicKey: string; privateKey?: string; xpub: string; xprv?: string },
+		stakeData?: { enterpriseAddress: string; stakeAddress: string; stakePrivateKey: string; stakePublicKey: string; stakeXpub: string }
+	): DerivedAccountInfo => {
 		if (!addressResult.address) {
 			throw new Error(`Failed to generate address for ${coinInfo.shortcut}`);
 		}
@@ -23,9 +27,9 @@ export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, 
 			publicKey: addressResult.publicKey,
 			privateKey: addressResult.privateKey,
 			address: addressResult.address,
-			...(rewardAddress && { rewardAddress }),
 			xpub: addressResult.xpub,
 			xprv: addressResult.xprv,
+			...(stakeData && { stakeData }),
 		};
 	};
 
@@ -53,7 +57,7 @@ export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, 
 			const derivationPath = options.customPath || getDerivationPathCardano(coinInfo, accountIndex, isChange ? 1 : 0, addressIndex);
 			const entropyHex = Buffer.from(entropy, "hex");
 			const addressResult = generateCardanoAddress(entropyHex, accountIndex, addressIndex, coinInfo.isTestnet ? "testnet" : "mainnet");
-			return buildAccountInfo(derivationPath, addressResult, addressResult.rewardAddress);
+			return buildAccountInfo(derivationPath, addressResult, addressResult.stakeData);
 		}
 
 		case "ethereum": {

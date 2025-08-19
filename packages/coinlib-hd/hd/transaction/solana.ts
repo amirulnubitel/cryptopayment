@@ -68,15 +68,15 @@ export const signTransactionSolana = async (privateKey: string, fromAddress: str
 	}
 };
 
-export const stakeTransactionSolana = async (privateKey: string, fromAddress: string, validatorAddress: string | undefined, amount: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string; stakeAccount: string }> => {
+export const stakeTransactionSolana = async (privateKey: string, fromAddress: string, amount: number | string, account: BlockchainLink, options?: { validatorAddress?: string }): Promise<{ txid: string; hash: string }> => {
 	try {
-		if (!validatorAddress) {
+		if (!options?.validatorAddress) {
 			throw new Error("Please provide validator address");
 		}
 
 		// Validate addresses
 		validateSolanaAddress(fromAddress);
-		validateSolanaAddress(validatorAddress);
+		validateSolanaAddress(options?.validatorAddress);
 
 		// Create keypair from private key
 		const keyPair = createKeypairFromPrivateKey(privateKey);
@@ -126,7 +126,7 @@ export const stakeTransactionSolana = async (privateKey: string, fromAddress: st
 		const delegateStakeIx = StakeProgram.delegate({
 			stakePubkey: stakeAccount.publicKey,
 			authorizedPubkey: keyPair.publicKey,
-			votePubkey: new PublicKey(validatorAddress),
+			votePubkey: new PublicKey(options?.validatorAddress),
 		});
 
 		// Build transaction
@@ -137,9 +137,9 @@ export const stakeTransactionSolana = async (privateKey: string, fromAddress: st
 
 		// Sign with both wallet and stake account
 		transaction.sign(keyPair, stakeAccount);
+		// stakeAccount: stakeAccount.publicKey.toBase58(),
 
 		return {
-			stakeAccount: stakeAccount.publicKey.toBase58(),
 			txid: transaction.signatures[0].signature?.toString("hex") || "",
 			hash: Buffer.from(transaction.serialize()).toString("hex"), // Return hash in hex format
 		};

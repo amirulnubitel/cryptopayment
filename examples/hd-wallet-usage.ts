@@ -135,20 +135,21 @@ function generateMultiCoinAddresses(wallet: HDWallet) {
 
 	// const coins: CoinShortcut[] = ["ETH", "ETC", "BSC", "ARB", "OP", "POL", "BASE", "BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
 	// const coins: CoinShortcut[] = ["BTC", "LTC", "BCH", "DOGE", "ZEC", "MONA", "GRS", "FJC", "RITO", "SYS"];
-	const coins: CoinShortcut[] = ["XRP"];
+	const coins: CoinShortcut[] = ["ADA"];
 
 	coins.forEach((coin) => {
 		try {
 			// const test = getXpubOrDescriptorInfo("bc1p5cyxnuxmeuwuvkwfem96llyald72jv9jn3m8m6");
 			// console.log("test", test);
 			// Mainnet
-			const accMainnet = wallet.deriveAccount(coin, { addressIndex: 0, network: "mainnet" });
+			const accMainnet = wallet.deriveAccount(coin, { addressIndex: 0, network: "testnet" });
 			console.log(`${coin} Mainnet Address:`, accMainnet.address);
 			console.log(`${coin} Mainnet Derivation:`, accMainnet.derivationPath);
 			console.log(`${coin} Public Key:`, accMainnet.publicKey);
 			console.log(`${coin} Private Key:`, accMainnet.privateKey);
 			console.log(`${coin} XPUB Key:`, accMainnet.xpub);
 			console.log(`${coin} XPRV Key:`, accMainnet.xprv);
+			console.log(`${coin} Data :`, accMainnet);
 			// const coinInfoMainnet = wallet.getCoinInfo(coin, { network: "mainnet" });
 			// const result = validateRippleAddress("rGV9EqmkLSZaxEmfBJ4uELtpCuQdfoFsk29");
 

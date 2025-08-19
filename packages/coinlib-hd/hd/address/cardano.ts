@@ -63,12 +63,13 @@ export const generateCardanoAddress = (
 	privateKey: string;
 	xpub: string;
 	xprv: string;
-	rewardAddress: string;
-	stakingPublicKey: string;
-	stakingPrivateKey: string;
-	accountXpub: string;
-	paymentXpub: string;
-	stakingXpub: string;
+	stakeData?: {
+		enterpriseAddress: string;
+		stakeAddress: string;
+		stakePrivateKey: string;
+		stakePublicKey: string;
+		stakeXpub: string;
+	};
 } => {
 	try {
 		// Validate input parameters
@@ -106,70 +107,26 @@ export const generateCardanoAddress = (
 		const stakeCred = CSL.Credential.from_keyhash(stakePubKey.hash());
 
 		// Generate addresses
-		const rewardAddress = CSL.RewardAddress.new(networkConfig.networkId, stakeCred).to_address().to_bech32();
-
+		const stakeAddress = CSL.RewardAddress.new(networkConfig.networkId, stakeCred).to_address().to_bech32();
+		const enterpriseAddress = CSL.EnterpriseAddress.new(networkConfig.networkId, paymentCred).to_address().to_bech32();
 		const address = CSL.BaseAddress.new(networkConfig.networkId, paymentCred, stakeCred).to_address().to_bech32();
 
-		// Generate extended keys
-		const accountXpubHex = Buffer.from(acct.to_public().as_bytes()).toString("hex");
-		const accountXprvHex = Buffer.from(acct.to_raw_key().as_bytes()).toString("hex");
 		return {
 			address,
-			rewardAddress,
-			xpub: accountXpubHex, // Account extended public key
-			xprv: accountXprvHex, // Account extended private key
-			privateKey: Buffer.from(paymentPvtKey.as_bytes()).toString("hex"),
-			publicKey: Buffer.from(paymentPubKey.as_bytes()).toString("hex"),
-			stakingPrivateKey: Buffer.from(stakePvtKey.as_bytes()).toString("hex"),
-			stakingPublicKey: Buffer.from(stakePubKey.as_bytes()).toString("hex"),
-			accountXpub: acct.to_public().to_bech32(),
-			paymentXpub: acct.derive(0).to_public().to_bech32(),
-			stakingXpub: acct.derive(2).to_public().to_bech32(),
+			xpub: acct.to_public().to_hex(), // Account extended public key
+			xprv: acct.to_hex(), // Account extended private key
+			privateKey: paymentKey.to_hex(),
+			publicKey: paymentKey.to_public().to_hex(),
+			stakeData: {
+				enterpriseAddress,
+				stakeAddress,
+				stakePrivateKey: stakeKey.to_hex(),
+				stakePublicKey: stakeKey.to_public().to_hex(),
+				stakeXpub: stakeKey.to_public().to_hex(),
+			},
 		};
 	} catch (error) {
 		throw new Error(`Failed to generate Cardano address: ${error instanceof Error ? error.message : "Unknown error"}`);
-	}
-};
-
-/**
- * Generate Enterprise Address (payment credentials only, no staking)
- * Useful for exchanges or applications that don't need staking
- */
-export const generateCardanoEnterpriseAddress = (
-	entropy: Buffer,
-	accountIndex: number,
-	addressIndex: number,
-	network: NetworkType
-): {
-	address: string;
-	publicKey: string;
-	privateKey: string;
-	xpub: string;
-} => {
-	try {
-		const networkConfig = getCardanoNetwork(network);
-		const root = CSL.Bip32PrivateKey.from_bip39_entropy(entropy, Buffer.from(""));
-
-		const acct = root
-			.derive(0x80000000 + 1852)
-			.derive(0x80000000 + 1815)
-			.derive(0x80000000 + accountIndex);
-
-		const paymentKey = acct.derive(0).derive(addressIndex);
-		const paymentPvtKey = paymentKey.to_raw_key();
-		const paymentPubKey = paymentPvtKey.to_public();
-
-		const paymentCred = CSL.Credential.from_keyhash(paymentPubKey.hash());
-		const enterpriseAddress = CSL.EnterpriseAddress.new(networkConfig.networkId, paymentCred).to_address().to_bech32();
-
-		return {
-			address: enterpriseAddress,
-			publicKey: Buffer.from(paymentPubKey.as_bytes()).toString("hex"),
-			privateKey: Buffer.from(paymentPvtKey.as_bytes()).toString("hex"),
-			xpub: acct.derive(0).to_public().to_bech32(),
-		};
-	} catch (error) {
-		throw new Error(`Failed to generate Cardano enterprise address: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 

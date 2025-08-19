@@ -58,12 +58,11 @@ export const signTransactionRipple = async (privateKey: string, fromAddress: str
 
 		// Check if we have sufficient balance
 		const totalBalance = accountInfo.balance;
-		const amountToSend = amountInDrops;
 		const feeInDrops = Number(feeRate) ? feeRate.toString() : xrpToDrops(0.000012);
 
 		const reserve = accountInfo.misc?.reserve || xrpToDrops(10);
 
-		const totalRequired = Number(amountToSend) + Number(feeInDrops);
+		const totalRequired = Number(amountInDrops) + Number(feeInDrops);
 		const availableBalance = Number(totalBalance) - Number(reserve);
 
 		const maxSendable = availableBalance - Number(feeInDrops);

@@ -1,6 +1,6 @@
 import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "../coinlib-hd/hd/types";
 import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "../coinlib-hd/mnemonic/types";
-import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction, stakeTransaction } from "../coinlib-hd";
+import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction, stakeTransaction, stakeStopTransaction, stakeWithdrawalTransaction } from "../coinlib-hd";
 import { BigNumber } from "../coinlib-utils";
 import BlockchainLink from "../coinlib-link";
 import { AccountInfoParams, Utxo } from "../coinlib-link-types";
@@ -180,8 +180,8 @@ export class Coinlib {
 		};
 	}
 
-	async signTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string, destinationTag?: string): Promise<{ txid: string; hash: string }> {
-		const data = await signTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, toAddress, this.toBaseUnit(amount), this.toBaseUnit(feeRate || 0), this.account, destinationTag);
+	async signTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string, options?: { destinationTag?: string; stakePrivateKey?: string; stakeXpub?: string; xpub?: string }): Promise<{ txid: string; hash: string }> {
+		const data = await signTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, toAddress, this.toBaseUnit(amount), this.toBaseUnit(feeRate || 0), this.account, options);
 		return data;
 	}
 
@@ -193,8 +193,8 @@ export class Coinlib {
 		return data;
 	}
 
-	async transferTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string, destinationTag?: string): Promise<string> {
-		const { hash } = await this.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate, destinationTag);
+	async transferTransaction(privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate?: number | string, options?: { destinationTag?: string; stakePrivateKey?: string; stakeXpub?: string; xpub?: string }): Promise<string> {
+		const { hash } = await this.signTransaction(privateKey, fromAddress, toAddress, amount, feeRate, options);
 		const data = await this.account.pushTransaction(hash);
 		return data;
 	}
@@ -220,13 +220,54 @@ export class Coinlib {
 			// for cardano
 			stakePrivateKey?: string;
 			poolId?: string;
+			xpub?: string;
 			// for solana
 			validatorAddress?: string;
 		}
 	): Promise<{
 		txid: string;
+		hash: string;
 	}> {
 		const data = await stakeTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, feeRate, this.toBaseUnit(amount), this.account, options);
+		return data;
+	}
+
+	async stakeWithdrawalTransaction(
+		paymentPrivateKey: string,
+		paymentAddress: string,
+		stakeAddress: string,
+		amount: number | string,
+		options?: {
+			// for cardano
+			stakePrivateKey?: string;
+			xpub?: string;
+			// for solana
+			validatorAddress?: string;
+		}
+	): Promise<{
+		txid: string;
+		hash: string;
+	}> {
+		const data = await stakeWithdrawalTransaction(this.getCoinInfo(this.coins), paymentPrivateKey, paymentAddress, stakeAddress, this.toBaseUnit(amount), this.account, options);
+		return data;
+	}
+
+	async stakeStopTransaction(
+		paymentPrivateKey: string,
+		paymentAddress: string,
+		stakeAddress: string,
+		options?: {
+			// for cardano
+			stakePrivateKey?: string;
+			xpub?: string;
+			// for solana
+			validatorAddress?: string;
+		}
+	): Promise<{
+		txid: string;
+		hash: string;
+	}> {
+		const data = await stakeStopTransaction(this.getCoinInfo(this.coins), paymentPrivateKey, paymentAddress, stakeAddress, this.account, options);
 		return data;
 	}
 
