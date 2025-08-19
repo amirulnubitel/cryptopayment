@@ -124,7 +124,9 @@ export interface DerivedAccountInfo {
 	xpub: string;
 	/** Extended private key (if available) */
 	xprv?: string;
-	/** Stake information */
+	/** Destination tag for Ripple (if applicable) */
+	destinationTag?: string;
+	/** Stake Cardano information */
 	stakeData?: {
 		enterpriseAddress: string;
 		stakeAddress: string;

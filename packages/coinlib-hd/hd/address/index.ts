@@ -12,7 +12,7 @@ import { getDerivationPathStellar, generateStellarAddress, validateStellarAddres
 export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, seed: Buffer, entropy: string, accountIndex: number, addressIndex: number, isChange: boolean, mnemonic: string, options: AccountOptions = {}): DerivedAccountInfo => {
 	const buildAccountInfo = (
 		derivationPath: string,
-		addressResult: { address: string | undefined; publicKey: string; privateKey?: string; xpub: string; xprv?: string },
+		addressResult: { address: string | undefined; publicKey: string; privateKey?: string; xpub: string; xprv?: string; destinationTag?: string },
 		stakeData?: { enterpriseAddress: string; stakeAddress: string; stakePrivateKey: string; stakePublicKey: string; stakeXpub: string }
 	): DerivedAccountInfo => {
 		if (!addressResult.address) {
@@ -29,6 +29,7 @@ export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, 
 			address: addressResult.address,
 			xpub: addressResult.xpub,
 			xprv: addressResult.xprv,
+			...(addressResult.destinationTag && { destinationTag: addressResult.destinationTag }),
 			...(stakeData && { stakeData }),
 		};
 	};
