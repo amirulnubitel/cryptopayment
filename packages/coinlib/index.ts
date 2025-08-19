@@ -1,4 +1,4 @@
-import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo } from "../coinlib-hd/hd/types";
+import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo, AddressTypesCombined } from "../coinlib-hd/hd/types";
 import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "../coinlib-hd/mnemonic/types";
 import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction, stakeTransaction, stakeStopTransaction, stakeWithdrawalTransaction } from "../coinlib-hd";
 import { BigNumber } from "../coinlib-utils";
@@ -131,7 +131,7 @@ export class Coinlib {
 		}));
 	}
 
-	validateAddress(address: string): { isValid: boolean; addressType?: string } {
+	validateAddress(address: string): { isValid: boolean; addressType?: AddressTypesCombined } {
 		return validateAddress(this.getCoinInfo(this.coins), address);
 	}
 

@@ -201,7 +201,7 @@ export type AddressTypeEthereum = "native" | "ERC20";
 export type AddressTypeSolana = "System Program" | "Stake Program" | "SPL Token Program" | "BPF Program" | "Config Program" | "Vote Program";
 export type AddressTypeCardano = "Base" | "Enterprise" | "Pointer" | "Reward" | "Byron" | "Unknown";
 
-export type AddressTypesCombined = AddressTypeStellar | AddressTypeSolana | AddressTypeRipple | AddressTypeEthereum | AddressTypeCardano | PaymentType | null | undefined;
+export type AddressTypesCombined = AddressTypeStellar | AddressTypeSolana | AddressTypeRipple | AddressTypeEthereum | AddressTypeCardano | PaymentType;
 
 export interface AddressValidation {
 	/** Whether the address is valid */
