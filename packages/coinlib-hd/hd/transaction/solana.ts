@@ -1,8 +1,9 @@
 import { validateSolanaAddress, createKeypairFromPrivateKey } from "../../../coinlib-hd/hd/address/solana";
 import BlockchainLink from "../../../coinlib-link";
-import { Connection, PublicKey, Keypair, SystemProgram, Authorized, Lockup, StakeProgram, Transaction, LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { PublicKey, Keypair, SystemProgram, Authorized, Lockup, StakeProgram, Transaction, LAMPORTS_PER_SOL } from "@solana/web3.js";
+import type { Transaction as TransactionOutput } from "../../../coinlib-hd/hd/types";
 
-export const signTransactionSolana = async (privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
+export const signTransactionSolana = async (privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<TransactionOutput> => {
 	try {
 		// Validate addresses
 		validateSolanaAddress(fromAddress);
@@ -68,7 +69,7 @@ export const signTransactionSolana = async (privateKey: string, fromAddress: str
 	}
 };
 
-export const stakeTransactionSolana = async (privateKey: string, fromAddress: string, amount: number | string, account: BlockchainLink, options?: { validatorAddress?: string }): Promise<{ txid: string; hash: string }> => {
+export const stakeTransactionSolana = async (privateKey: string, fromAddress: string, amount: number | string, account: BlockchainLink, options?: { validatorAddress?: string }): Promise<TransactionOutput> => {
 	try {
 		if (!options?.validatorAddress) {
 			throw new Error("Please provide validator address");
@@ -145,42 +146,5 @@ export const stakeTransactionSolana = async (privateKey: string, fromAddress: st
 		};
 	} catch (error) {
 		throw new Error(`Solana stake transaction failed: ${error instanceof Error ? error.message : "Unknown error"}`);
-	}
-};
-
-export type StakeStatus = "active" | "activating" | "deactivating" | "inactive" | "unknown";
-
-export const getStakeAccountStatus = async (connection: Connection, stakeAccount: string): Promise<{ status: StakeStatus; balance: number }> => {
-	try {
-		const stakePubkey = new PublicKey(stakeAccount);
-		const accountInfo = await connection.getParsedAccountInfo(stakePubkey);
-
-		if (!accountInfo.value) {
-			return { status: "unknown", balance: 0 };
-		}
-
-		const parsed = accountInfo.value.data as any;
-
-		if (!parsed.parsed) {
-			return { status: "unknown", balance: 0 };
-		}
-
-		const state = parsed.parsed?.info?.stake?.delegation;
-		// const meta = parsed.parsed?.info?.meta;
-
-		// Get current balance
-		const balance = await connection.getBalance(stakePubkey);
-
-		if (!state) {
-			// No delegation -> either never staked or fully withdrawn
-			return { status: "inactive", balance };
-		}
-
-		// Check activation state
-		const activation = await connection.getStakeActivation(stakePubkey);
-
-		return { status: activation.state as StakeStatus, balance };
-	} catch (error) {
-		throw new Error(`Failed to fetch stake account status: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };

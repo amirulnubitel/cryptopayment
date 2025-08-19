@@ -1,5 +1,5 @@
 import type { BIP32Interface } from "../../../coinlib-utxo-lib";
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, AddressValidation } from "../../../coinlib-hd/hd/types";
 import * as xrpl from "xrpl";
 
 /**
@@ -12,12 +12,14 @@ export const getDerivationPathRipple = (coinInfo: CoinInfo, accountIndex: number
 /**
  * Generate Ripple family address
  */
-export const generateRippleAddress = (node: BIP32Interface, mnemonic: string, derivationPath: string): { address: string | undefined; publicKey: string; privateKey: string; xpub: string; xprv: string } => {
+export const generateRippleAddress = (node: BIP32Interface, mnemonic: string, derivationPath: string): { address: string | undefined; publicKey: string; privateKey: string; xpub: string; xprv: string; destinationTag?: string } => {
 	// Create XRPL Wallet from raw private key
 	const wallet = xrpl.Wallet.fromMnemonic(mnemonic, {
 		derivationPath: derivationPath,
 		mnemonicEncoding: "bip39",
 	});
+
+	const dest = Number(derivationPath.split("/").pop());
 
 	return {
 		address: wallet.classicAddress,
@@ -25,10 +27,11 @@ export const generateRippleAddress = (node: BIP32Interface, mnemonic: string, de
 		privateKey: wallet.seed || wallet.privateKey,
 		xpub: node.neutered().toBase58(),
 		xprv: node.toBase58(),
+		...(dest >= 2 && { destinationTag: dest.toString() }),
 	};
 };
 
-export const validateRippleAddress = (address: string): { isValid: boolean; addressType?: string } => {
+export const validateRippleAddress = (address: string): AddressValidation => {
 	try {
 		if (!address || typeof address !== "string") {
 			throw new Error("Invalid address cannot be empty or non-string");

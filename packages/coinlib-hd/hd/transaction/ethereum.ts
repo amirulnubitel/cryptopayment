@@ -1,5 +1,5 @@
 import { validateEthereumAddress } from "../../../coinlib-hd/hd/address/ethereum";
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, Transaction } from "../../../coinlib-hd/hd/types";
 import * as ethers from "ethers";
 import BlockchainLink from "../../../coinlib-link";
 
@@ -108,7 +108,7 @@ export const getBalancesAndFee = async (
 /**
  * Sign Transaction
  */
-export const signTransactionEthereum = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
+export const signTransactionEthereum = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, account: BlockchainLink): Promise<Transaction> => {
 	try {
 		// Validate Ethereum addresses
 		validateEthereumAddress(fromAddress, coinInfo);

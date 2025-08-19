@@ -1,4 +1,4 @@
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, Transaction } from "../../../coinlib-hd/hd/types";
 import { signTransactionBitcoin } from "../../../coinlib-hd/hd/transaction/bitcoin";
 import { signTransactionRipple } from "../../../coinlib-hd/hd/transaction/ripple";
 import { signTransactionStellar } from "../../../coinlib-hd/hd/transaction/stellar";
@@ -21,7 +21,7 @@ export const signTransaction = async (
 		stakeXpub?: string;
 		xpub?: string;
 	}
-): Promise<{ txid: string; hash: string }> => {
+): Promise<Transaction> => {
 	switch (coinInfo.paymentType) {
 		case "ripple": {
 			const data = await signTransactionRipple(privateKey, fromAddress, toAddress, amount, feeRate, account, options?.destinationTag);

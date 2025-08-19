@@ -1,14 +1,5 @@
-import type { CoinInfo, NetworkType } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, NetworkType, CardanoNetworkConfig, AddressValidation, AddressTypeCardano } from "../../../coinlib-hd/hd/types";
 import * as CSL from "@emurgo/cardano-serialization-lib-nodejs";
-
-/**
- * Cardano network configuration
- */
-interface CardanoNetworkConfig {
-	networkId: number;
-	protocolMagic: number;
-	addressPrefix: string;
-}
 
 /**
  * Get Cardano network configuration based on network type
@@ -130,17 +121,10 @@ export const generateCardanoAddress = (
 	}
 };
 
-export interface CardanoAddressValidation {
-	/** Whether the address is valid */
-	isValid: boolean;
-	/** Type of address if valid */
-	addressType?: string;
-}
-
 /**
  * Validate Cardano address format
  */
-export const validateCardanoAddress = (address: string): CardanoAddressValidation => {
+export const validateCardanoAddress = (address: string): AddressValidation => {
 	try {
 		if (!address || typeof address !== "string") {
 			throw new Error("Invalid address cannot be empty or non-string");
@@ -157,7 +141,7 @@ export const validateCardanoAddress = (address: string): CardanoAddressValidatio
 /**
  * Get address type from Cardano address
  */
-export const getCardanoAddressType = (address: string): string => {
+export const getCardanoAddressType = (address: string): AddressTypeCardano => {
 	try {
 		const addr = CSL.Address.from_bech32(address);
 		const kind = addr.kind();

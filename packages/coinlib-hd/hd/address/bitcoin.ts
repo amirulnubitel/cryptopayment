@@ -1,6 +1,6 @@
 import { getPubkeyToPayment, BIP32_PURPOSES, bip32 } from "../../../coinlib-utxo-lib";
 import type { BIP32Interface, Network, PaymentType } from "../../../coinlib-utxo-lib";
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, BitcoinAddressInfo, NetworkValidationOptions, BitcoinAddressValidation } from "../../../coinlib-hd/hd/types";
 
 // Additional imports for address validation
 import { isCashAddress, toLegacyAddress, toCashAddress } from "../../../coinlib-utxo-lib/bchUtils";
@@ -75,32 +75,6 @@ export const getDerivationPathBitcoin = (coinInfo: CoinInfo, accountIndex: numbe
 
 	return `m/${purpose}/${coinInfo.slip44}'/${accountIndex}'/${change}/${addressIndex}`;
 };
-
-/**
- * Generated address information for Bitcoin family coins
- */
-export interface BitcoinAddressInfo {
-	/** The generated address (may be undefined for some payment types in edge cases) */
-	address: string | undefined;
-	/** Public key in hexadecimal format */
-	publicKey: string;
-	/** Private key in Wallet Import Format (WIF) */
-	privateKey: string;
-	/** Extended public key (base58 encoded) */
-	xpub: string;
-	/** Extended private key (base58 encoded) */
-	xprv: string;
-}
-
-/**
- * Network validation options
- */
-export interface NetworkValidationOptions {
-	/** Whether to validate bech32 prefix format */
-	validateBech32?: boolean;
-	/** Whether to validate magic bytes are in expected ranges */
-	validateMagicBytes?: boolean;
-}
 
 /**
  * Validate Bitcoin network configuration
@@ -243,27 +217,6 @@ export const getDefaultPaymentType = (coinInfo: CoinInfo): PaymentType => {
 };
 
 /**
- * Bitcoin address validation result
- */
-export interface BitcoinAddressValidation {
-	/** Whether the address is valid */
-	isValid: boolean;
-	/** Type of address if valid */
-	addressType?: PaymentType;
-	/** Address format (base58, bech32, cashaddr) */
-	format?: "base58" | "bech32" | "cashaddr";
-	/** Network type (mainnet/testnet) */
-	network?: "mainnet" | "testnet";
-	/** Coin-specific details */
-	coinSpecific?: {
-		/** For Bitcoin Cash: equivalent legacy address */
-		legacyAddress?: string;
-		/** For Bitcoin Cash: equivalent cashaddr address */
-		cashaddrAddress?: string;
-	};
-}
-
-/**
  * Validate Bitcoin family address for all supported types and coins
  *
  * @param address - The address to validate
@@ -292,7 +245,7 @@ export const validateBitcoinAddress = (address: string, coinInfo: CoinInfo): Bit
 			return validateBase58Address(address, coinInfo);
 		}
 
-		return { isValid: false, addressType: undefined, format: undefined, network: undefined };
+		throw new Error("Address validation failed");
 	} catch (error) {
 		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);
 	}

@@ -2,6 +2,7 @@ import { validateRippleAddress } from "../../../coinlib-hd/hd/address/ripple";
 import { Payment, Wallet, xrpToDrops, dropsToXrp } from "xrpl";
 import BlockchainLink from "../../../coinlib-link";
 import crypto from "crypto";
+import type { Transaction } from "../../../coinlib-hd/hd/types";
 
 /** ---------- secp256k1 (ECDH) ---------- */
 const secp256k1PrivateToPublicHex = (privBuf: Buffer) => {
@@ -12,7 +13,7 @@ const secp256k1PrivateToPublicHex = (privBuf: Buffer) => {
 	return pubCompressed.toString("hex");
 };
 
-export const signTransactionRipple = async (privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink, destinationTag?: string): Promise<{ txid: string; hash: string }> => {
+export const signTransactionRipple = async (privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink, destinationTag?: string): Promise<Transaction> => {
 	try {
 		// Validate addresses
 		validateRippleAddress(fromAddress);

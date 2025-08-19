@@ -1,5 +1,5 @@
 import { BIP32Interface } from "../../../coinlib-utxo-lib/bip32";
-import { CoinInfo, DerivedAccountInfo, AccountOptions } from "../../../coinlib-hd/hd/types";
+import { CoinInfo, DerivedAccountInfo, AccountOptions, AddressValidation } from "../../../coinlib-hd/hd/types";
 
 // Address generation functions
 import { getDerivationPathBitcoin, generateBitcoinAddress, validateBitcoinAddress } from "../../../coinlib-hd/hd/address/bitcoin";
@@ -98,7 +98,7 @@ export const generateAddress = (coinInfo: CoinInfo, masterNode: BIP32Interface, 
 	}
 };
 
-export const validateAddress = (coinInfo: CoinInfo, address: string): { isValid: boolean; addressType?: string } => {
+export const validateAddress = (coinInfo: CoinInfo, address: string): AddressValidation => {
 	switch (coinInfo.paymentType) {
 		case "ripple": {
 			return validateRippleAddress(address);

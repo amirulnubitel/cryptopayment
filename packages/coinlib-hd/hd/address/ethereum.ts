@@ -1,5 +1,5 @@
 import type { BIP32Interface } from "../../../coinlib-utxo-lib";
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, AddressValidation } from "../../../coinlib-hd/hd/types";
 import { getAddress, computeAddress, SigningKey, isAddress } from "ethers";
 
 /**
@@ -82,19 +82,9 @@ export const generateEthereumAddress = (
 };
 
 /**
- * Ethereum address validation result
- */
-export interface EthereumAddressValidation {
-	/** Whether the address is valid */
-	isValid: boolean;
-	/** Type of address if valid */
-	addressType?: string;
-}
-
-/**
  * Validate Ethereum address format and optionally check network compatibility
  */
-export const validateEthereumAddress = (address: string, coinInfo: CoinInfo): EthereumAddressValidation => {
+export const validateEthereumAddress = (address: string, coinInfo: CoinInfo): AddressValidation => {
 	try {
 		if (!address || typeof address !== "string") {
 			throw new Error("Invalid address cannot be empty or non-string");
@@ -104,7 +94,7 @@ export const validateEthereumAddress = (address: string, coinInfo: CoinInfo): Et
 
 		return {
 			isValid: true,
-			addressType: coinInfo.type || "ETH", // Could be expanded to differentiate between mainnet/testnet if needed
+			addressType: coinInfo.type === "ERC20" ? "ERC20" : "native", // Could be expanded to differentiate between mainnet/testnet if needed
 		};
 	} catch (error) {
 		throw new Error(`${error instanceof Error ? error.message : "Unknown error"}`);

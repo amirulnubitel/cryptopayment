@@ -1,4 +1,4 @@
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, AddressValidation, AddressTypeSolana } from "../../../coinlib-hd/hd/types";
 import { Keypair as SolanaKeypair, PublicKey } from "@solana/web3.js";
 import { derivePath } from "ed25519-hd-key";
 
@@ -75,20 +75,10 @@ export const generateSolanaAddress = (
 };
 
 /**
- * Solana address validation result
- */
-export interface SolanaAddressValidation {
-	/** Whether the address is valid */
-	isValid: boolean;
-	/** Type of address if valid */
-	addressType?: string;
-}
-
-/**
  * Validate Solana address format
  * Solana addresses are Base58-encoded public keys (32 bytes)
  */
-export const validateSolanaAddress = (address: string): SolanaAddressValidation => {
+export const validateSolanaAddress = (address: string): AddressValidation => {
 	try {
 		if (!address || typeof address !== "string") {
 			throw new Error("Invalid address cannot be empty or non-string");
@@ -100,7 +90,7 @@ export const validateSolanaAddress = (address: string): SolanaAddressValidation 
 		const base58 = pubkey.toBase58();
 
 		// Common well-known program IDs
-		const PROGRAM_IDS: Record<string, string> = {
+		const PROGRAM_IDS: Record<string, AddressTypeSolana> = {
 			"11111111111111111111111111111111": "System Program",
 			Stake11111111111111111111111111111111111111: "Stake Program",
 			TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA: "SPL Token Program",

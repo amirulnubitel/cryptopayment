@@ -224,11 +224,9 @@ export class Coinlib {
 			// for solana
 			validatorAddress?: string;
 		}
-	): Promise<{
-		txid: string;
-		hash: string;
-	}> {
-		const data = await stakeTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, feeRate, this.toBaseUnit(amount), this.account, options);
+	): Promise<string> {
+		const { hash } = await stakeTransaction(this.getCoinInfo(this.coins), privateKey, fromAddress, feeRate, this.toBaseUnit(amount), this.account, options);
+		const data = await this.account.pushTransaction(hash);
 		return data;
 	}
 
@@ -244,11 +242,9 @@ export class Coinlib {
 			// for solana
 			validatorAddress?: string;
 		}
-	): Promise<{
-		txid: string;
-		hash: string;
-	}> {
-		const data = await stakeWithdrawalTransaction(this.getCoinInfo(this.coins), paymentPrivateKey, paymentAddress, stakeAddress, this.toBaseUnit(amount), this.account, options);
+	): Promise<string> {
+		const { hash } = await stakeWithdrawalTransaction(this.getCoinInfo(this.coins), paymentPrivateKey, paymentAddress, stakeAddress, this.toBaseUnit(amount), this.account, options);
+		const data = await this.account.pushTransaction(hash);
 		return data;
 	}
 
@@ -263,11 +259,9 @@ export class Coinlib {
 			// for solana
 			validatorAddress?: string;
 		}
-	): Promise<{
-		txid: string;
-		hash: string;
-	}> {
-		const data = await stakeStopTransaction(this.getCoinInfo(this.coins), paymentPrivateKey, paymentAddress, stakeAddress, this.account, options);
+	): Promise<string> {
+		const { hash } = await stakeStopTransaction(this.getCoinInfo(this.coins), paymentPrivateKey, paymentAddress, stakeAddress, this.account, options);
+		const data = await this.account.pushTransaction(hash);
 		return data;
 	}
 

@@ -1,5 +1,5 @@
 import { validateStellarAddress } from "../../../coinlib-hd/hd/address/stellar";
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, Transaction } from "../../../coinlib-hd/hd/types";
 import BlockchainLink from "../../../coinlib-link";
 import { Keypair, Account, Memo, TransactionBuilder, Operation, Asset, Networks } from "@stellar/stellar-sdk";
 import { BigNumber } from "../../../coinlib-utils/bigNumber";
@@ -14,7 +14,7 @@ const fromStroops = (stroops: string, coinInfo: CoinInfo): string => {
 	return new BigNumber(stroops).div(divisor).toString();
 };
 
-export const signTransactionStellar = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink, destinationTag?: string): Promise<{ txid: string; hash: string }> => {
+export const signTransactionStellar = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink, destinationTag?: string): Promise<Transaction> => {
 	try {
 		// Validate addresses
 		validateStellarAddress(fromAddress);

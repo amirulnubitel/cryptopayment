@@ -1,6 +1,6 @@
 {
 	"name": "coinlib-sdk",
-	"version": "3.0.8",
+	"version": "3.0.9",
 	"description": "A unified multi-cryptocurrency wallet, transaction and payments library supporting Bitcoin, Ethereum, Ripple, Stellar, ERC20, Solana, Litecoin, Bitcoin Cash, and Dogecoin",
 	"main": "dist/index.js",
 	"module": "dist/index.js",

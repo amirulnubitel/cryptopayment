@@ -2,12 +2,8 @@ import { validateCardanoAddress } from "../../../coinlib-hd/hd/address/cardano";
 import BlockchainLink from "../../../coinlib-link";
 import * as CSL from "@emurgo/cardano-serialization-lib-nodejs";
 import type { Utxo } from "../../../coinlib-link-types";
+import type { Transaction } from "../../../coinlib-hd/hd/types";
 import { blake2b } from "blakejs";
-
-export interface CardanoTransaction {
-	txid: string;
-	hash: string;
-}
 
 const hashTransaction = (txBody: CSL.TransactionBody): CSL.TransactionHash => {
 	const bodyBytes = txBody.to_bytes();
@@ -15,7 +11,7 @@ const hashTransaction = (txBody: CSL.TransactionBody): CSL.TransactionHash => {
 	return CSL.TransactionHash.from_bytes(Buffer.from(hash));
 };
 
-export const signTransactionCardano = async (privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink, options?: { stakePrivateKey?: string; xpub?: string }): Promise<CardanoTransaction> => {
+export const signTransactionCardano = async (privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink, options?: { stakePrivateKey?: string; xpub?: string }): Promise<Transaction> => {
 	try {
 		// Validate addresses
 		validateCardanoAddress(fromAddress);
@@ -182,7 +178,7 @@ export const stakeTransactionCardano = async (
 		xpub?: string;
 		poolId?: string;
 	}
-): Promise<CardanoTransaction> => {
+): Promise<Transaction> => {
 	try {
 		// Validate funding address
 		validateCardanoAddress(fromAddress);
@@ -351,7 +347,7 @@ export const stakeWithdrawalTransactionCardano = async (
 	amount: string | number, // in lovelace
 	account: BlockchainLink,
 	options?: { stakePrivateKey?: string; xpub?: string }
-): Promise<CardanoTransaction> => {
+): Promise<Transaction> => {
 	// Validate addresses
 	validateCardanoAddress(paymentAddress);
 	validateCardanoAddress(stakeAddress);
@@ -440,7 +436,7 @@ export const stakeWithdrawalTransactionCardano = async (
 };
 
 // Stop Stake + pending amount remaining auto send to self in one transaction
-export const stakeStopTransactionCardano = async (paymentPrivateKey: string, paymentAddress: string, stakeAddress: string, account: BlockchainLink, options?: { stakePrivateKey?: string; xpub?: string }): Promise<CardanoTransaction> => {
+export const stakeStopTransactionCardano = async (paymentPrivateKey: string, paymentAddress: string, stakeAddress: string, account: BlockchainLink, options?: { stakePrivateKey?: string; xpub?: string }): Promise<Transaction> => {
 	// Validate addresses
 	validateCardanoAddress(paymentAddress);
 	validateCardanoAddress(stakeAddress);

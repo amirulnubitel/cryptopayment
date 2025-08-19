@@ -1,4 +1,4 @@
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, AddressValidation } from "../../../coinlib-hd/hd/types";
 import { Keypair as StellarKeypair, StrKey } from "@stellar/stellar-sdk";
 import { derivePath } from "ed25519-hd-key";
 
@@ -55,23 +55,13 @@ export const generateStellarAddress = (
 			address: keypair.publicKey(),
 			privateKey: keypair.secret(),
 			publicKey: keypair.publicKey(),
-			xpub: "unknown",
-			xprv: "unknown",
+			xpub: "",
+			xprv: "",
 		};
 	} catch (error) {
 		throw new Error(`Failed to generate Stellar address: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
-
-/**
- * Stellar address validation result
- */
-export interface StellarAddressValidation {
-	/** Whether the address is valid */
-	isValid: boolean;
-	/** Type of Stellar address */
-	addressType?: "account" | "contract" | "seed";
-}
 
 /**
  * Enhanced Stellar address validation with comprehensive support
@@ -80,7 +70,7 @@ export interface StellarAddressValidation {
  * @param network - Optional network to validate against (mainnet/testnet)
  * @returns Detailed validation result
  */
-export const validateStellarAddress = (address: string): StellarAddressValidation => {
+export const validateStellarAddress = (address: string): AddressValidation => {
 	// Input validation
 	if (!address || typeof address !== "string") {
 		throw new Error("Invalid address cannot be empty or non-string");
@@ -115,7 +105,7 @@ export const validateStellarAddress = (address: string): StellarAddressValidatio
  * @param network - Optional network validation
  * @returns Validation result
  */
-const validateAccountId = (address: string): StellarAddressValidation => {
+const validateAccountId = (address: string): AddressValidation => {
 	try {
 		// Use StrKey to validate the account ID format
 		if (!StrKey.isValidEd25519PublicKey(address)) {
@@ -141,7 +131,7 @@ const validateAccountId = (address: string): StellarAddressValidation => {
  * @param network - Optional network validation
  * @returns Validation result
  */
-const validateContractAddress = (address: string): StellarAddressValidation => {
+const validateContractAddress = (address: string): AddressValidation => {
 	try {
 		// Use StrKey to validate the contract address format
 		if (!StrKey.isValidContract(address)) {
@@ -167,7 +157,7 @@ const validateContractAddress = (address: string): StellarAddressValidation => {
  * @param network - Optional network validation
  * @returns Validation result
  */
-const validateSeed = (address: string): StellarAddressValidation => {
+const validateSeed = (address: string): AddressValidation => {
 	try {
 		// Use StrKey to validate the seed format
 		if (!StrKey.isValidEd25519SecretSeed(address)) {

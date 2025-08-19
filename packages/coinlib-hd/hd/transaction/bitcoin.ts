@@ -1,6 +1,6 @@
 import type { Network } from "../../../coinlib-utxo-lib";
 import { getBitcoinNetwork, validateBitcoinAddress } from "../../../coinlib-hd/hd/address/bitcoin";
-import type { CoinInfo } from "../../../coinlib-hd/hd/types";
+import type { CoinInfo, Transaction } from "../../../coinlib-hd/hd/types";
 import * as bitcoin from "bitcoinjs-lib";
 import * as ecc from "@bitcoinerlab/secp256k1";
 import { ECPairFactory, ECPairInterface } from "ecpair";
@@ -51,7 +51,7 @@ const generateWalletFromWif = (privateKey: string, network: Network) => {
 /**
  * Create a P2TR transaction
  */
-export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<{ txid: string; hash: string }> => {
+export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: string, fromAddress: string, toAddress: string, amount: number | string, feeRate: number | string, account: BlockchainLink): Promise<Transaction> => {
 	const defaultUtxos = await account.getAccountUtxo(fromAddress);
 	const utxos = (
 		await Promise.all(
