@@ -54,16 +54,7 @@ export const signTransaction = async (
 	}
 };
 
-export const swapTransaction = async (
-	privateKey: string,
-	fromAddress: string,
-	dataFromCoins: CoinInfo,
-	dataToCoins: CoinInfo,
-	amount: number | string,
-	account: BlockchainLink
-): Promise<{
-	txid: string;
-}> => {
+export const swapTransaction = async (privateKey: string, fromAddress: string, dataFromCoins: CoinInfo, dataToCoins: CoinInfo, amount: number | string, account: BlockchainLink): Promise<Transaction> => {
 	switch (dataFromCoins.paymentType) {
 		case "ethereum": {
 			const data = await swapTransactionEthereum(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
@@ -90,10 +81,7 @@ export const stakeTransaction = async (
 		// for solana
 		validatorAddress?: string;
 	}
-): Promise<{
-	txid: string;
-	hash: string;
-}> => {
+): Promise<Transaction> => {
 	switch (dataFromCoins.paymentType) {
 		case "cardano": {
 			const data = await stakeTransactionCardano(privateKey, fromAddress, feeRate, amount, account, options);
@@ -121,10 +109,7 @@ export const stakeStopTransaction = async (
 		// for solana
 		validatorAddress?: string;
 	}
-): Promise<{
-	txid: string;
-	hash: string;
-}> => {
+): Promise<Transaction> => {
 	switch (dataFromCoins.paymentType) {
 		case "cardano": {
 			const data = await stakeStopTransactionCardano(paymentPrivateKey, paymentAddress, stakeAddress, account, options);
@@ -149,10 +134,7 @@ export const stakeWithdrawalTransaction = async (
 		// for solana
 		validatorAddress?: string;
 	}
-): Promise<{
-	txid: string;
-	hash: string;
-}> => {
+): Promise<Transaction> => {
 	switch (dataFromCoins.paymentType) {
 		case "cardano": {
 			const data = await stakeWithdrawalTransactionCardano(paymentPrivateKey, paymentAddress, stakeAddress, amount, account, options);

@@ -155,7 +155,7 @@ export const signTransactionEthereum = async (coinInfo: CoinInfo, privateKey: st
 /**
  * Swap ETH to ERC20 tokens
  */
-export const swapETHToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<{ txid: string }> => {
+export const swapETHToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<Transaction> => {
 	try {
 		// Validate Ethereum addresses
 		validateEthereumAddress(fromAddress, fromCoinInfo);
@@ -239,9 +239,8 @@ export const swapETHToERC20 = async (privateKey: string, fromAddress: string, fr
 
 		// Sign the transaction locally
 		const hash = await wallet.signTransaction(transaction);
-		const txid = await account.pushTransaction(hash); // Broadcast the transaction
 
-		return { txid };
+		return { txid: "", hash };
 	} catch (error) {
 		throw new Error(`ETH to ERC20 swap failed: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
@@ -274,7 +273,7 @@ async function getPermit2Nonce(owner: string, token: string, spender: string) {
 /**
  * Swap ERC20 tokens to ETH
  */
-export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<{ txid: string }> => {
+export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<Transaction> => {
 	try {
 		// Validate Ethereum addresses
 		validateEthereumAddress(fromAddress, fromCoinInfo);
@@ -368,15 +367,14 @@ export const swapERC20ToETH = async (privateKey: string, fromAddress: string, fr
 
 		// Sign the transaction locally
 		const hash = await wallet.signTransaction(transaction);
-		const txid = await account.pushTransaction(hash); // Broadcast the transaction
 
-		return { txid };
+		return { txid: "", hash };
 	} catch (error) {
 		throw new Error(`ERC20 to ETH swap failed: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
 };
 
-export const swapApproval = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, account: BlockchainLink, isRevoke: boolean = false): Promise<string> => {
+export const swapApproval = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, account: BlockchainLink, isRevoke: boolean = false): Promise<Transaction> => {
 	try {
 		validateEthereumAddress(fromAddress, fromCoinInfo);
 
@@ -436,13 +434,12 @@ export const swapApproval = async (privateKey: string, fromAddress: string, from
 		};
 
 		// Sign the approval transaction
-		const signedApprovalTx = await wallet.signTransaction(approvalTransaction);
+		const hash = await wallet.signTransaction(approvalTransaction);
 
 		// Broadcast the approval transaction
-		const approvalTxId = await account.pushTransaction(signedApprovalTx);
-
-		console.log(`${isRevoke ? "Revoke" : "Approval"} transaction submitted: ${approvalTxId}`);
-		return approvalTxId;
+		// const approvalTxId = await account.pushTransaction(hash);
+		// console.log(`${isRevoke ? "Revoke" : "Approval"} transaction submitted: ${approvalTxId}`);
+		return { txid: "", hash };
 	} catch (error) {
 		throw new Error(`Token ${isRevoke ? "revoke" : "approval"} failed: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
@@ -451,7 +448,7 @@ export const swapApproval = async (privateKey: string, fromAddress: string, from
 /**
  * Swap ERC20 tokens to other ERC20 tokens
  */
-export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<{ txid: string }> => {
+export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, fromCoinInfo: CoinInfo, toCoinInfo: CoinInfo, amount: number | string, account: BlockchainLink): Promise<Transaction> => {
 	try {
 		// Validate Ethereum addresses
 		validateEthereumAddress(fromAddress, fromCoinInfo);
@@ -511,9 +508,8 @@ export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, 
 
 		// Sign the transaction locally
 		const hash = await wallet.signTransaction(transaction);
-		const txid = await account.pushTransaction(hash); // Broadcast the transaction
 
-		return { txid };
+		return { txid: "", hash };
 	} catch (error) {
 		throw new Error(`ERC20 to ERC20 swap failed: ${error instanceof Error ? error.message : "Unknown error"}`);
 	}
@@ -522,23 +518,23 @@ export const swapERC20ToERC20 = async (privateKey: string, fromAddress: string, 
 /**
  * Generic swap function that routes to the appropriate specific swap function
  */
-export const swapTransactionEthereum = async (privateKey: string, fromAddress: string, dataFromCoins: CoinInfo, dataToCoins: CoinInfo, amount: number | string, account: BlockchainLink): Promise<{ txid: string }> => {
+export const swapTransactionEthereum = async (privateKey: string, fromAddress: string, dataFromCoins: CoinInfo, dataToCoins: CoinInfo, amount: number | string, account: BlockchainLink): Promise<Transaction> => {
 	try {
 		// Route to appropriate specific swap function
 		if (dataFromCoins.shortcut === "ETH" && dataToCoins.type === "ERC20") {
 			// ETH to ERC20 doesn't require token approval since we're sending native ETH
-			const { txid } = await swapETHToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
-			return { txid };
+			const data = await swapETHToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
+			return data;
 		} else if (dataFromCoins.type === "ERC20" && dataToCoins.shortcut === "ETH") {
 			// ERC20 to ETH requires token approval first
 			// await swapApproval(privateKey, fromAddress, dataFromCoins, account);
-			const { txid } = await swapERC20ToETH(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
-			return { txid };
+			const data = await swapERC20ToETH(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
+			return data;
 		} else if (dataFromCoins.type === "ERC20" && dataToCoins.type === "ERC20") {
 			// ERC20 to ERC20 requires token approval first
 			// await swapApproval(dataFromCoins, privateKey, fromAddress, amount, account);
-			const { txid } = await swapERC20ToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
-			return { txid };
+			const data = await swapERC20ToERC20(privateKey, fromAddress, dataFromCoins, dataToCoins, amount, account);
+			return data;
 		} else {
 			throw new Error(`Unsupported swap combination: ${dataFromCoins.shortcut} to ${dataToCoins.shortcut}`);
 		}

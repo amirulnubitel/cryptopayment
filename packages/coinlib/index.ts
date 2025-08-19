@@ -199,15 +199,9 @@ export class Coinlib {
 		return data;
 	}
 
-	async swapTransaction(
-		privateKey: string,
-		fromAddress: string,
-		toCoins: CoinShortcut,
-		amount: number | string
-	): Promise<{
-		txid: string;
-	}> {
-		const data = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(this.coins), this.getCoinInfo(toCoins), this.toBaseUnit(amount), this.account);
+	async swapTransaction(privateKey: string, fromAddress: string, toCoins: CoinShortcut, amount: number | string): Promise<string> {
+		const { hash } = await swapTransaction(privateKey, fromAddress, this.getCoinInfo(this.coins), this.getCoinInfo(toCoins), this.toBaseUnit(amount), this.account);
+		const data = await this.account.pushTransaction(hash);
 		return data;
 	}
 
