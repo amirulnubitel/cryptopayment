@@ -4,7 +4,7 @@ import { signTransactionRipple } from "../../../coinlib-hd/hd/transaction/ripple
 import { signTransactionStellar } from "../../../coinlib-hd/hd/transaction/stellar";
 import { signTransactionSolana, stakeTransactionSolana } from "../../../coinlib-hd/hd/transaction/solana";
 import { signTransactionCardano, stakeTransactionCardano, stakeStopTransactionCardano, stakeWithdrawalTransactionCardano } from "../../../coinlib-hd/hd/transaction/cardano";
-import { signTransactionEthereum, swapTransactionEthereum } from "../../../coinlib-hd/hd/transaction/ethereum";
+import { signTransactionEthereum, swapTransactionEthereum, tokenTransactionEthereum } from "../../../coinlib-hd/hd/transaction/ethereum";
 import BlockchainLink from "../../../coinlib-link";
 
 export const signTransaction = async (
@@ -51,6 +51,17 @@ export const signTransaction = async (
 		default:
 			const data = await signTransactionBitcoin(coinInfo, privateKey, fromAddress, toAddress, amount, feeRate, account);
 			return data;
+	}
+};
+
+export const tokenTransaction = async (type: "check-approval" | "approval" | "revoke", fromAddress: string, dataFromCoins: CoinInfo, account: BlockchainLink, privateKey?: string): Promise<any> => {
+	switch (dataFromCoins.paymentType) {
+		case "ethereum": {
+			const data = await tokenTransactionEthereum(type, fromAddress, dataFromCoins, account, privateKey);
+			return data as typeof type extends "check-approval" ? boolean : Transaction;
+		}
+		default:
+			throw new Error(`Token transaction is not supported for ${dataFromCoins.shortcut}. Only Ethereum is supported.`);
 	}
 };
 

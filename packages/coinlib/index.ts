@@ -1,6 +1,6 @@
 import type { CoinShortcut, NetworkType, DerivedAccountInfo, CoinInfo, AddressTypesCombined } from "../coinlib-hd/hd/types";
 import type { MnemonicWordCount, MnemonicValidationResult, MnemonicLanguage } from "../coinlib-hd/mnemonic/types";
-import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction, stakeTransaction, stakeStopTransaction, stakeWithdrawalTransaction } from "../coinlib-hd";
+import { HDWallet, validateMnemonic, generateMnemonic, validateAddress, signTransaction, swapTransaction, stakeTransaction, stakeStopTransaction, stakeWithdrawalTransaction, tokenTransaction } from "../coinlib-hd";
 import { BigNumber } from "../coinlib-utils";
 import BlockchainLink from "../coinlib-link";
 import { AccountInfoParams, Utxo } from "../coinlib-link-types";
@@ -256,6 +256,11 @@ export class Coinlib {
 	): Promise<string> {
 		const { hash } = await stakeStopTransaction(this.getCoinInfo(this.coins), paymentPrivateKey, paymentAddress, stakeAddress, this.account, options);
 		const data = await this.account.pushTransaction(hash);
+		return data;
+	}
+
+	async tokenTransaction(type: "check-approval" | "approval" | "revoke", fromAddress: string, privateKey?: string) {
+		const data = await tokenTransaction(type, fromAddress, this.getCoinInfo(this.coins), this.account, privateKey);
 		return data;
 	}
 
