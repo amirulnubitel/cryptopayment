@@ -107,7 +107,7 @@
 		"@solana-program/stake": "^0.2.1",
 		"@solana-program/token": "^0.5.1",
 		"@solana-program/token-2022": "^0.4.2",
-		"@solana/addresses": "^2.3.0",
+		"@solana/addresses": "^3.0.2",
 		"@solana/keys": "^2.3.0",
 		"@solana/kit": "^2.3.0",
 		"@solana/rpc-api": "^2.3.0",
