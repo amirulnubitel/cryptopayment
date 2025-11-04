@@ -110,7 +110,7 @@
 		"@solana/addresses": "^3.0.3",
 		"@solana/keys": "^2.3.0",
 		"@solana/kit": "^2.3.0",
-		"@solana/rpc-api": "^2.3.0",
+		"@solana/rpc-api": "^5.0.0",
 		"@solana/rpc-types": "^3.0.3",
 		"@solana/web3.js": "^1.98.4",
 		"@stellar/stellar-sdk": "^14.0.0",
