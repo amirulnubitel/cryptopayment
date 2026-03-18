@@ -31,8 +31,8 @@ const SCRIPT_TYPES = {
 	p2wpkh: "SPENDWITNESS",
 };
 
-const SEGWIT_INPUT_SCRIPT_TYPES = ["SPENDP2SHWITNESS", "SPENDWITNESS", "SPENDTAPROOT"];
-const NONSEGWIT_INPUT_SCRIPT_TYPES = ["SPENDADDRESS", "SPENDMULTISIG"];
+const SEGWIT_INPUT_SCRIPT_TYPES = new Set(["SPENDP2SHWITNESS", "SPENDWITNESS", "SPENDTAPROOT"]);
+const NONSEGWIT_INPUT_SCRIPT_TYPES = new Set(["SPENDADDRESS", "SPENDMULTISIG"]);
 
 function getVarIntSize(length: number) {
 	if (length < 253) return 1;
@@ -73,71 +73,65 @@ export class TxWeightCalculator {
 		this.addInput({ script_type: SCRIPT_TYPES[type] });
 	}
 
+	private calculateMultisigScriptSize(input: Input): number {
+		if (input.script_type === "SPENDTAPROOT") {
+			throw new Error("Multisig not supported for Taproot yet");
+		}
+		const multisig = input.multisig!;
+		const n = multisig.nodes ? multisig.nodes.length : multisig.pubkeys.length;
+		const base_size = _TXSIZE_MULTISIGSCRIPT + n * (1 + _TXSIZE_PUBKEY);
+		if (SEGWIT_INPUT_SCRIPT_TYPES.has(input.script_type)) {
+			// For segwit multisig the script size is encoded in the witness; no non-witness script contribution.
+			return 0;
+		}
+		const script_size = base_size + getOpPushSize(base_size);
+		return 1 + multisig.m * (1 + _TXSIZE_DER_SIGNATURE) + script_size; // 1 = OP_FALSE bug
+	}
+
+	private calculateInputScriptSize(input: Input): number {
+		if (input.multisig) {
+			return this.calculateMultisigScriptSize(input);
+		}
+		if (input.script_type === "SPENDTAPROOT") {
+			return 1 + _TXSIZE_SCHNORR_SIGNATURE;
+		}
+		return 1 + _TXSIZE_DER_SIGNATURE + 1 + _TXSIZE_PUBKEY;
+	}
+
+	private addSegwitCounters(input: Input, input_script_size: number): void {
+		this.segwit_inputs_count += 1;
+		if (input.script_type === "SPENDP2SHWITNESS") {
+			// add script_sig size
+			const p2sh_script = input.multisig ? _TXSIZE_WITNESSSCRIPT : _TXSIZE_WITNESSPKHASH;
+			this.counter += 4 * (2 + p2sh_script);
+		} else {
+			this.counter += 4; // empty script_sig (1 byte)
+		}
+		this.counter += 1 + input_script_size; // discounted witness
+	}
+
+	private addExternalCounters(): void {
+		// ownership_proof / script_sig / witness parsing is not yet implemented;
+		// sizes default to 0 (unspendable external inputs are excluded from fee estimation).
+		const witness_size = 0;
+		const script_sig_size = 0;
+		this.counter += 4 * (getVarIntSize(script_sig_size) + script_sig_size);
+		this.counter += witness_size;
+	}
+
 	addInput(input: Input) {
 		this.inputs_count += 1;
-
-		let input_script_size = 0;
-
-		if (input.multisig) {
-			if (input.script_type === "SPENDTAPROOT") {
-				throw new Error("Multisig not supported for Taproot yet");
-			}
-			const n = input.multisig.nodes ? input.multisig.nodes.length : input.multisig.pubkeys.length;
-			let multisig_script_size = _TXSIZE_MULTISIGSCRIPT + n * (1 + _TXSIZE_PUBKEY);
-			if (SEGWIT_INPUT_SCRIPT_TYPES.includes(input.script_type)) {
-				multisig_script_size += getVarIntSize(multisig_script_size);
-			} else {
-				multisig_script_size += getOpPushSize(multisig_script_size);
-				input_script_size =
-					1 + // the OP_FALSE bug in multisig
-					input.multisig.m * (1 + _TXSIZE_DER_SIGNATURE) +
-					multisig_script_size;
-			}
-		} else if (input.script_type === "SPENDTAPROOT") {
-			input_script_size = 1 + _TXSIZE_SCHNORR_SIGNATURE;
-		} else {
-			input_script_size = 1 + _TXSIZE_DER_SIGNATURE + 1 + _TXSIZE_PUBKEY;
-		}
+		const input_script_size = this.calculateInputScriptSize(input);
 
 		this.counter += 4 * _TXSIZE_INPUT;
 
-		if (NONSEGWIT_INPUT_SCRIPT_TYPES.includes(input.script_type)) {
-			input_script_size += getVarIntSize(input_script_size);
-			this.counter += 4 * input_script_size;
-		} else if (SEGWIT_INPUT_SCRIPT_TYPES.includes(input.script_type)) {
-			this.segwit_inputs_count += 1;
-			if (input.script_type === "SPENDP2SHWITNESS") {
-				// add script_sig size
-				if (input.multisig) {
-					this.counter += 4 * (2 + _TXSIZE_WITNESSSCRIPT);
-				} else {
-					this.counter += 4 * (2 + _TXSIZE_WITNESSPKHASH);
-				}
-			} else {
-				this.counter += 4; // empty script_sig (1 byte)
-			}
-			this.counter += 1 + input_script_size; // discounted witness
+		if (NONSEGWIT_INPUT_SCRIPT_TYPES.has(input.script_type)) {
+			const total_script_size = input_script_size + getVarIntSize(input_script_size);
+			this.counter += 4 * total_script_size;
+		} else if (SEGWIT_INPUT_SCRIPT_TYPES.has(input.script_type)) {
+			this.addSegwitCounters(input, input_script_size);
 		} else if (input.script_type === "EXTERNAL") {
-			const witness_size = 0;
-			const script_sig_size = 0;
-			if (input.ownership_proof) {
-				// TODO:
-				// script_sig, witness = ownership.read_scriptsig_witness(
-				//     i.ownership_proof
-				// )
-				// script_sig_size = len(script_sig)
-				// witness_size = len(witness)
-			} else {
-				// script_sig_size = len(i.script_sig or b"")
-				// witness_size = len(i.witness or b"")
-			}
-
-			if (witness_size > 1) {
-				this.segwit_inputs_count += 1;
-			}
-
-			this.counter += 4 * (getVarIntSize(script_sig_size) + script_sig_size);
-			this.counter += witness_size;
+			this.addExternalCounters();
 		} else {
 			throw new Error("unknown input script_type");
 		}

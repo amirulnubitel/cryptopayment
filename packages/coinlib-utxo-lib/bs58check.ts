@@ -31,9 +31,9 @@ export function decodeBlake256(address: string) {
 		payload = decodeBlake(buffer);
 	} catch (e) {
 		if (e instanceof Error) {
-			throw new Error(`${address} ${e.message}`);
+			throw new Error(`${address} ${e.message}`, { cause: e });
 		}
-		throw new Error(`${address} ${e}`);
+		throw new Error(`${address} ${e}`, { cause: e });
 	}
 
 	return payload;
@@ -58,13 +58,12 @@ export function decodeAddress(address: string, network = BITCOIN_NETWORK) {
 	// Identify them by checking if the version is multibyte (2 bytes instead of 1)
 	let payload: Buffer;
 	if (isNetworkType("bitcoinCash", network)) {
-		if (!isCashAddress(address)) throw Error(`${address} is not a cash address`);
+		if (!isCashAddress(address)) throw new Error(`${address} is not a cash address`);
 		payload = Buffer.from(bs58check.decode(toLegacyAddress(address)));
 	} else {
 		payload = Buffer.from(decode(address, network));
 	}
 
-	// TODO: 4.0.0, move to "toOutputScript"
 	if (payload.length < 21) throw new TypeError(`${address} is too short`);
 	if (payload.length > 22) throw new TypeError(`${address} is too long`);
 
