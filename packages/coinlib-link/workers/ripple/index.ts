@@ -140,7 +140,6 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 	} catch {
 		// do not throw error for mempool (ledger_index: "current")
 		// mainnet sometimes return "error": "noNetwork", "error_message": "InsufficientNetworkMode",
-		// TODO: investigate
 	}
 
 	if (payload.details !== "txs") {
@@ -161,7 +160,7 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 		api_version: 2,
 	});
 
-	account.history.transactions = response.result.transactions.flatMap((raw) => (raw.tx_json != null ? [utils.transformTransaction(raw.hash, raw.tx_json, raw.meta, payload.descriptor)] : []));
+	account.history.transactions = response.result.transactions.flatMap((raw) => (raw.tx_json == null ? [] : [utils.transformTransaction(raw.hash, raw.tx_json, raw.meta, payload.descriptor)]));
 
 	return {
 		type: RESPONSES.GET_ACCOUNT_INFO,
@@ -208,7 +207,6 @@ const estimateFee = async (request: Request<MessageTypes.EstimateFee>) => {
 		command: "fee",
 	});
 
-	// TODO: sometimes rippled returns very high values in "server_info.load_factor" and calculated fee jumps from basic 10 drops to 6000+ drops for a moment
 	// investigate more...
 
 	const drops = fee.result.drops.base_fee;
@@ -272,7 +270,7 @@ const subscribeAccounts = async (ctx: Context, accounts: SubscriptionAccountInfo
 	const { state } = ctx;
 	const prevAddresses = state.getAddresses();
 	state.addAccounts(accounts);
-	const uniqueAddresses = state.getAddresses().filter((a) => prevAddresses.indexOf(a) < 0);
+	const uniqueAddresses = state.getAddresses().filter((a) => !prevAddresses.includes(a));
 	if (uniqueAddresses.length > 0) {
 		if (!state.getSubscription("notification")) {
 			api.on("transaction", (ev) => onTransaction(ctx, ev));
@@ -341,19 +339,19 @@ const subscribe = async (request: Request<MessageTypes.Subscribe>) => {
 const unsubscribeAddresses = async ({ state, connect }: Context, addresses?: string[]) => {
 	// remove accounts
 	const api = await connect();
-	if (!addresses) {
+	if (addresses) {
+		state.removeAddresses(addresses);
+		await api.request({
+			command: "unsubscribe",
+			accounts_proposed: addresses,
+		});
+	} else {
 		const all = state.getAddresses();
 		state.removeAccounts(state.getAccounts());
 		state.removeAddresses(all);
 		await api.request({
 			command: "unsubscribe",
 			accounts_proposed: all,
-		});
-	} else {
-		state.removeAddresses(addresses);
-		await api.request({
-			command: "unsubscribe",
-			accounts_proposed: addresses,
 		});
 	}
 	if (state.getAccounts().length < 1) {
@@ -370,7 +368,7 @@ const unsubscribeAccounts = async (ctx: Context, accounts?: SubscriptionAccountI
 	const prevAddresses = state.getAddresses();
 	state.removeAccounts(accounts || state.getAccounts());
 	const addresses = state.getAddresses();
-	const uniqueAddresses = prevAddresses.filter((a) => addresses.indexOf(a) < 0);
+	const uniqueAddresses = prevAddresses.filter((a) => !addresses.includes(a));
 	await unsubscribeAddresses(ctx, uniqueAddresses);
 };
 
@@ -443,7 +441,7 @@ class RippleWorker extends BaseWorker<Client> {
 			},
 			timeout: this.settings.timeout || DEFAULT_TIMEOUT, // timeout is used for request and heartbeat (ping)
 			connectionTimeout: this.settings.timeout || DEFAULT_TIMEOUT, // connectionTimeout is used only for connection
-			...(this.proxyAgent && { agent: this.proxyAgent }),
+			...(this.proxyAgent && { agent: this.proxyAgent as unknown as import("node:http").Agent }),
 		};
 
 		const client = new Client(url, options);
@@ -471,16 +469,13 @@ class RippleWorker extends BaseWorker<Client> {
 		return client;
 	}
 
-	async disconnect() {
-		try {
-			if (this.api?.isConnected()) {
-				await this.api.disconnect();
-			}
-		} catch (error) {
-			this.debug("Disconnect failed", error);
-		} finally {
-			this.cleanup();
-		}
+	disconnect(): Promise<void> {
+		return this.api?.isConnected()
+			? this.api
+					.disconnect()
+					.catch((error) => this.debug("Disconnect failed", error))
+					.finally(() => this.cleanup())
+			: Promise.resolve(this.cleanup());
 	}
 
 	async messageHandler(event: { data: MessageTypes.Message }) {
@@ -515,7 +510,7 @@ class RippleWorker extends BaseWorker<Client> {
 	}
 
 	async onPing() {
-		if (!this.api || !this.api.isConnected()) return;
+		if (!this.api?.isConnected()) return;
 
 		if (this.state.hasSubscriptions() || this.settings.keepAlive) {
 			try {
@@ -539,5 +534,5 @@ export default function Ripple() {
 if (CONTEXT === "worker") {
 	// Initialize module if script is running in worker context
 	const module = new RippleWorker();
-	onmessage = module.messageHandler.bind(module);
+	onmessage = (event) => void module.messageHandler(event);
 }

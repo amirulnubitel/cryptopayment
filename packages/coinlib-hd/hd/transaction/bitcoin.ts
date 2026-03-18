@@ -58,7 +58,7 @@ export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: str
 			defaultUtxos.map(async (u) => {
 				const tx = await account.getTransaction(u.txid);
 				return { ...u, hex: tx.hex, value: u.amount };
-			})
+			}),
 		)
 	).filter((utxo): utxo is typeof utxo & { hex: string } => utxo.hex !== undefined);
 
@@ -130,7 +130,7 @@ export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: str
 			psbt.addInput({
 				hash: input.txid,
 				index: input.vout,
-				witnessUtxo: { script: p2sh.output!, value: Number(input.amount) },
+				witnessUtxo: { script: p2sh.output!, value: BigInt(input.amount) },
 				redeemScript: p2sh.redeem?.output,
 			});
 		} else if (addressType === "p2wpkh") {
@@ -138,7 +138,7 @@ export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: str
 			psbt.addInput({
 				hash: input.txid,
 				index: input.vout,
-				witnessUtxo: { script: p2wpkh.output!, value: Number(input.amount) },
+				witnessUtxo: { script: p2wpkh.output!, value: BigInt(input.amount) },
 			});
 		} else if (addressType === "p2tr") {
 			// Create P2TR payment for witness script
@@ -153,7 +153,7 @@ export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: str
 				index: input.vout,
 				witnessUtxo: {
 					script: p2tr.output!,
-					value: Number(input.amount),
+					value: BigInt(input.amount),
 				},
 				tapInternalKey: keys.xOnlyPubkey,
 			});
@@ -163,13 +163,13 @@ export const signTransactionBitcoin = async (coinInfo: CoinInfo, privateKey: str
 	// Add outputs
 	psbt.addOutput({
 		address: toAddress,
-		value: Number(amount), // Convert amount to number if it's a string
+		value: BigInt(amount),
 	});
 
 	// Change address for transaction fee
-	const totalIn = utxos.reduce((sum, u) => sum + Number(u.amount), 0);
-	const change = totalIn - Number(amount) - Number(feeRate);
-	if (change > 0) {
+	const totalIn = utxos.reduce((sum, u) => sum + BigInt(u.amount), 0n);
+	const change = totalIn - BigInt(amount) - BigInt(feeRate);
+	if (change > 0n) {
 		psbt.addOutput({ address: fromAddress, value: change });
 	} else {
 		throw new Error(`Insufficient funds for address ${fromAddress} and current balance is ${totalIn}. At least must have ${Number(amount) + Number(feeRate)}.`);

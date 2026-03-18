@@ -1,43 +1,29 @@
 {
-   "extends": "./tsconfig.json",
-   "compilerOptions": {
-      "module": "commonjs",
-      "moduleResolution": "node",
-      "target": "ES2022",
-      "lib": [
-         "ES2022",
-         "DOM"
-      ],
-      "allowSyntheticDefaultImports": true,
-      "esModuleInterop": true,
-      "importHelpers": false,
-      "composite": false,
-      "incremental": false,
-      "declaration": true,
-      "declarationMap": true,
-      "sourceMap": true,
-      "noEmit": false,
-      "emitDeclarationOnly": false,
-      "outDir": "./dist",
-      "rootDir": "./packages",
-      "baseUrl": "./",
-      "preserveSymlinks": false,
-      "skipLibCheck": true,
-      "paths": {}
-   },
-   "include": [
-      "packages/**/*.ts",
-      "packages/**/*.json"
-   ],
-   "exclude": [
-      "node_modules",
-      "dist",
-      "**/*.test.ts",
-      "**/*.spec.ts",
-      "examples/**/*",
-      "*.js",
-      "analyze_deps.js",
-      "fix-imports.js",
-      "test-import.js"
-   ]
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"module": "commonjs",
+		"moduleResolution": "node",
+		"target": "ES2022",
+		"lib": ["ES2022", "DOM"],
+		"allowSyntheticDefaultImports": true,
+		"esModuleInterop": true,
+		"importHelpers": false,
+		"composite": false,
+		"incremental": false,
+		"declaration": true,
+		"declarationMap": true,
+		"sourceMap": true,
+		"noEmit": false,
+		"emitDeclarationOnly": false,
+		"outDir": "./dist",
+		"rootDir": "./packages",
+		"baseUrl": "./",
+		"preserveSymlinks": false,
+		"skipLibCheck": true,
+		"paths": {
+			"socks-proxy-agent": ["node_modules/socks-proxy-agent/dist/index"]
+		}
+	},
+	"include": ["packages/**/*.ts", "packages/**/*.json"],
+	"exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts", "examples/**/*", "*.js", "analyze_deps.js", "fix-imports.js", "test-import.js"]
 }

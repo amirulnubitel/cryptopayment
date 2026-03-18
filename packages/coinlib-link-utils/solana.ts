@@ -47,7 +47,7 @@ export const getTokenMetadata = async (): Promise<TokenDetailByMint> => {
 	const response = await fetch(`https://data.trezor.io/suite/definitions/stable/solana.advanced.coin.definitions.v1.json`);
 
 	if (!response.ok) {
-		throw Error(response.statusText);
+		throw new Error(response.statusText);
 	}
 
 	const data: TokenDetailByMint = await response.json();
@@ -66,10 +66,10 @@ export const getTokenNameAndSymbol = (mint: string, tokenDetailByMint: TokenDeta
 		: {
 				name: mint,
 				symbol: formatTokenSymbol(mint),
-		  };
+			};
 };
 
-const isTokenProgramName = (programName: string): programName is TokenProgramName => tokenProgramNames.some((name) => name === programName);
+const isTokenProgramName = (programName: string): programName is TokenProgramName => (tokenProgramNames as ReadonlyArray<string>).includes(programName);
 
 export const tokenStandardToTokenProgramName = (standard: string): TokenProgramName => {
 	const tokenProgram = Object.entries(tokenProgramsInfo).find(([_, programInfo]) => programInfo.tokenStandard === standard);
@@ -138,16 +138,9 @@ export const transformTokenInfo = (tokenAccounts: readonly ApiTokenAccount[], to
 			};
 		})
 		.reduce((acc: { [mint: string]: TokenInfo }, token: TokenInfo & { address: string }) => {
-			if (acc[token.contract] != null) {
-				acc[token.contract].balance = new BigNumber(acc[token.contract].balance || "0").plus(token.balance || "0").toString();
-				acc[token.contract].accounts!.push({
-					publicKey: token.address,
-					balance: token.balance || "0",
-				});
-			} else {
-				const { type, standard, contract, balance, decimals, name, symbol } = token;
+			if (acc[token.contract] == null) {
+				const { standard, contract, balance, decimals, name, symbol } = token;
 				acc[token.contract] = {
-					type,
 					standard,
 					contract,
 					balance,
@@ -156,6 +149,12 @@ export const transformTokenInfo = (tokenAccounts: readonly ApiTokenAccount[], to
 					symbol,
 					accounts: [{ publicKey: token.address, balance: balance || "0" }],
 				};
+			} else {
+				acc[token.contract].balance = new BigNumber(acc[token.contract].balance || "0").plus(token.balance || "0").toString();
+				acc[token.contract].accounts!.push({
+					publicKey: token.address,
+					balance: token.balance || "0",
+				});
 			}
 
 			return acc;
@@ -170,7 +169,7 @@ export const transformTokenInfo = (tokenAccounts: readonly ApiTokenAccount[], to
 export const extractAccountBalanceDiff = (
 	transaction: ParsedTransactionWithMeta,
 	address: string,
-	isTokenDiff = false
+	isTokenDiff = false,
 ): {
 	preBalance: BigNumber;
 	postBalance: BigNumber;
@@ -352,7 +351,7 @@ export const getDetails = (transaction: ParsedTransactionWithMeta, effects: Tran
 
 	// include positive effects only on accountAddress for tx types other then sent, otherwise it
 	// leads to foreign address being displayed next to users own address which might lead to confusion
-	const receivers = effects.filter(({ amount, address }) => amount.isPositive() && (txType !== "sent" ? address === accountAddress : true)).filter(({ address }) => !(txType === "self" && address === accountAddress));
+	const receivers = effects.filter(({ amount, address }) => amount.isPositive() && (txType === "sent" ? true : address === accountAddress)).filter(({ address }) => !(txType === "self" && address === accountAddress));
 
 	const getVin = ({ address, amount }: { address: string; amount?: BigNumber }, i: number) => ({
 		txid: transaction.transaction.signatures[0].toString(),
@@ -373,7 +372,7 @@ export const getDetails = (transaction: ParsedTransactionWithMeta, effects: Tran
 	}
 
 	return {
-		size: transaction.meta?.computeUnitsConsumed != null ? Number(transaction.meta?.computeUnitsConsumed) : 0,
+		size: transaction.meta?.computeUnitsConsumed == null ? 0 : Number(transaction.meta?.computeUnitsConsumed),
 		totalInput: senders.reduce((acc, curr) => acc.plus(curr.amount.abs()), new BigNumber(0)).toString(),
 		totalOutput: receivers.reduce((acc, curr) => acc.plus(curr.amount.abs()), new BigNumber(0)).toString(),
 		vin,
@@ -440,10 +439,10 @@ const isTokenTransferInstruction = (ix: ParsedInstruction | PartiallyDecodedInst
 
 export const getTokens = (tx: ParsedTransactionWithMeta, accountAddress: string, tokenDetailByMint: TokenDetailByMint, tokenAccountsInfos: SolanaTokenAccountInfo[]): TokenTransfer[] => {
 	const getUiType = ({ parsed }: TokenTransferInstruction) => {
-		const accountAddresses = [...tokenAccountsInfos.map(({ address }) => address), accountAddress];
-		const isAccountDestination = accountAddresses.includes(parsed.info.destination);
+		const accountAddresses = new Set([...tokenAccountsInfos.map(({ address }) => address), accountAddress]);
+		const isAccountDestination = accountAddresses.has(parsed.info.destination);
 
-		const isAccountSource = accountAddresses.includes(parsed.info.multisigAuthority || parsed.info.authority || parsed.info.source);
+		const isAccountSource = accountAddresses.has(parsed.info.multisigAuthority || parsed.info.authority || parsed.info.source);
 
 		if (isAccountDestination && isAccountSource) {
 			return "self";
@@ -581,8 +580,8 @@ export const transformTransaction = (tx: SolanaValidParsedTxWithMeta, accountAdd
 		? "0" // amount for unstake transactions should be hidden
 		: getAmount(
 				nativeEffects.find(({ address }) => address === accountAddress),
-				type
-		  );
+				type,
+			);
 
 	const stakeAmount = isUnstakeTx ? getUnstakeAmount(tx) : amount;
 
@@ -606,7 +605,7 @@ export const transformTransaction = (tx: SolanaValidParsedTxWithMeta, accountAdd
 				? {
 						type: stakeType,
 						amount: stakeAmount,
-				  }
+					}
 				: undefined,
 		},
 	};

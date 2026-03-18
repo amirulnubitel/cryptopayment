@@ -1,8 +1,7 @@
 import {
 	Address,
 	Base64EncodedWireTransaction,
-	CompilableTransactionMessage,
-	CompiledTransactionMessage,
+	TransactionMessage,
 	GetFeeForMessageApi,
 	GetRecentPrioritizationFeesApi,
 	Rpc,
@@ -14,6 +13,7 @@ import {
 	getCompiledTransactionMessageEncoder,
 	getTransactionEncoder,
 	isWritableRole,
+	CompiledTransactionMessage,
 	pipe,
 } from "@solana/kit";
 
@@ -27,7 +27,7 @@ const stripComputeBudgetInstructions = (message: CompiledTransactionMessage) => 
 	// Remove ComputeBudget instructions from the message when estimating the base fee
 	// since the exact priority fees are computed separately and getFeeForMessage also
 	// considers priority fees.
-	instructions: message.instructions.filter((instruction) => message.staticAccounts[instruction.programAddressIndex] !== COMPUTE_BUDGET_PROGRAM_ID),
+	instructions: (message as { instructions: any[] }).instructions.filter((instruction: any) => message.staticAccounts[instruction.programAddressIndex] !== COMPUTE_BUDGET_PROGRAM_ID),
 });
 
 export const getBaseFee = async (api: Rpc<GetFeeForMessageApi>, message: CompiledTransactionMessage) => {
@@ -44,12 +44,12 @@ export const getBaseFee = async (api: Rpc<GetFeeForMessageApi>, message: Compile
 
 // More about Solana priority fees here:
 // https://solana.com/developers/guides/advanced/how-to-use-priority-fees#how-do-i-estimate-priority-fees
-export const getPriorityFee = async (api: Rpc<GetRecentPrioritizationFeesApi & SimulateTransactionApi>, decompiledMessage: CompilableTransactionMessage, compiledMessage: CompiledTransactionMessage, signatures: SignaturesMap) => {
+export const getPriorityFee = async (api: Rpc<GetRecentPrioritizationFeesApi & SimulateTransactionApi>, decompiledMessage: TransactionMessage, compiledMessage: CompiledTransactionMessage, signatures: SignaturesMap) => {
 	const affectedAccounts = new Set<Address>(
 		decompiledMessage.instructions
 			.flatMap((instruction) => instruction.accounts ?? [])
 			.filter(({ role }) => isWritableRole(role))
-			.map(({ address }) => address)
+			.map(({ address }) => address),
 	);
 
 	// Reconstruct TX for simulation
@@ -60,7 +60,7 @@ export const getPriorityFee = async (api: Rpc<GetRecentPrioritizationFeesApi & S
 			signatures,
 		},
 		getTransactionEncoder().encode,
-		getBase64Decoder().decode
+		getBase64Decoder().decode,
 	) as Base64EncodedWireTransaction;
 
 	const simulated = await api.simulateTransaction(rawTx, { commitment: "confirmed", encoding: "base64" }).send();
@@ -76,7 +76,7 @@ export const getPriorityFee = async (api: Rpc<GetRecentPrioritizationFeesApi & S
 
 	const networkPriorityFee = recentFees.map((a) => a.prioritizationFee).sort((a, b) => Number(b - a))[Math.floor(recentFees.length / 4)]; // 25th percentile because many 0 priority fees are expected
 
-	const computeUnitPrice = networkPriorityFee > DEFAULT_COMPUTE_UNIT_PRICE_MICROLAMPORTS ? networkPriorityFee : DEFAULT_COMPUTE_UNIT_PRICE_MICROLAMPORTS;
+	const computeUnitPrice = Math.max(Number(networkPriorityFee), Number(DEFAULT_COMPUTE_UNIT_PRICE_MICROLAMPORTS));
 
 	const fee = new BigNumber(computeUnitPrice.toString())
 		.times(10 ** -6) // microLamports -> Lamports

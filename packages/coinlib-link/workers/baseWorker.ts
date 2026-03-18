@@ -14,7 +14,7 @@ declare const WorkerGlobalScope: any;
 declare const importScripts: any;
 
 // detect if script is running in worker context
-export const CONTEXT = (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) || typeof importScripts !== "undefined" ? "worker" : "main";
+export const CONTEXT = (WorkerGlobalScope !== undefined && self instanceof WorkerGlobalScope) || importScripts !== undefined ? "worker" : "main";
 
 export type ContextType<API> = {
 	connect: () => Promise<API>;
@@ -24,7 +24,7 @@ export type ContextType<API> = {
 
 export abstract class BaseWorker<API> {
 	api: API | undefined;
-	proxyAgent: SocksProxyAgent | undefined;
+	proxyAgent: (SocksProxyAgent & { protocol?: string }) | undefined;
 	settings: Partial<BlockchainSettings> = {};
 	state: WorkerState;
 	post: (data: Response) => void;
@@ -120,7 +120,7 @@ export abstract class BaseWorker<API> {
 		});
 	}
 
-	disconnect() {
+	disconnect(): Promise<void> | void {
 		// override by src/workers/*/index
 	}
 
@@ -153,7 +153,7 @@ export abstract class BaseWorker<API> {
 			return true;
 		}
 		if (data.type === MESSAGES.DISCONNECT) {
-			await this.disconnect();
+			this.disconnect();
 			this.post({ id, type: RESPONSES.DISCONNECTED, payload: true });
 
 			return true;

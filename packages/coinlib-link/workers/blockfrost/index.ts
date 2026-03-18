@@ -299,7 +299,7 @@ class BlockfrostWorker extends BaseWorker<BlockfrostAPI> {
 			timeout,
 			pingTimeout,
 			keepAlive,
-			agent: this.proxyAgent,
+			agent: this.proxyAgent as unknown as import("node:http").Agent,
 		});
 		await api.connect();
 
@@ -350,5 +350,5 @@ export default function Blockfrost() {
 if (CONTEXT === "worker") {
 	// Initialize module if script is running in worker context
 	const module = new BlockfrostWorker();
-	onmessage = module.messageHandler.bind(module);
+	onmessage = (event) => void module.messageHandler(event);
 }

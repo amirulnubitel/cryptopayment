@@ -448,7 +448,7 @@ class BlockbookWorker extends BaseWorker<BlockbookAPI> {
 			timeout,
 			pingTimeout,
 			keepAlive,
-			agent: this.proxyAgent,
+			agent: this.proxyAgent as unknown as import("node:http").Agent,
 		});
 		await api.connect();
 
@@ -499,5 +499,5 @@ export default function Blockbook() {
 if (CONTEXT === "worker") {
 	// Initialize module if script is running in worker context
 	const module = new BlockbookWorker();
-	onmessage = module.messageHandler.bind(module);
+	onmessage = (event) => void module.messageHandler(event);
 }

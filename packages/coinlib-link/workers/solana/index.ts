@@ -18,7 +18,8 @@ import {
 	SolanaRpcSubscriptionsApi,
 	TransactionWithBlockhashLifetime,
 	address,
-	assertTransactionIsFullySigned,
+	assertIsFullySignedTransaction,
+	assertIsTransactionWithinSizeLimit,
 	createDefaultRpcTransport,
 	createSolanaRpcFromTransport,
 	createSolanaRpcSubscriptions,
@@ -28,7 +29,7 @@ import {
 	getCompiledTransactionMessageDecoder,
 	getSignatureFromTransaction,
 	getTransactionDecoder,
-	isDurableNonceTransaction,
+	isTransactionMessageWithDurableNonceLifetime,
 	isSolanaError,
 	mainnet,
 	pipe,
@@ -103,7 +104,7 @@ const getAllSignatures = async (api: SolanaAPI, descriptor: MessageTypes.GetAcco
 			signature: info.signature,
 			slot: info.slot,
 		}));
-		lastSignature = signatures[signatures.length - 1];
+		lastSignature = signatures.at(-1);
 		keepFetching = signatures.length === defaultValueLimit && fullHistory;
 		allSignatures = [...allSignatures, ...signatures];
 	}
@@ -121,10 +122,10 @@ const fetchTransactionPage = async (api: SolanaAPI, signatures: Signature[]): Pr
 						maxSupportedTransactionVersion: 0,
 						commitment: "confirmed",
 					})
-					.send()
-			)
+					.send(),
+			),
 		)
-	).filter(nonNullable);
+	).filter(nonNullable) as unknown as ParsedTransactionWithMeta[];
 
 const isValidTransaction = (tx: ParsedTransactionWithMeta): tx is SolanaValidParsedTxWithMeta => !!(tx && tx.meta && tx.transaction && tx.blockTime);
 
@@ -134,12 +135,11 @@ const pushTransaction = async (request: Request<MessageTypes.PushTransaction>) =
 
 	const txByteArray = getBase16Encoder().encode(rawTx);
 	const transaction = getTransactionDecoder().decode(txByteArray);
-	assertTransactionIsFullySigned(transaction);
+	assertIsFullySignedTransaction(transaction);
 
 	const compiledMessage = getCompiledTransactionMessageDecoder().decode(transaction.messageBytes);
 	const message = await decompileTransactionMessageFetchingLookupTables(compiledMessage, api.rpc);
-	if (isDurableNonceTransaction(message)) {
-		// TODO: Handle durable nonce transactions.
+	if (isTransactionMessageWithDurableNonceLifetime(message)) {
 		throw new Error("Unimplemented: Confirming durable nonce transactions");
 	}
 
@@ -163,6 +163,7 @@ const pushTransaction = async (request: Request<MessageTypes.PushTransaction>) =
 
 	try {
 		const signature = getSignatureFromTransaction(transaction);
+		assertIsTransactionWithinSizeLimit(transactionWithBlockhashLifetime);
 		const sendAndConfirmTransaction = sendAndConfirmTransactionFactory(api);
 		await sendAndConfirmTransaction(transactionWithBlockhashLifetime, {
 			commitment: "confirmed",
@@ -202,7 +203,7 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 	const tokenMetadata = await request.getTokenMetadata();
 
 	const getAllTxIds = async (tokenAccountPubkeys: string[]) => {
-		const sortedTokenAccountPubkeys = tokenAccountPubkeys.sort();
+		const sortedTokenAccountPubkeys = [...tokenAccountPubkeys].sort((a, b) => a.localeCompare(b));
 
 		const allAccounts = [payload.descriptor, ...sortedTokenAccountPubkeys];
 
@@ -213,9 +214,9 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 							(await Promise.all(allAccounts.map((account) => getAllSignatures(api, account))))
 								.flat()
 								.sort((a, b) => Number(b.slot - a.slot))
-								.map((it) => it.signature)
-						)
-				  )
+								.map((it) => it.signature),
+						),
+					)
 				: [];
 
 		return allTxIds;
@@ -293,19 +294,19 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 				const tokens = await Promise.all(
 					tx.tokens.map(async (transfer) => {
 						// token account address is derived from the wallet address who is owner of that account
-						const from = transfer.from !== payload.descriptor ? await getATAOwnerAddress(address(transfer.from)) : transfer.from;
-						const to = transfer.to !== payload.descriptor ? await getATAOwnerAddress(address(transfer.to)) : transfer.to;
+						const from = transfer.from === payload.descriptor ? transfer.from : await getATAOwnerAddress(address(transfer.from));
+						const to = transfer.to === payload.descriptor ? transfer.to : await getATAOwnerAddress(address(transfer.to));
 
 						return {
 							...transfer,
 							from,
 							to,
 						};
-					})
+					}),
 				);
 
 				return { ...tx, tokens };
-			})
+			}),
 		);
 
 		return transactions;
@@ -318,11 +319,11 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 				{ programId: address(programPublicKey) } /* filter */,
 				{
 					encoding: "jsonParsed",
-				}
+				},
 			)
 			.send();
 
-	const tokenAccounts = (await Promise.all(Object.values(tokenProgramsInfo).map((programInfo) => getTokenAccountsForProgram(programInfo.publicKey)))).map((res) => res.value).flat();
+	const tokenAccounts = (await Promise.all(Object.values(tokenProgramsInfo).map((programInfo) => getTokenAccountsForProgram(programInfo.publicKey)))).flatMap((res) => res.value);
 
 	const recognisedWithBalance = tokenAccounts.filter((acc) => {
 		const info = acc.account.data.parsed?.info;
@@ -402,7 +403,7 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 					total: allTxIds.length,
 					index: pageNumber,
 					size: transactionPage.length,
-			  }
+				}
 			: undefined,
 		tokens,
 		misc: { ...misc, owner: accountInfo?.owner },
@@ -454,7 +455,7 @@ const getAccountProgramSize = (programName: AccountProgramName) =>
 		staking: STAKE_ACCOUNT_V2_SIZE,
 		"spl-token": _getTokenSize(),
 		"spl-token-2022": _getToken2022Size(),
-	}[programName]);
+	})[programName];
 
 const estimateFee = async (request: Request<MessageTypes.EstimateFee>) => {
 	const api = await request.connect();
@@ -574,12 +575,12 @@ const handleAccountNotification = async (context: Context, accountNotifications:
 				})
 				.send();
 
-			if (!lastTx || !isValidTransaction(lastTx)) {
+			if (!lastTx || !isValidTransaction(lastTx as unknown as ParsedTransactionWithMeta)) {
 				return;
 			}
 
 			const tokenMetadata = await getTokenMetadata();
-			const tx = solanaUtils.transformTransaction(lastTx, account.descriptor, [], tokenMetadata);
+			const tx = solanaUtils.transformTransaction(lastTx as unknown as SolanaValidParsedTxWithMeta, account.descriptor, [], tokenMetadata);
 
 			// For token accounts we need to emit an event with the owner account's descriptor
 			// since we don't store token accounts in the user's accounts.
@@ -628,7 +629,7 @@ const subscribeAccounts = async (context: Context, accounts: SubscriptionAccount
 			};
 			state.addAccounts([account]);
 			handleAccountNotification(context, accountNotifications, account);
-		})
+		}),
 	);
 
 	return { subscribed: newAccounts.length > 0 };
@@ -644,14 +645,15 @@ const unsubscribeAccounts = ({ state }: Context, accounts: SubscriptionAccountIn
 		}
 
 		// unsubscribe token accounts as well
+		const unsubscribeTokenAccount = (publicKey: string) => {
+			const tokenAccount = subscribedAccounts.find((sa) => sa.descriptor === publicKey);
+			if (tokenAccount?.subscriptionId != null) {
+				abortSubscription(tokenAccount.subscriptionId);
+				state.removeAccounts([tokenAccount]);
+			}
+		};
 		a.tokens?.forEach((t) => {
-			t.accounts?.forEach((ta) => {
-				const tokenAccount = subscribedAccounts.find((sa) => sa.descriptor === ta.publicKey);
-				if (tokenAccount?.subscriptionId != null) {
-					abortSubscription(tokenAccount.subscriptionId);
-					state.removeAccounts([tokenAccount]);
-				}
-			});
+			t.accounts?.forEach((ta) => unsubscribeTokenAccount(ta.publicKey));
 		});
 	});
 };
@@ -718,7 +720,7 @@ class SolanaWorker extends BaseWorker<SolanaAPI> {
 		return !!api;
 	}
 
-	private lazyTokens = createLazy(() => solanaUtils.getTokenMetadata());
+	private readonly lazyTokens = createLazy(() => solanaUtils.getTokenMetadata());
 	private isTestnet = false;
 
 	async tryConnect(url: string): Promise<SolanaAPI> {
@@ -807,5 +809,5 @@ export default function Solana() {
 if (CONTEXT === "worker") {
 	// Initialize module if script is running in worker context
 	const module = new SolanaWorker();
-	onmessage = module.messageHandler.bind(module);
+	onmessage = (event) => void module.messageHandler(event);
 }

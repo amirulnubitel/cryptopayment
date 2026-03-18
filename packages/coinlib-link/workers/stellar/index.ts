@@ -118,7 +118,7 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 		} as const;
 	}
 
-	const requestBuilder = await api
+	const requestBuilder = api
 		.transactions()
 		.forAccount(payload.descriptor)
 		.includeFailed(true)
@@ -129,7 +129,7 @@ const getAccountInfo = async (request: Request<MessageTypes.GetAccountInfo>) => 
 	}
 	const transactions = await requestBuilder.call();
 
-	const cursor = transactions.records[transactions.records.length - 1]?.paging_token;
+	const cursor = transactions.records.at(-1)?.paging_token;
 	account.history.transactions = transactions.records.map((record) => utils.transformTransaction(record, payload.descriptor));
 
 	return {
@@ -335,5 +335,5 @@ export default function Stellar() {
 if (CONTEXT === "worker") {
 	// Initialize module if script is running in worker context
 	const module = new StellarWorker();
-	onmessage = module.messageHandler.bind(module);
+	onmessage = (event) => void module.messageHandler(event);
 }

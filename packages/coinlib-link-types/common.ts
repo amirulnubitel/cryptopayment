@@ -9,7 +9,7 @@ import type { SolanaStakingAccount } from "../coinlib-link-types/solana";
 /* Common types used in both params and responses */
 
 type AgentOptions = {
-	timeout?: number | undefined;
+	timeout: number | undefined;
 };
 
 interface BaseSocksProxyAgentOptions {
@@ -23,7 +23,6 @@ interface BaseSocksProxyAgentOptions {
 	password?: string;
 }
 
-// todo: connect10 here we are using the old `SocksProxyAgentOptions` from older version of socks-proxy-agent
 // but we keep the old API so we do not introduce breaking changes.
 export interface SocksProxyAgentOptions extends AgentOptions, BaseSocksProxyAgentOptions {}
 
@@ -197,8 +196,8 @@ export interface TokenAccount {
 }
 
 export interface TokenInfo {
-	/** @deprecated: Use type instead. */
-	type: string; // token type: ERC20...
+	// /** @deprecated: Use type instead. */
+	// type: string; // token type: ERC20...
 	standard: string; // token standard: ERC20...
 	contract: string; // token address, token unit for ADA
 	balance?: string; // token balance

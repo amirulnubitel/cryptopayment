@@ -21,7 +21,7 @@ export class WorkerState {
 
 		return addr.filter((a) => {
 			if (typeof a !== "string") return false;
-			if (seen.indexOf(a) >= 0) return false;
+			if (seen.includes(a)) return false;
 			seen.push(a);
 
 			return true;
@@ -29,7 +29,7 @@ export class WorkerState {
 	}
 
 	addAddresses(addr: string[]) {
-		const unique = this.validateAddresses(addr).filter((a) => this.addresses.indexOf(a) < 0);
+		const unique = this.validateAddresses(addr).filter((a) => !this.addresses.includes(a));
 		this.addresses = this.addresses.concat(unique);
 
 		return unique;
@@ -41,7 +41,7 @@ export class WorkerState {
 
 	removeAddresses(addr: string[]) {
 		const unique = this.validateAddresses(addr);
-		this.addresses = this.addresses.filter((a) => unique.indexOf(a) < 0);
+		this.addresses = this.addresses.filter((a) => !unique.includes(a));
 
 		return this.addresses;
 	}
@@ -52,7 +52,7 @@ export class WorkerState {
 
 		return acc.filter((a) => {
 			if (a && typeof a === "object" && typeof a.descriptor === "string") {
-				if (seen.indexOf(a.descriptor) >= 0) return false;
+				if (seen.includes(a.descriptor)) return false;
 				seen.push(a.descriptor);
 
 				return true;
@@ -74,7 +74,7 @@ export class WorkerState {
 
 	addAccounts(acc: SubscriptionAccountInfo[]): SubscriptionAccountInfo[] {
 		const valid = this.validateAccounts(acc);
-		const others = this.accounts.filter((a) => !valid.find((b) => b.descriptor === a.descriptor));
+		const others = this.accounts.filter((a) => !valid.some((b) => b.descriptor === a.descriptor));
 		this.accounts = others.concat(valid);
 		const addresses = this.accounts.reduce((addr, a) => addr.concat(this.getAccountAddresses(a)), [] as string[]);
 		this.addAddresses(addresses);
@@ -87,9 +87,9 @@ export class WorkerState {
 			if (a.descriptor === address) return true;
 			if (a.addresses) {
 				const { change, used, unused } = a.addresses;
-				if (change.find((ad) => ad.address === address)) return true;
-				if (used.find((ad) => ad.address === address)) return true;
-				if (unused.find((ad) => ad.address === address)) return true;
+				if (change.some((ad) => ad.address === address)) return true;
+				if (used.some((ad) => ad.address === address)) return true;
+				if (unused.some((ad) => ad.address === address)) return true;
 			}
 
 			return false;
@@ -104,7 +104,7 @@ export class WorkerState {
 		const valid = this.validateAccounts(acc);
 		const accountsToRemove = this.accounts.filter((a) => valid.find((b) => b.descriptor === a.descriptor));
 		const addressesToRemove = accountsToRemove.reduce((addr, acc) => addr.concat(this.getAccountAddresses(acc)), [] as string[]);
-		this.accounts = this.accounts.filter((a) => accountsToRemove.indexOf(a) < 0);
+		this.accounts = this.accounts.filter((a) => !accountsToRemove.includes(a));
 		this.removeAddresses(addressesToRemove);
 
 		return this.accounts;
@@ -134,7 +134,7 @@ export class WorkerState {
 
 	removeEmpty(obj: Record<string, any>) {
 		Object.keys(obj).forEach((key) => {
-			if (Array.isArray(obj[key])) obj[key].map((o: any) => this.removeEmpty(o));
+			if (Array.isArray(obj[key])) obj[key].forEach((o: any) => this.removeEmpty(o));
 			if (obj[key] && typeof obj[key] === "object") this.removeEmpty(obj[key]);
 			else if (obj[key] === undefined) delete obj[key];
 		});
