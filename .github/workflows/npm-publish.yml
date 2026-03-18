@@ -1,6 +1,5 @@
 name: Publish to npm
 
-
 on:
    push:
       tags: ["*"]
@@ -9,33 +8,33 @@ concurrency:
    cancel-in-progress: true
 
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
+   publish:
+      runs-on: ubuntu-latest
+      steps:
+         - name: Checkout repository
+           uses: actions/checkout@v6
 
-      - name: Use Node.js 22.x
-        uses: actions/setup-node@v6
-        with:
-          node-version: 22.x
-          registry-url: 'https://registry.npmjs.org/'
+         - name: Use Node.js 24.x
+           uses: actions/setup-node@v6
+           with:
+              node-version: 24.x
+              registry-url: "https://registry.npmjs.org/"
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10 # or whatever version you want
+         - name: Install pnpm
+           uses: pnpm/action-setup@v4
+           with:
+              version: 10 # or whatever version you want
 
-      - name: Install dependencies
-        run: pnpm install
+         - name: Install dependencies
+           run: pnpm install
 
-      - name: Build packages
-        run: pnpm run build
+         - name: Build packages
+           run: pnpm run build
 
-      # Authenticate with NPM
-      - run: echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > .npmrc
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+         # Authenticate with NPM
+         - run: echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > .npmrc
+           env:
+              NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      # Publish package
-      - run: pnpm publish --access public --no-git-checks
+         # Publish package
+         - run: pnpm publish --access public --no-git-checks
