@@ -14,7 +14,7 @@ declare const WorkerGlobalScope: any;
 declare const importScripts: any;
 
 // detect if script is running in worker context
-export const CONTEXT = (WorkerGlobalScope !== undefined && self instanceof WorkerGlobalScope) || importScripts !== undefined ? "worker" : "main";
+export const CONTEXT = (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) || typeof importScripts !== "undefined" ? "worker" : "main";
 
 export type ContextType<API> = {
 	connect: () => Promise<API>;
