@@ -113,7 +113,7 @@
 		"@solana/rpc-api": "^6.3.1",
 		"@solana/rpc-types": "^6.3.1",
 		"@solana/web3.js": "^1.98.4",
-		"@stellar/stellar-sdk": "^14.6.1",
+		"@stellar/stellar-sdk": "^15.0.1",
 		"base-x": "^3.0.11",
 		"bech32": "^2.0.0",
 		"bignumber.js": "^10.0.2",
