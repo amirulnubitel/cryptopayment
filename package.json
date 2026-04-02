@@ -132,7 +132,7 @@
 		"ethers": "^6.16.0",
 		"int64-buffer": "^1.1.0",
 		"pushdata-bitcoin": "^1.0.1",
-		"socks-proxy-agent": "^8.0.5",
+		"socks-proxy-agent": "^10.0.0",
 		"tiny-secp256k1": "^2.2.4",
 		"typeforce": "^1.18.0",
 		"varuint-bitcoin": "^2.0.0",
